@@ -1,21 +1,21 @@
-import { StatusBar } from 'expo-status-bar';
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React from "react";
+import { SafeAreaView, StyleSheet } from "react-native";
+import colors from "./app/config/colors";
+import { StatusBar } from "expo-status-bar";
+
+import Home from "./app/screens/Home";
+import PomodoroEdit from "./app/screens/PomodoroEdit";
+import Container from "./app/components/Container";
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
+    <Container>
+      {/* <Home NUM_ITEMS={5} /> */}
+      <PomodoroEdit />
+
       <StatusBar style="auto" />
-    </View>
+    </Container>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const styles = StyleSheet.create({});
