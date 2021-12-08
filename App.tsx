@@ -1,20 +1,43 @@
 import React from "react";
-import { SafeAreaView, StyleSheet } from "react-native";
+import { Button, SafeAreaView, StyleSheet, Text, View } from "react-native";
 import colors from "./app/config/colors";
-import { StatusBar } from "expo-status-bar";
+
+import { NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import Home from "./app/screens/Home";
-import PomodoroEdit from "./app/screens/PomodoroEdit";
-import Container from "./app/components/Container";
+import Edit from "./app/screens/Edit";
+import Select from "./app/screens/Select";
+import routes from "./app/config/routes";
+import Screen from "./app/components/Screen";
+
+const Stack = createNativeStackNavigator();
 
 export default function App() {
   return (
-    <Container>
-      {/* <Home NUM_ITEMS={5} /> */}
-      <PomodoroEdit />
-
-      <StatusBar style="auto" />
-    </Container>
+    <NavigationContainer>
+      <Screen>
+        <Stack.Navigator initialRouteName={routes.HOME}>
+          <Stack.Screen
+            name={routes.HOME}
+            component={Home}
+            initialParams={{ NUM_ITEMS: 5 }}
+          />
+          <Stack.Screen
+            name={routes.EDIT}
+            component={Edit}
+            initialParams={{ title: "Edit your Pomodoro" }}
+            options={({ route }) => ({ title: route.params.title })}
+          />
+          <Stack.Screen
+            name={routes.SELECT}
+            component={Select}
+            initialParams={{ title: "Select A Pomodoro" }}
+            options={({ route }) => ({ title: route.params.title })}
+          />
+        </Stack.Navigator>
+      </Screen>
+    </NavigationContainer>
   );
 }
 

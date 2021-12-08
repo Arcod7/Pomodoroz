@@ -1,11 +1,14 @@
 import React from "react";
 import { StyleSheet, View, SafeAreaView } from "react-native";
+import { StatusBar } from "expo-status-bar";
+
 import colors from "../config/colors";
 
-export default function Container({ children }: { children: any }) {
+export default function Screen({ children }: { children: any }) {
   return (
     <SafeAreaView style={styles.background}>
       <View style={styles.container}>{children}</View>
+      <StatusBar style="auto" />
     </SafeAreaView>
   );
 }

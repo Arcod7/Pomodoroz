@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { FlatList, Text, View } from "react-native";
-import Container from "../components/Container";
+import { Button, FlatList, Text, View } from "react-native";
 
 import ListItem from "../components/ListItem";
 import ListItemSeparator from "../components/ListItemSeparator";
+import Screen from "../components/Screen";
+import routes from "../config/routes";
 
 // const NUM_ITEMS = 10;
 
@@ -39,8 +40,9 @@ const init = (NUM_ITEMS: number) => {
   return { initialData, otherData };
 };
 
-export default function Home({ NUM_ITEMS }: { NUM_ITEMS: number }) {
-  const { initialData, otherData } = init(NUM_ITEMS);
+export default function Home({ route, navigation }) {
+  console.log(route.params.NUM_ITEMS);
+  const { initialData, otherData } = init(route.params.NUM_ITEMS);
 
   //   useEffect(yup(), []);
 
@@ -57,7 +59,7 @@ export default function Home({ NUM_ITEMS }: { NUM_ITEMS: number }) {
   };
 
   return (
-    <>
+    <Screen>
       <FlatList
         data={data}
         keyExtractor={item => item.id.toString()}
@@ -71,7 +73,16 @@ export default function Home({ NUM_ITEMS }: { NUM_ITEMS: number }) {
           setData(otherData);
         }}
       ></FlatList>
+      <Button
+        title="Edit"
+        onPress={() =>
+          navigation.navigate(routes.EDIT, {
+            message: "HI BROTHER",
+            title: "HI",
+          })
+        }
+      />
       <Text>Open up App.tsx to start working on your app!</Text>
-    </>
+    </Screen>
   );
 }
