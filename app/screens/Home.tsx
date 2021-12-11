@@ -1,12 +1,26 @@
-import React, { useEffect, useState } from "react";
-import { Button, FlatList, Text, View } from "react-native";
+import React, { useState } from "react";
+import { StyleSheet, FlatList, View, TouchableOpacity } from "react-native";
+import Icon from "../components/Icon";
 
-import ListItem from "../components/ListItem";
-import ListItemSeparator from "../components/ListItemSeparator";
+import PomodoroItem from "../components/PomodoroItem";
 import Screen from "../components/Screen";
+import colors from "../config/colors";
 import routes from "../config/routes";
 
 // const NUM_ITEMS = 10;
+
+function ListItemSeparator() {
+  return (
+    <View
+      style={{
+        width: "80%",
+        height: 5,
+        // backgroundColor: colors.black,
+        alignSelf: "center",
+      }}
+    />
+  );
+}
 
 const init = (NUM_ITEMS: number) => {
   type Item = {
@@ -14,34 +28,92 @@ const init = (NUM_ITEMS: number) => {
     hour: string;
     label: string;
     iconName: string;
+    backgroundColor: string;
   };
 
-  const initialData: Item[] = [...Array(NUM_ITEMS)].map((d, index) => {
-    const newIndex = index / 2 + 7;
-    return {
-      id: newIndex,
-      hour:
-        newIndex % 1 === 0
-          ? "H " + String(newIndex)
-          : "H " + String(Math.floor(newIndex)) + "•",
-      label: "Test ",
-      iconName: "drag-horizontal-variant",
-    };
-  });
+  // const initialData: Item[] = [...Array(NUM_ITEMS)].map((d, index) => {
+  //   const newIndex = index / 2 + 7;
+  //   const backgroundColor = getColor(index, NUM_ITEMS);
+  //   return {
+  //     id: newIndex,
+  //     hour:
+  //       newIndex % 1 === 0
+  //         ? "H " + String(newIndex)
+  //         : "H " + String(Math.floor(newIndex)) + "•",
+  //     label: "Test ",
+  //     iconName: "drag-horizontal-variant",
+  //     backgroundColor: backgroundColor,
+  //   };
+  // });
+
+  const data = [
+    {
+      backgroundColor: "rgb(255, 128, 0)",
+      hour: "7h00",
+      iconName: "desktop-mac-dashboard",
+      id: 0,
+      label: "Prog",
+    },
+    {
+      backgroundColor: "rgb(191, 64, 63)",
+      hour: "7h30",
+      iconName: "dumbbell",
+      id: 1,
+      label: "Sport",
+    },
+    {
+      backgroundColor: "rgb(137, 60, 137)",
+      hour: "8h00",
+      iconName: "shower-head",
+      id: 2,
+      label: "Douche",
+    },
+    {
+      backgroundColor: "rgb(63, 63, 191)",
+      hour: "8h30",
+      iconName: "piano",
+      id: 3,
+      label: "Piano",
+    },
+    {
+      backgroundColor: "rgb(0, 127, 255)",
+      hour: "9h00",
+      iconName: "cube-outline",
+      id: 4,
+      label: "Minecraft",
+    },
+    {
+      backgroundColor: "rgb(0, 127, 255)",
+      hour: "9h00",
+      iconName: "cube-outline",
+      id: 5,
+      label: "Minecraft",
+    },
+    {
+      backgroundColor: "rgb(0, 127, 255)",
+      hour: "9h00",
+      iconName: "cube-outline",
+      id: 6,
+      label: "Minecraft",
+    },
+  ];
+
+  const initialData = data.slice(0, NUM_ITEMS);
 
   const otherData = [
     {
       id: 7,
-      hour: "H 80•",
+      hour: "18h00",
       label: "I'M NEW HEREEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE ",
       iconName: "drag-horizontal-variant",
+      backgroundColor: "#008844",
     },
   ];
   return { initialData, otherData };
 };
 
 export default function Home({ route, navigation }) {
-  console.log(route.params.NUM_ITEMS);
+  console.log("Number of pomodoro : " + route.params.NUM_ITEMS);
   const { initialData, otherData } = init(route.params.NUM_ITEMS);
 
   //   useEffect(yup(), []);
@@ -58,31 +130,95 @@ export default function Home({ route, navigation }) {
     setData(newData);
   };
 
+  //* HERE'S THE RETURN
   return (
     <Screen>
-      <FlatList
-        data={data}
-        keyExtractor={item => item.id.toString()}
-        renderItem={({ item }) => (
-          <ListItem item={item} onPress={() => handleDelete(item)} />
-        )}
-        ItemSeparatorComponent={ListItemSeparator}
-        refreshing={refreshing}
-        onRefresh={() => {
-          console.log("It's working");
-          setData(otherData);
-        }}
-      ></FlatList>
-      <Button
-        title="Edit"
-        onPress={() =>
-          navigation.navigate(routes.EDIT, {
-            message: "HI BROTHER",
-            title: "HI",
-          })
-        }
-      />
-      <Text>Open up App.tsx to start working on your app!</Text>
+      <View style={styles.headerContainer}>
+        <View style={styles.dateContainer}></View>
+      </View>
+      <View style={styles.pomoftheDay}>
+        <FlatList
+          data={data}
+          keyExtractor={item => item.id.toString()}
+          numColumns={3}
+          contentContainerStyle={{
+            padding: 5,
+          }}
+          columnWrapperStyle={{
+            justifyContent: "space-between",
+          }}
+          renderItem={({ item }) => (
+            <PomodoroItem
+              item={item}
+              onPress={() =>
+                navigation.navigate(routes.EDIT, {
+                  message: "HI BROTHER",
+                  title: item.label,
+                  iconName: item.iconName,
+                  iconBackgroundColor: item.backgroundColor,
+                  hour: item.hour,
+                })
+              }
+            />
+          )}
+          ItemSeparatorComponent={ListItemSeparator}
+          ListFooterComponent={
+            <TouchableOpacity
+              style={{
+                width: 80,
+                height: 80,
+                // backgroundColor: "white",
+                margin: 10,
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+              onPress={() => navigation.navigate(routes.EDIT, {})}
+            >
+              <Icon
+                name="plus"
+                size={70}
+                backgroundColor={"red"}
+                color={colors.lightGrey}
+              />
+            </TouchableOpacity>
+          }
+          ListFooterComponentStyle={{
+            alignItems: "center",
+          }}
+          refreshing={refreshing}
+          onRefresh={() => {
+            console.log("It's working");
+            setData(otherData);
+          }}
+        ></FlatList>
+      </View>
+      <View style={styles.currentPom}></View>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  headerContainer: {
+    height: 100,
+    width: "100%",
+    padding: 5,
+  },
+  dateContainer: {
+    flex: 1,
+    backgroundColor: "#456456",
+  },
+  pomoftheDay: {
+    flex: 1,
+    // height: "40%",
+    // width: "100%",
+    padding: 5,
+    backgroundColor: "tomato",
+  },
+  currentPom: {
+    flex: 1,
+    // height: "40%",
+    // width: "100%",
+    padding: 5,
+    backgroundColor: "dodgerblue",
+  },
+});

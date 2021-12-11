@@ -28,7 +28,7 @@
     },
     "androidNavigationBar": {
       "barStyle": "light-content",
-      "backgroundColor": "#A486C9"
+      "backgroundColor": "#000000"
     }
   }
 }

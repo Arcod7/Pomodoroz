@@ -5,8 +5,12 @@ export default {
   dark: "#6E4C1E",
   darkerDark: "#5C3A0C",
   black: "#000000",
+  darkGrey: "#202020",
+  grey: "#959595",
   lightGrey: "#f8f4f4",
+  white: "#ffffff",
 };
 
 // #FFA351
 // #3344BB
+// #A486C9
