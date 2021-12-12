@@ -14,19 +14,11 @@ import PickerItem from "./PickerItem";
 import Screen from "./Screen";
 
 export default function AppPicker({
-  baseItem,
   items,
   onSelectItem,
   selectedItem,
   width,
 }: {
-  baseItem: {
-    backgroundColor: string;
-    iconName: string;
-    id: number;
-    label: string;
-  };
-  items: object;
   onSelectItem: boolean;
   selectedItem: {
     backgroundColor: string;
@@ -38,8 +30,6 @@ export default function AppPicker({
 }) {
   const [modalVisible, setModalVisible] = useState(false);
 
-  // console.log(selectedItem);
-
   return (
     <>
       <TouchableNativeFeedback onPress={() => setModalVisible(true)}>
@@ -47,19 +37,13 @@ export default function AppPicker({
           {
             <Icon
               style={styles.icon}
-              name={selectedItem ? selectedItem.iconName : baseItem.iconName}
+              name={selectedItem.iconName}
               size={50}
               color={colors.darkGrey}
-              backgroundColor={
-                selectedItem
-                  ? selectedItem.backgroundColor
-                  : baseItem.backgroundColor
-              }
+              backgroundColor={selectedItem.backgroundColor}
             />
           }
-          <AppText style={styles.text}>
-            {selectedItem ? selectedItem.label : baseItem.label}
-          </AppText>
+          <AppText style={styles.text}>{selectedItem.label}</AppText>
           <Icon name="chevron-down" size={40} color={colors.darkGrey} />
         </View>
       </TouchableNativeFeedback>

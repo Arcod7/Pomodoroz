@@ -1,10 +1,13 @@
 import React, { useState } from "react";
 import { StyleSheet, FlatList, View, TouchableOpacity } from "react-native";
+import AppButton from "../components/AppButton";
+import AppText from "../components/AppText";
 import Icon from "../components/Icon";
 
 import PomodoroItem from "../components/PomodoroItem";
 import Screen from "../components/Screen";
 import colors from "../config/colors";
+import date from "../config/date";
 import routes from "../config/routes";
 
 // const NUM_ITEMS = 10;
@@ -134,7 +137,17 @@ export default function Home({ route, navigation }) {
   return (
     <Screen>
       <View style={styles.headerContainer}>
-        <View style={styles.dateContainer}></View>
+        <AppButton
+          iconName="menu"
+          onPress={() => console.log("Menu pressed")}
+        />
+        <TouchableOpacity style={styles.dateContainer}>
+          <AppText style={styles.dateText}>{date}</AppText>
+        </TouchableOpacity>
+        <AppButton
+          iconName="wheelchair-accessibility"
+          onPress={() => console.log("Settings pressed")}
+        />
       </View>
       <View style={styles.pomoftheDay}>
         <FlatList
@@ -153,10 +166,9 @@ export default function Home({ route, navigation }) {
               onPress={() =>
                 navigation.navigate(routes.EDIT, {
                   message: "HI BROTHER",
-                  title: item.label,
-                  iconName: item.iconName,
-                  iconBackgroundColor: item.backgroundColor,
-                  hour: item.hour,
+                  item,
+                  data,
+                  setData,
                 })
               }
             />
@@ -172,12 +184,23 @@ export default function Home({ route, navigation }) {
                 justifyContent: "center",
                 alignItems: "center",
               }}
-              onPress={() => navigation.navigate(routes.EDIT, {})}
+              onPress={() =>
+                navigation.navigate(routes.EDIT, {
+                  item: {
+                    backgroundColor: "#00000010",
+                    iconName: "apps",
+                    id: -1,
+                    label: "Choose",
+                  },
+                  data,
+                  setData,
+                })
+              }
             >
               <Icon
                 name="plus"
                 size={70}
-                backgroundColor={"red"}
+                backgroundColor="red"
                 color={colors.lightGrey}
               />
             </TouchableOpacity>
@@ -199,18 +222,20 @@ export default function Home({ route, navigation }) {
 
 const styles = StyleSheet.create({
   headerContainer: {
-    height: 100,
+    height: 70,
     width: "100%",
-    padding: 5,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
   },
   dateContainer: {
-    flex: 1,
-    backgroundColor: "#456456",
+    padding: 15,
+    justifyContent: "center",
+    alignItems: "center",
   },
+  dateText: { fontSize: 30, fontWeight: "bold" },
   pomoftheDay: {
     flex: 1,
-    // height: "40%",
-    // width: "100%",
     padding: 5,
     backgroundColor: "tomato",
   },

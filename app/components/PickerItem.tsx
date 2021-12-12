@@ -12,14 +12,14 @@ import Icon from "./Icon";
 
 export default function PickerItem({ item, onPress }) {
   return (
-    <AppButton onPress={onPress} style={styles.container}>
-      <Icon
-        name={item.iconName}
-        backgroundColor={item.backgroundColor}
-        color={colors.darkGrey}
-        size={90}
-      />
-
+    <AppButton
+      onPress={onPress}
+      style={styles.container}
+      iconName={item.iconName}
+      iconBackgroundColor={item.backgroundColor}
+      iconColor={colors.darkGrey}
+      iconSize={90}
+    >
       <AppText style={styles.label}>{item.label}</AppText>
     </AppButton>
   );
