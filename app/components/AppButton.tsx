@@ -5,9 +5,9 @@ import Icon from "./Icon";
 
 export default function AppButton({
   children = [],
-  onPress,
+  onPress = Function,
   style = {},
-  iconName = "none",
+  iconName = "alert-box",
   iconColor = colors.black,
   iconSize = 60,
   roundFeedback = false,

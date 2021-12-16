@@ -1,13 +1,19 @@
-import React, { useState } from "react";
-import { StyleSheet, FlatList, View, TouchableOpacity } from "react-native";
+import React, { useEffect, useState } from "react";
+import {
+  StyleSheet,
+  FlatList,
+  View,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+} from "react-native";
 import AppButton from "../components/AppButton";
 import AppText from "../components/AppText";
 import Icon from "../components/Icon";
-
-import PomodoroItem from "../components/PomodoroItem";
+// import { TouchableWithoutFeedback } from "react-native-gesture-handler";
+import { PomodoroHome } from "../components/PomodoroItem";
 import Screen from "../components/Screen";
 import colors from "../config/colors";
-import date from "../config/date";
+import { date, today } from "../config/date";
 import routes from "../config/routes";
 
 // const NUM_ITEMS = 10;
@@ -28,10 +34,9 @@ function ListItemSeparator() {
 const init = (NUM_ITEMS: number) => {
   type Item = {
     id: number;
+    name: string;
     hour: string;
-    label: string;
-    iconName: string;
-    backgroundColor: string;
+    icon: { name: string; backgroundColor: string };
   };
 
   // const initialData: Item[] = [...Array(NUM_ITEMS)].map((d, index) => {
@@ -49,86 +54,82 @@ const init = (NUM_ITEMS: number) => {
   //   };
   // });
 
-  const data = [
-    {
-      backgroundColor: "rgb(255, 128, 0)",
-      hour: "7h00",
-      iconName: "desktop-mac-dashboard",
-      id: 0,
-      label: "Prog",
-    },
-    {
-      backgroundColor: "rgb(191, 64, 63)",
-      hour: "7h30",
-      iconName: "dumbbell",
-      id: 1,
-      label: "Sport",
-    },
-    {
-      backgroundColor: "rgb(137, 60, 137)",
-      hour: "8h00",
-      iconName: "shower-head",
-      id: 2,
-      label: "Douche",
-    },
-    {
-      backgroundColor: "rgb(63, 63, 191)",
-      hour: "8h30",
-      iconName: "piano",
-      id: 3,
-      label: "Piano",
-    },
-    {
-      backgroundColor: "rgb(0, 127, 255)",
-      hour: "9h00",
-      iconName: "cube-outline",
-      id: 4,
-      label: "Minecraft",
-    },
-    {
-      backgroundColor: "rgb(0, 127, 255)",
-      hour: "9h00",
-      iconName: "cube-outline",
-      id: 5,
-      label: "Minecraft",
-    },
-    {
-      backgroundColor: "rgb(0, 127, 255)",
-      hour: "9h00",
-      iconName: "cube-outline",
-      id: 6,
-      label: "Minecraft",
-    },
-  ];
-
-  const initialData = data.slice(0, NUM_ITEMS);
-
-  const otherData = [
-    {
-      id: 7,
-      hour: "18h00",
-      label: "I'M NEW HEREEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE ",
-      iconName: "drag-horizontal-variant",
-      backgroundColor: "#008844",
-    },
-  ];
-  return { initialData, otherData };
+  return;
 };
 
+const NUM_ITEMS = 5;
+
+const data = [
+  {
+    hour: "7h00",
+    icon: {
+      name: "desktop-mac-dashboard",
+      backgroundColor: "rgb(255, 128, 0)",
+    },
+    id: 0,
+    name: "Prog",
+  },
+  {
+    hour: "7h30",
+    icon: { name: "dumbbell", backgroundColor: "rgb(191, 64, 63)" },
+    id: 1,
+    name: "Sport",
+    description: "SPPPOOOORRRTTT",
+  },
+  {
+    hour: "8h00",
+    icon: { name: "shower-head", backgroundColor: "rgb(137, 60, 137)" },
+    id: 2,
+    name: "Douche",
+  },
+  {
+    hour: "8h30",
+    icon: { name: "piano", backgroundColor: "rgb(63, 63, 191)" },
+    id: 3,
+    name: "Piano",
+  },
+  {
+    hour: "9h00",
+    icon: { name: "cube-outline", backgroundColor: "rgb(0, 127, 255)" },
+    id: 4,
+    name: "Minecraft",
+  },
+  {
+    hour: "9h00",
+    icon: { name: "cube-outline", backgroundColor: "rgb(0, 127, 255)" },
+    id: 5,
+    name: "Minecraft",
+  },
+  {
+    hour: "9h00",
+    icon: { name: "cube-outline", backgroundColor: "rgb(0, 127, 255)" },
+    id: 6,
+    name: "Minecraft",
+  },
+];
+
+const initialData = data.slice(0, NUM_ITEMS);
+
+const otherData = [
+  {
+    id: 7,
+    hour: "18h00",
+    name: "I'M NEW HEREEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE ",
+    icon: { name: "drag-horizontal-variant", backgroundColor: "#008844" },
+  },
+];
 export default function Home({ route, navigation }) {
-  console.log("Number of pomodoro : " + route.params.NUM_ITEMS);
-  const { initialData, otherData } = init(route.params.NUM_ITEMS);
-
-  //   useEffect(yup(), []);
-
   const [data, setData] = useState(initialData);
+  const [dynamicColor, setDynamicColor] = useState(true);
+
+  useEffect(() => console.log("Number of pomodoro : " + NUM_ITEMS), []);
   const [refreshing, setRefreshing] = useState(false);
 
   const handleDelete = (object: any) => {
     // Increment the hour to test things
 
     const newData = data.map(d =>
-      d.id === object.id ? { ...d, label: typeof d.label + "s hihi" } : d
+      d.id === object.id ? { ...d, name: typeof d.name + "s hihi" } : d
     );
     setData(newData);
   };
@@ -140,13 +141,18 @@ export default function Home({ route, navigation }) {
         <AppButton
           iconName="menu"
           onPress={() => console.log("Menu pressed")}
+          iconColor={colors.white}
         />
-        <TouchableOpacity style={styles.dateContainer}>
+        <TouchableOpacity
+          style={styles.dateContainer}
+          onPress={() => console.log(today)}
+        >
           <AppText style={styles.dateText}>{date}</AppText>
         </TouchableOpacity>
         <AppButton
           iconName="wheelchair-accessibility"
           onPress={() => console.log("Settings pressed")}
+          iconColor={colors.white}
         />
       </View>
       <View style={styles.pomoftheDay}>
@@ -156,12 +162,13 @@ export default function Home({ route, navigation }) {
           numColumns={3}
           contentContainerStyle={{
             padding: 5,
+            backgroundColor: dynamicColor ? colors.primary : colors.dark,
           }}
           columnWrapperStyle={{
             justifyContent: "space-between",
           }}
           renderItem={({ item }) => (
-            <PomodoroItem
+            <PomodoroHome
               item={item}
               onPress={() =>
                 navigation.navigate(routes.EDIT, {
@@ -173,6 +180,7 @@ export default function Home({ route, navigation }) {
               }
             />
           )}
+          onScrollBeginDrag={() => setDynamicColor(false)}
           ItemSeparatorComponent={ListItemSeparator}
           ListFooterComponent={
             <TouchableOpacity
@@ -186,11 +194,11 @@ export default function Home({ route, navigation }) {
               }}
               onPress={() =>
                 navigation.navigate(routes.EDIT, {
+                  addMode: true,
                   item: {
-                    backgroundColor: "#00000010",
-                    iconName: "apps",
+                    icon: { name: "apps", backgroundColor: "#00000010" },
                     id: -1,
-                    label: "Choose",
+                    name: "Choose",
                   },
                   data,
                   setData,
@@ -200,7 +208,7 @@ export default function Home({ route, navigation }) {
               <Icon
                 name="plus"
                 size={70}
-                backgroundColor="red"
+                backgroundColor="#EE1133"
                 color={colors.lightGrey}
               />
             </TouchableOpacity>
@@ -213,9 +221,18 @@ export default function Home({ route, navigation }) {
             console.log("It's working");
             setData(otherData);
           }}
-        ></FlatList>
+        />
       </View>
-      <View style={styles.currentPom}></View>
+      <TouchableWithoutFeedback onPressIn={() => setDynamicColor(true)}>
+        <View
+          style={[
+            styles.currentPom,
+            {
+              backgroundColor: dynamicColor ? colors.dark : colors.primary,
+            },
+          ]}
+        ></View>
+      </TouchableWithoutFeedback>
     </Screen>
   );
 }
@@ -233,17 +250,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  dateText: { fontSize: 30, fontWeight: "bold" },
+  dateText: { fontSize: 30, fontWeight: "bold", color: colors.white },
   pomoftheDay: {
     flex: 1,
     padding: 5,
-    backgroundColor: "tomato",
   },
   currentPom: {
     flex: 1,
     // height: "40%",
     // width: "100%",
     padding: 5,
-    backgroundColor: "dodgerblue",
+    backgroundColor: colors.dark,
   },
 });

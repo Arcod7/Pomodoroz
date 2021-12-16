@@ -31,6 +31,10 @@ const month_fr = [
   "Décembre",
 ];
 
+function addMinutes(date, minutes) {
+  return new Date(date.getTime() + minutes * 60000);
+}
+
 const today = new Date();
 const date =
   weekday_fr[today.getDay()].substring(0, 3) +
@@ -41,4 +45,4 @@ const date =
 
 // console.log(date);
 
-export default date;
+export { today, date, addMinutes };

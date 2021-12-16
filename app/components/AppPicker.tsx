@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import {
-  Button,
   FlatList,
   Modal,
   StyleSheet,
@@ -8,48 +7,54 @@ import {
   View,
 } from "react-native";
 import colors from "../config/colors";
+import AppButton from "./AppButton";
 import AppText from "./AppText";
 import Icon from "./Icon";
-import PickerItem from "./PickerItem";
+import { PomodoroEdit, PomodoroModal } from "./PomodoroItem";
 import Screen from "./Screen";
 
 export default function AppPicker({
   items,
   onSelectItem,
   selectedItem,
-  width,
 }: {
   onSelectItem: boolean;
   selectedItem: {
-    backgroundColor: string;
-    iconName: string;
+    icon: { name: string; backgroundColor: string };
     id: number;
-    label: string;
+    name: string;
   };
-  width: string | number;
 }) {
   const [modalVisible, setModalVisible] = useState(false);
 
   return (
     <>
       <TouchableNativeFeedback onPress={() => setModalVisible(true)}>
-        <View style={[styles.container, { width }]}>
-          {
-            <Icon
-              style={styles.icon}
-              name={selectedItem.iconName}
-              size={50}
-              color={colors.darkGrey}
-              backgroundColor={selectedItem.backgroundColor}
-            />
-          }
-          <AppText style={styles.text}>{selectedItem.label}</AppText>
-          <Icon name="chevron-down" size={40} color={colors.darkGrey} />
+        <View style={styles.container}>
+          <PomodoroEdit
+            iconName={selectedItem.icon.name}
+            backgroundColor={selectedItem.icon.backgroundColor}
+          />
+          <AppText style={styles.text}>{selectedItem.name}</AppText>
+          <Icon name="chevron-down" size={40} color={colors.grey} />
         </View>
       </TouchableNativeFeedback>
       <Modal visible={modalVisible} animationType="slide">
         <Screen>
-          <Button title="Close" onPress={() => setModalVisible(false)} />
+          <AppButton
+            iconName={"close-box-outline"}
+            iconSize={65}
+            iconColor={colors.darkerGrey}
+            iconBackgroundColor={"#2299AA"}
+            style={{
+              width: "90%",
+              borderRadius: 100,
+              height: 70,
+              // backgroundColor: "#2277CCA9",
+              alignSelf: "center",
+            }}
+            onPress={() => setModalVisible(false)}
+          />
           <FlatList
             data={items}
             numColumns={3}
@@ -58,7 +63,7 @@ export default function AppPicker({
               justifyContent: "space-around",
             }}
             renderItem={({ item }) => (
-              <PickerItem
+              <PomodoroModal
                 item={item}
                 onPress={() => {
                   setModalVisible(false);
@@ -75,13 +80,13 @@ export default function AppPicker({
 
 const styles = StyleSheet.create({
   container: {
+    width: "65%",
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 25,
-    // backgroundColor: colors.secondary,
+    backgroundColor: colors.dark,
     flexDirection: "row",
-    padding: 8,
+    padding: 10,
   },
-  icon: { marginRight: 5 },
-  text: { flex: 1, fontSize: 27, fontWeight: "bold" },
+  text: { flex: 1, fontSize: 27, fontWeight: "bold", color: colors.lightGrey },
 });

@@ -9,6 +9,11 @@ import Home from "./app/screens/Home";
 import Edit from "./app/screens/Edit";
 import routes from "./app/config/routes";
 
+import { LogBox } from "react-native";
+LogBox.ignoreLogs([
+  "Non-serializable values were found in the navigation state",
+]);
+
 const Stack = createNativeStackNavigator();
 
 // function Title({
@@ -60,13 +65,16 @@ export default function App() {
         <Stack.Screen
           name={routes.HOME}
           component={Home}
-          initialParams={{ NUM_ITEMS: 5 }}
+          initialParams={{}}
           options={{ headerShown: false }}
         />
         <Stack.Screen
           name={routes.EDIT}
           component={Edit}
-          initialParams={{ title: "Edit your Pomodoro", iconName: "email" }}
+          initialParams={{
+            title: "Edit your Pomodoro",
+            iconName: "email",
+          }}
           options={{ headerShown: false }}
           //   ({ navigation, route }) => ({
           //   headerLeft: () => (
