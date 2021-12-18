@@ -54,14 +54,7 @@ export default function App() {
   return (
     <NavigationContainer>
       {/* <Screen> */}
-      <Stack.Navigator
-        initialRouteName={routes.HOME}
-        screenOptions={{
-          headerStyle: {
-            backgroundColor: colors.primary,
-          },
-        }}
-      >
+      <Stack.Navigator initialRouteName={routes.HOME}>
         <Stack.Screen
           name={routes.HOME}
           component={Home}

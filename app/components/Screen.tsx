@@ -25,13 +25,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.darkerGrey,
     padding: 5,
-    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
+    // paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
     justifyContent: "center",
   },
   container: {
     flex: 1,
-    backgroundColor: colors.darkgrey,
-    padding: 5,
+    backgroundColor: colors.darkGrey,
+    // padding: 5,
     borderRadius: 10,
   },
 });
