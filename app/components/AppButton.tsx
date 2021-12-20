@@ -12,6 +12,7 @@ export default function AppButton({
   iconSize = 60,
   roundFeedback = false,
   iconBackgroundColor = "#00000000",
+  iconCommunity = true,
 }) {
   return (
     <TouchableNativeFeedback
@@ -34,6 +35,7 @@ export default function AppButton({
           color={iconColor}
           size={iconSize}
           backgroundColor={iconBackgroundColor}
+          community={iconCommunity}
         />
         {children}
       </View>

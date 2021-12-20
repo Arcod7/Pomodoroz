@@ -10,7 +10,7 @@ import AppButton from "../components/AppButton";
 import AppText from "../components/AppText";
 import Icon from "../components/Icon";
 // import { TouchableWithoutFeedback } from "react-native-gesture-handler";
-import { PomodoroHome } from "../components/PomodoroItem";
+import { PomodoroHome, PomodoroHomeDetails } from "../components/PomodoroItem";
 import Screen from "../components/Screen";
 import colors from "../config/colors";
 import { date, today } from "../config/date";
@@ -150,79 +150,88 @@ export default function Home({ route, navigation }) {
           <AppText style={styles.dateText}>{date}</AppText>
         </TouchableOpacity>
         <AppButton
-          iconName="wheelchair-accessibility"
+          iconName="dots-vertical"
           onPress={() => console.log("Settings pressed")}
           iconColor={colors.white}
         />
       </View>
-      <View style={styles.pomoftheDay}>
-        <FlatList
-          data={data}
-          keyExtractor={item => item.id.toString()}
-          numColumns={3}
-          contentContainerStyle={{
-            padding: 5,
-            backgroundColor: dynamicColor ? colors.primary : colors.dark,
-          }}
-          columnWrapperStyle={{
-            justifyContent: "space-between",
-          }}
-          renderItem={({ item }) => (
-            <PomodoroHome
-              item={item}
-              onPress={() =>
-                navigation.navigate(routes.EDIT, {
-                  message: "HI BROTHER",
-                  item,
-                  data,
-                  setData,
-                })
-              }
-            />
-          )}
-          onScrollBeginDrag={() => setDynamicColor(false)}
-          ItemSeparatorComponent={ListItemSeparator}
-          ListFooterComponent={
-            <TouchableOpacity
-              style={{
-                width: 80,
-                height: 80,
-                // backgroundColor: "white",
-                margin: 10,
-                justifyContent: "center",
-                alignItems: "center",
-              }}
-              onPress={() =>
-                navigation.navigate(routes.EDIT, {
-                  addMode: true,
-                  item: {
-                    icon: { name: "apps", backgroundColor: "#00000010" },
-                    id: -1,
-                    name: "Choose",
-                  },
-                  data,
-                  setData,
-                })
-              }
-            >
-              <Icon
-                name="plus"
-                size={70}
-                backgroundColor="#EE1133"
-                color={colors.lightGrey}
+      <TouchableWithoutFeedback onPressIn={() => setDynamicColor(false)}>
+        <View
+          style={[
+            styles.pomoftheDay,
+            {
+              backgroundColor: dynamicColor ? colors.primary : colors.dark,
+            },
+          ]}
+        >
+          <FlatList
+            data={data}
+            keyExtractor={item => item.id.toString()}
+            numColumns={3}
+            contentContainerStyle={{
+              padding: 5,
+              backgroundColor: dynamicColor ? colors.primary : colors.dark,
+            }}
+            columnWrapperStyle={{
+              justifyContent: "space-between",
+            }}
+            renderItem={({ item }) => (
+              <PomodoroHome
+                item={item}
+                onPress={() =>
+                  navigation.navigate(routes.EDIT, {
+                    message: "HI BROTHER",
+                    item,
+                    data,
+                    setData,
+                  })
+                }
               />
-            </TouchableOpacity>
-          }
-          ListFooterComponentStyle={{
-            alignItems: "center",
-          }}
-          refreshing={refreshing}
-          onRefresh={() => {
-            console.log("It's working");
-            setData(otherData);
-          }}
-        />
-      </View>
+            )}
+            ItemSeparatorComponent={ListItemSeparator}
+            ListFooterComponent={
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 80,
+                  // backgroundColor: "white",
+                  margin: 10,
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+                onPress={() =>
+                  navigation.navigate(routes.EDIT, {
+                    addMode: true,
+                    item: {
+                      icon: { name: "apps", backgroundColor: "#00000010" },
+                      id: -1,
+                      name: "Choose",
+                    },
+                    data,
+                    setData,
+                  })
+                }
+              >
+                <Icon
+                  name="add-circle"
+                  size={130}
+                  // backgroundColor="#EE1133"
+                  color={colors.green}
+                  community={false}
+                />
+              </TouchableOpacity>
+            }
+            ListFooterComponentStyle={{
+              alignItems: "center",
+            }}
+            refreshing={refreshing}
+            onRefresh={() => {
+              console.log("It's working");
+              setData(otherData);
+            }}
+          />
+        </View>
+      </TouchableWithoutFeedback>
       <TouchableWithoutFeedback onPressIn={() => setDynamicColor(true)}>
         <View
           style={[
@@ -231,7 +240,9 @@ export default function Home({ route, navigation }) {
               backgroundColor: dynamicColor ? colors.dark : colors.primary,
             },
           ]}
-        ></View>
+        >
+          <PomodoroHomeDetails item={data[0]} />
+        </View>
       </TouchableWithoutFeedback>
     </Screen>
   );
@@ -254,6 +265,7 @@ const styles = StyleSheet.create({
   pomoftheDay: {
     flex: 1,
     padding: 5,
+    // height: "50%",
   },
   currentPom: {
     flex: 1,

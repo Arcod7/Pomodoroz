@@ -87,6 +87,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dark,
     flexDirection: "row",
     padding: 10,
+    marginRight: 10,
   },
   text: { flex: 1, fontSize: 27, fontWeight: "bold", color: colors.lightGrey },
 });

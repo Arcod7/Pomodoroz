@@ -111,8 +111,10 @@ export default function PomodoroEdit({
         >
           <Icon
             name="check"
-            color="greenyellow"
+            color={colors.lightGreen}
             backgroundColor="#88888850"
+            borderColor="greenyellow"
+            borderWidth={2}
             size={55}
           />
         </TouchableOpacity>
