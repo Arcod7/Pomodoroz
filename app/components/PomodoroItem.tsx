@@ -46,16 +46,28 @@ function PomodoroHomeDetails({ item }) {
       {/* header */}
       <View
         style={{
-          padding: 5,
+          padding: 10,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          borderWidth: 2,
+          // borderWidth: 2,
         }}
       >
         <PomoIcon name={item.icon.name} size={60} />
-        <AppText>{item.name}</AppText>
-        <AppText style={{ marginRight: 10 }}>{item.hour}</AppText>
+        <View
+          style={
+            {
+              // backgroundColor: "tomato"
+            }
+          }
+        >
+          <AppText style={{ fontSize: 25 }}>{item.name}</AppText>
+        </View>
+        <View style={{ marginRight: 10 }}>
+          <AppText>{item.hour}</AppText>
+          <AppText style={{ alignSelf: "center" }}>{"-"}</AppText>
+          <AppText>{item.hour.slice(0, 2) + 25}</AppText>
+        </View>
       </View>
 
       {/* tasks */}
@@ -125,11 +137,11 @@ const styles = StyleSheet.create({
   },
   homeDetailsContainer: {
     flex: 1,
-    margin: 5,
-    padding: 10,
-    borderRadius: 20,
-    borderColor: colors.black,
-    borderWidth: 5,
+    // margin: 5,
+    // padding: 10,
+    // borderRadius: 20,
+    // borderColor: colors.black,
+    // borderWidth: 5,
   },
   modalContainer: {
     padding: 10,
