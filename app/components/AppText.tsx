@@ -1,9 +1,18 @@
 import React from "react";
 import { StyleSheet, Text } from "react-native";
 
-export default function AppText({ children, style = {} }) {
+export default function AppText({
+  children,
+  style = {},
+  adjustsFontSizeToFit = false,
+  numberOfLines = 1,
+}) {
   return (
-    <Text style={[styles.normal, style]} numberOfLines={1}>
+    <Text
+      style={[styles.normal, style]}
+      numberOfLines={numberOfLines}
+      adjustsFontSizeToFit={adjustsFontSizeToFit}
+    >
       {children}
     </Text>
   );

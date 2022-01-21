@@ -5,7 +5,7 @@ import Icon from "./Icon";
 
 export default function AppButton({
   children = [],
-  onPress = Function,
+  onPress = () => console.log("new button pressed"),
   style = {},
   iconName = "alert-box",
   iconColor = colors.black,
@@ -13,6 +13,8 @@ export default function AppButton({
   roundFeedback = false,
   iconBackgroundColor = "#00000000",
   iconCommunity = true,
+  iconStyle = {},
+  iconShadow = false,
 }) {
   return (
     <TouchableNativeFeedback
@@ -36,6 +38,7 @@ export default function AppButton({
           size={iconSize}
           backgroundColor={iconBackgroundColor}
           community={iconCommunity}
+          style={iconStyle}
         />
         {children}
       </View>

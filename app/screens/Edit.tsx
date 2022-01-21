@@ -15,46 +15,6 @@ import Icon from "../components/Icon";
 import Screen from "../components/Screen";
 import colors from "../config/colors";
 
-const initialData = [
-  {
-    icon: {
-      name: "desktop-mac-dashboard",
-      backgroundColor: "rgb(255, 128, 0)",
-    },
-    id: 0,
-    name: "Programmation",
-  },
-  {
-    icon: { name: "dumbbell", backgroundColor: "rgb(191, 64, 63)" },
-    id: 1,
-    name: "Sport",
-  },
-  {
-    icon: { name: "shower-head", backgroundColor: "rgb(137, 60, 137)" },
-    id: 2,
-    name: "Douche",
-  },
-  {
-    icon: { name: "piano", backgroundColor: "rgb(63, 63, 191)" },
-    id: 3,
-    name: "Piano",
-  },
-  {
-    icon: { name: "cube-outline", backgroundColor: "rgb(0, 127, 255)" },
-    id: 4,
-    name: "Minecraft",
-  },
-];
-
-const otherData = [
-  {
-    id: 7,
-    hour: "18h00",
-    name: "IT'S WORKING DUUUUUUUUUDE ",
-    icon: { name: "drag-horizontal-variant", backgroundColor: "#008844" },
-  },
-];
-
 export default function PomodoroEdit({
   navigation,
   route: {

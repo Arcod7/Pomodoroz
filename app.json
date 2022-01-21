@@ -5,7 +5,7 @@
     },
     "name": "Pomodoroz",
     "slug": "Pomodoroz",
-    "version": "1.0.0",
+    "version": "2.1.0",
     "orientation": "portrait",
     "icon": "./app/assets/icon.png",
     "splash": {
@@ -24,7 +24,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./app/assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
-      }
+      },
+      "package": "com.arcod.Pomodoroz"
     },
     "web": {
       "favicon": "./app/assets/favicon.png"

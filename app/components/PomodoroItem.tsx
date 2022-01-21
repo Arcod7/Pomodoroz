@@ -1,6 +1,8 @@
-import React from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import React, { useState } from "react";
+import { Dimensions, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Button, Dialog, Portal } from "react-native-paper";
 import colors from "../config/colors";
+import AppButton from "./AppButton";
 import AppText from "./AppText";
 import Icon from "./Icon";
 
@@ -12,73 +14,41 @@ function PomoIcon({ name, size }) {
       name={name}
       size={size}
       color={colors.darkGrey}
-      borderColor={colors.black}
-      borderWidth={size / 30}
-      backgroundColor={transpCircle}
+      // borderColor={colors.black}
+      // borderWidth={size / 30}
+      // backgroundColor={transpCircle}
     />
   );
 }
 
-function PomodoroHome({ item, onPress }) {
+function PomodoroDrawer({ item, onPress, width = 104 }) {
   return (
     <TouchableOpacity
       style={[
-        styles.item,
-        styles.shadow,
-        { backgroundColor: item.icon.backgroundColor },
+        {
+          // flex: 1,
+          width,
+          aspectRatio: 1 / 1,
+          borderRadius: 25,
+          justifyContent: "center",
+          alignItems: "center",
+          padding: 1,
+          backgroundColor: colors.lightGrey,
+          marginRight: 15,
+          marginLeft: 5,
+        },
+        // styles.shadow,
+        { backgroundColor: item.pomoType.icon.backgroundColor + "80" },
       ]}
       onPress={onPress}
     >
-      <AppText style={[styles.homeTextedHour, styles.text]}>
-        {item.hour}
-      </AppText>
-      <PomoIcon name={item.icon.name} size={60} />
-      <View style={{ width: "60%", alignItems: "center" }}>
-        <AppText style={[styles.homeTitle, styles.text]}>{item.name}</AppText>
+      <PomoIcon name={item.pomoType.icon.name} size={60} />
+      <View style={{ width: "80%", alignItems: "center" }}>
+        <AppText style={[styles.homeTitle, styles.text]}>
+          {item.pomoType.name}
+        </AppText>
       </View>
     </TouchableOpacity>
-  );
-}
-
-function PomodoroHomeDetails({ item }) {
-  return (
-    <View style={styles.homeDetailsContainer}>
-      {/* header */}
-      <View
-        style={{
-          padding: 10,
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          // borderWidth: 2,
-        }}
-      >
-        <PomoIcon name={item.icon.name} size={60} />
-        <View
-          style={
-            {
-              // backgroundColor: "tomato"
-            }
-          }
-        >
-          <AppText style={{ fontSize: 25 }}>{item.name}</AppText>
-        </View>
-        <View style={{ marginRight: 10 }}>
-          <AppText>{item.hour}</AppText>
-          <AppText style={{ alignSelf: "center" }}>{"-"}</AppText>
-          <AppText>{item.hour.slice(0, 2) + 25}</AppText>
-        </View>
-      </View>
-
-      {/* tasks */}
-      <View
-        style={{
-          flex: 1,
-          flexDirection: "row",
-          backgroundColor: "#00FF00" + "20",
-        }}
-      ></View>
-    </View>
   );
 }
 
@@ -100,56 +70,72 @@ function PomodoroEdit({ iconName, backgroundColor }) {
   );
 }
 
-function PomodoroModal({ item, onPress }) {
+function PomodoroModal({
+  item,
+  onPress = () => null,
+  deleteMode = false,
+  handleDelete = () => console.log("handle delete"),
+  onLongPress = () => null,
+}) {
   return (
-    <TouchableOpacity
-      style={[
-        styles.modalContainer,
-        styles.shadow,
-        { backgroundColor: item.icon.backgroundColor },
-      ]}
-      onPress={onPress}
-    >
-      <PomoIcon name={item.icon.name} size={90} />
+    <View style={styles.modalContainer}>
+      <TouchableOpacity
+        style={[
+          styles.modalTouchableContainer,
+          styles.shadow,
+          { backgroundColor: item.icon.backgroundColor },
+        ]}
+        onPress={!deleteMode ? onPress : () => null}
+        onLongPress={onLongPress}
+        activeOpacity={deleteMode ? 1 : 0.4}
+      >
+        <PomoIcon name={item.icon.name} size={90} />
 
-      <AppText style={styles.modalName}>{item.name}</AppText>
-    </TouchableOpacity>
+        <AppText style={styles.modalName}>{item.name}</AppText>
+      </TouchableOpacity>
+      {deleteMode && (
+        <AppButton
+          onPress={handleDelete}
+          style={styles.deleteButton}
+          iconName="close"
+          iconColor={colors.white}
+          iconBackgroundColor={colors.grey}
+          iconStyle={styles.shadow}
+          iconSize={32}
+          roundFeedback
+        />
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  item: {
-    // flex: 1,
-    height: 104,
-    width: 104,
-    borderRadius: 35,
-    justifyContent: "space-around",
-    alignItems: "center",
-    padding: 1,
-    backgroundColor: colors.lightGrey,
+  deleteButton: {
+    // backgroundColor: colors.lightGrey,
+    position: "absolute",
+    zIndex: 100,
+    top: -7,
+    left: -7,
+    elevation: 10,
   },
   text: {
     color: colors.lightGrey,
   },
-  homeTextedHour: { fontWeight: "bold" },
   homeTitle: {
     fontSize: 14,
   },
-  homeDetailsContainer: {
-    flex: 1,
-    // margin: 5,
-    // padding: 10,
-    // borderRadius: 20,
-    // borderColor: colors.black,
-    // borderWidth: 5,
-  },
   modalContainer: {
+    width: "30%",
+    // marginVertical: 4,
+    margin: 4,
+  },
+  modalTouchableContainer: {
+    flex: 1,
     padding: 10,
-    borderRadius: 15,
-    paddingVertical: 30,
+    paddingVertical: 18,
     alignItems: "center",
-    width: "31%",
-    marginVertical: 4,
+    borderRadius: 15,
+    zIndex: 1,
   },
   modalName: { marginTop: 5, color: colors.lightGrey, textAlign: "center" },
   shadow: {
@@ -165,5 +151,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export { PomodoroHome, PomodoroHomeDetails, PomodoroEdit, PomodoroModal };
+export { PomoIcon, PomodoroDrawer, PomodoroEdit, PomodoroModal };
 // PomodoroEdit, PomodoroModal

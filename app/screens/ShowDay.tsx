@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   StyleSheet,
   FlatList,
@@ -7,17 +7,23 @@ import {
   View,
 } from "react-native";
 import Icon from "../components/Icon";
-import { PomodoroHome } from "../components/PomodoroItem";
+import { PomodoroDrawer } from "../components/PomodoroItem";
 import colors from "../config/colors";
 import routes from "../config/routes";
-import { initialData, otherData } from "../config/data";
+import AppText from "../components/AppText";
+import { date, today } from "../config/date";
+import AppButton from "../components/AppButton";
+
+const listItemSeparatorHeight = 10;
+const pomoWidth = 105;
+const pomoHeight = pomoWidth;
 
 function ListItemSeparator() {
   return (
     <View
       style={{
         width: "80%",
-        height: 5,
+        height: listItemSeparatorHeight,
         // backgroundColor: colors.black,
         alignSelf: "center",
       }}
@@ -25,98 +31,162 @@ function ListItemSeparator() {
   );
 }
 
-export default function ShowDay({ route, navigation }) {
-  const [data, setData] = useState(initialData);
-  const [dynamicColor, setDynamicColor] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+const data = [
+  { id: 0, text: "0" },
+  { id: 1, text: "1" },
+  { id: 2, text: "2" },
+  { id: 3, text: "3" },
+  { id: 4, text: "4" },
+  { id: 5, text: "5" },
+];
 
-  const handleDelete = (object: any) => {
-    // Increment the hour to test things
+export default function ShowDay({
+  route,
+  navigation,
+  data: { dailyData, setDailyData },
+}) {
+  // console.log(route.params);
+  // const [refreshing, setRefreshing] = useState(false);
 
-    const newData = data.map(d =>
-      d.id === object.id ? { ...d, name: typeof d.name + "s hihi" } : d
-    );
-    setData(newData);
-  };
+  // const handleDelete = (object: any) => {
+  //   // Increment the hour to test things
+
+  //   const newData = dailyData.map(d =>
+  //     d.id === object.id ? { ...d, name: typeof d.name + "s hihi" } : d
+  //   );
+  //   setDailyData(newData);
+  // };
+
+  const itemHeight = listItemSeparatorHeight + pomoHeight;
+  const drawerFlatListRef = useRef(null);
+  useEffect(() => {
+    if (drawerFlatListRef.current) {
+      navigation.navigate(routes.HOME, {
+        drawerRef: drawerFlatListRef,
+        dailyData,
+        setDailyData,
+      });
+    }
+  }, []);
+  useLayoutEffect(() => {
+    navigation.setParams({ data: { dailyData, setDailyData } });
+  }, [dailyData]);
 
   return (
-    <TouchableWithoutFeedback onPressIn={() => setDynamicColor(false)}>
+    // <TouchableWithoutFeedback onPressIn={() => console.log("FlatList Pressed")}>
+    <View style={styles.pomoftheDay}>
+      {/* Date header */}
       <View
-        style={[
-          styles.pomoftheDay,
-          {
-            backgroundColor: dynamicColor ? colors.primary : colors.dark,
-          },
-        ]}
+        style={{
+          height: 50,
+          width: "98%",
+          backgroundColor: colors.secondary + "B0",
+          // paddingRight: 30,
+          borderRadius: 10,
+          marginTop: 5,
+          // marginHorizontal: 5,
+          marginBottom: 0,
+          alignSelf: "center",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
       >
-        <FlatList
-          data={data}
-          keyExtractor={item => item.id.toString()}
-          numColumns={3}
-          contentContainerStyle={{
-            padding: 5,
-            backgroundColor: dynamicColor ? colors.primary : colors.dark,
-          }}
-          columnWrapperStyle={{
-            justifyContent: "space-between",
-          }}
-          renderItem={({ item }) => (
-            <PomodoroHome
-              item={item}
-              onPress={() =>
-                navigation.navigate(routes.EDIT, {
-                  message: "HI BROTHER",
-                  item,
-                  data,
-                  setData,
-                })
-              }
-            />
-          )}
-          ItemSeparatorComponent={ListItemSeparator}
-          ListFooterComponent={
-            <TouchableOpacity
-              style={{
-                width: 80,
-                height: 80,
-                // backgroundColor: "white",
-                margin: 10,
-                justifyContent: "center",
-                alignItems: "center",
-              }}
-              onPress={() =>
-                navigation.navigate(routes.EDIT, {
-                  addMode: true,
-                  item: {
-                    icon: { name: "apps", backgroundColor: "#00000010" },
-                    id: -1,
-                    name: "Choose",
-                  },
-                  data,
-                  setData,
-                })
-              }
-            >
-              <Icon
-                name="add-circle"
-                size={130}
-                // backgroundColor="#EE1133"
-                color={colors.green}
-                community={false}
-              />
-            </TouchableOpacity>
+        <AppButton
+          iconName="calendar-multiselect"
+          iconColor={colors.white}
+          iconSize={45}
+          onPress={() =>
+            console.log("calendar icon pressed :", today, typeof today)
           }
-          ListFooterComponentStyle={{
-            alignItems: "center",
-          }}
-          refreshing={refreshing}
-          onRefresh={() => {
-            console.log("It's working");
-            setData(otherData);
+          roundFeedback
+          style={{
+            position: "absolute",
+            opacity: 0.8,
+            left: 5,
           }}
         />
+        <TouchableOpacity
+          style={{
+            padding: 5,
+            paddingHorizontal: 10,
+          }}
+          onPress={() => {
+            console.log("date pressed :", today);
+            // console.log("showday date", dailyData[0]);
+          }}
+        >
+          <AppText
+            style={{
+              fontSize: 17,
+              alignSelf: "center",
+              textDecorationLine: "underline",
+              opacity: 0.8,
+              color: colors.white,
+            }}
+          >
+            {date}
+          </AppText>
+        </TouchableOpacity>
       </View>
-    </TouchableWithoutFeedback>
+      <FlatList
+        data={dailyData}
+        keyExtractor={item => item.id.toString()}
+        numColumns={2}
+        contentContainerStyle={{
+          paddingRight: 10,
+          paddingVertical: 10,
+        }}
+        // columnWrapperStyle={{
+        //   justifyContent: "center",
+        // }}
+        ref={drawerFlatListRef}
+        getItemLayout={(data, index) => ({
+          length: itemHeight,
+          offset: itemHeight * index - itemHeight - 15,
+          index,
+        })}
+        renderItem={({ item }) => (
+          <>
+            {Boolean((item.id + 1) % 2) && (
+              <View
+                style={{
+                  height: "100%",
+                  width: 60,
+                  padding: 5,
+                }}
+              >
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: "space-around",
+                    alignItems: "center",
+                  }}
+                >
+                  {/* <View style={styles.separator} /> */}
+                  <AppText style={{ opacity: 0.6, fontSize: 16 }}>
+                    {item.hour}
+                  </AppText>
+                  {/* <View style={styles.separator} /> */}
+                </View>
+              </View>
+            )}
+            <PomodoroDrawer
+              item={item}
+              onPress={() => {
+                navigation.setParams({
+                  id: item.id.toString(),
+                });
+                navigation.closeDrawer();
+              }}
+              width={pomoWidth}
+            />
+          </>
+        )}
+        ItemSeparatorComponent={ListItemSeparator}
+        showsVerticalScrollIndicator={false}
+      />
+    </View>
+    // </TouchableWithoutFeedback>
   );
 }
 
@@ -125,5 +195,11 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 5,
     // height: "50%",
+  },
+  separator: {
+    height: 1,
+    width: "60%",
+    backgroundColor: colors.grey,
+    opacity: 0.5,
   },
 });
