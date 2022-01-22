@@ -271,7 +271,7 @@ export default function Home({ navigation, route }) {
           onViewableItemsChanged={onViewRef.current}
           viewabilityConfig={viewConfigRef.current}
           refreshing={refreshing}
-          // onRefresh={() => {
+          onRefresh={() => refreshDailyData()}
           //   setDailyData(dailyData);
 
           //   setRefreshing(true);

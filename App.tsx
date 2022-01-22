@@ -19,7 +19,7 @@ import routes from "./app/config/routes";
 import { LogBox } from "react-native";
 import ShowDay from "./app/screens/ShowDay";
 import AppButton from "./app/components/AppButton";
-import { screenWidth } from "./app/config/utils";
+import { screenWidth, deeplyClone } from "./app/config/utils";
 import {
   dailyPomosStorageKey,
   dataPomos,
@@ -43,9 +43,10 @@ LogBox.ignoreLogs([
 
 // const Stack = createNativeStackNavigator();
 const Drawer = createDrawerNavigator();
+const resetPomosData = deeplyClone(dataPomos[0].dailyPomos);
 
 export default function App() {
-  const [dailyData, setDailyData] = useState(dataPomos[0].dailyPomos);
+  const [dailyData, setDailyData] = useState(resetPomosData);
   const [settingsMenuVisible, setSettingsMenuVisible] = useState(false);
   const [hoursPickerVisible, setHoursPickerVisible] = useState(false);
   const [hoursToRender, setHoursToRender] = useState([0, 24]);
@@ -61,19 +62,21 @@ export default function App() {
     );
   }
   function resetStorage() {
-    setStorage(dailyPomosStorageKey, dataPomos[0].dailyPomos).then(() =>
+    setStorage(dailyPomosStorageKey, resetPomosData).then(() =>
       setDailyDataFromStorage(hoursToRender)
     );
   }
   function setDailyDataFromStorage(sliceInterval: number[] = []) {
     readStorage(dailyPomosStorageKey).then(dataStored => {
       if (dataStored.length == 0) {
-        dataStored = dataPomos[0].dailyPomos;
+        dataStored = resetPomosData;
+        // console.log("dataStored of length  0");
       }
       if (sliceInterval.length != 0) {
+        // console.log("There is a slice interval !");
         const min = sliceInterval[0] * 2;
         const max = sliceInterval[1] * 2 + 2;
-        const dataStoredSliced = dataPomos[0].dailyPomos.slice(min, max);
+        const dataStoredSliced = deeplyClone(resetPomosData).slice(min, max);
         dataStoredSliced.forEach((value, i) => {
           value.id = i;
           const stored = dataStored.filter(item => item.hour == value.hour)[0];

@@ -14,4 +14,8 @@ function getNewId(list) {
 }
 
 const screenWidth = Dimensions.get("window").width;
-export { getColor, screenWidth, getNewId };
+
+function deeplyClone(array) {
+  return JSON.parse(JSON.stringify(array));
+}
+export { getColor, screenWidth, getNewId, deeplyClone };
