@@ -125,7 +125,7 @@ export default function App() {
               id: 1,
             }}
             options={{
-              title: "Pomodoroz",
+              title: "Pomodoroz 2.1.1",
               // headerTitle: props => <LogoTitle {...props} />,
               drawerType: screenWidth >= 768 ? "permanent" : "front",
               // headerTintColor: colors.secondaryDark,
