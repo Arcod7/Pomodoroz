@@ -1,4 +1,5 @@
 import { Dimensions } from "react-native";
+import colors from "./colors";
 
 function getColor(i: number, NUM_ITEMS: number) {
   const multiplier = 255 / (NUM_ITEMS - 1);
@@ -18,4 +19,16 @@ const screenWidth = Dimensions.get("window").width;
 function deeplyClone(array) {
   return JSON.parse(JSON.stringify(array));
 }
-export { getColor, screenWidth, getNewId, deeplyClone };
+
+const shadow = {
+  shadowColor: colors.black,
+  shadowOffset: {
+    width: 0,
+    height: 4,
+  },
+  shadowOpacity: 0.32,
+  shadowRadius: 5.46,
+
+  elevation: 9,
+};
+export { getColor, screenWidth, getNewId, deeplyClone, shadow };

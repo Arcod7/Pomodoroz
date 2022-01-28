@@ -27,6 +27,7 @@ import { dailyPomosStorageKey, dataPomos } from "../config/data";
 import AppTask from "../components/AppTask";
 import PomoHour from "../components/PomoHour";
 import AppButton from "../components/AppButton";
+import { currentCompareHour, renderLeftHour } from "../config/date";
 
 const separatorWidth = 10;
 const itemWidth = screenWidth + separatorWidth;
@@ -53,12 +54,45 @@ export default function Home({ navigation, route }) {
     });
   }
 
-  // Need to change later, "item" is the item it will scroll to
+  // console.log(dailyData[0]);
+
   const firstItemIndex = route.params.id;
+  // const firstItemIndex = dailyData.filter(item => item.active)[0].id;
+  // renderLeftHour(item.hour) == currentCompareHour
+
+  // Need to change later, "item" is the item it will scroll to
+
   const item = dailyData[firstItemIndex];
   const selectedItemIndex = dailyData.findIndex(i => i.id == item.id);
   const [currentItemViewed, setCurrentItemViewed] = useState(item);
   const [refreshing, setRefreshing] = useState(false);
+
+  // function handleHorizontalButtonScroll (direction='') {
+  //   setIndexToScrollTo(currentItemViewed.id);
+  //   if (direction == 'left') {
+  //     const newIndex = currentItemViewed.id - 1
+  //   }
+  //   if (newIndex == indexToScrollTo) {
+
+  //   }
+  //   flatListRef.current.scrollToIndex({
+  //     index: indexToScrollTo,
+  //   });
+  // }
+  const [indexToScrollTo, setIndexToScrollTo] = useState(currentItemViewed.id);
+  // console.log(currentItemViewed.id);
+  // useEffect(() => {
+  //   console.log("indexToScrollTo", indexToScrollTo);
+  //   console.log("currentItemViewed.id", currentItemViewed.id);
+  //   // setIndexToScrollTo(currentItemViewed.id);
+  // }, [currentItemViewed.id]);
+  useEffect(() => {
+    flatListRef.current.scrollToIndex({
+      index: indexToScrollTo,
+      animated: true,
+      // duration: 1,
+    });
+  }, [indexToScrollTo]);
 
   const onViewRef = useRef(({ viewableItems, changed }) => {
     // console.log("Changed in this iteration", changed); // changed from
@@ -82,13 +116,26 @@ export default function Home({ navigation, route }) {
     }, 2);
   }
 
+  // useEffect(() => {
+  //   const currentPomoIndex = dailyData
+  //     .filter(item => item.active)[0]
+  //     ?.id.toString();
+  //   flatListRef.current.scrollToIndex({
+  //     index: currentPomoIndex ? currentPomoIndex : 1,
+  //   });
+  // }, []);
   useEffect(() => {
-    if (flatListRef.current) {
-      flatListRef.current.scrollToIndex({
-        index: route.params.id,
-      });
-    }
+    // if (flatListRef.current) {
+    //   flatListRef.current.scrollToIndex({
+    //     index: route.params.id,
+    //   });
+    // }
+    setIndexToScrollTo(route.params.id);
   }, [route.params.id]);
+
+  // useEffect(() => {
+  //   console.log("in Home : testStateId:", route.params.testStateId);
+  // }, [route.params.testStateId]);
   useEffect(() => {
     if (route.params?.drawerRef) {
       route.params?.drawerRef.current.scrollToIndex({
@@ -96,14 +143,13 @@ export default function Home({ navigation, route }) {
       });
     }
   }, [currentItemViewed]);
+
   // useLayoutEffect(() => navigation.setOptions({ dailyData }), [dailyData]);
 
   return (
     <Provider>
       <Screen>
-        <View
-          style={{ height: 1, backgroundColor: colors.black, opacity: 0.1 }}
-        />
+        <Divider />
         <FlatList
           data={dailyData}
           // extraData={dailyData}
@@ -128,6 +174,15 @@ export default function Home({ navigation, route }) {
           renderItem={({ item }) => {
             const bigItem = item;
             item.doneTaskNumber = item.tasks.filter(item => item.done).length;
+            // item.active =
+            // renderLeftHour(item.hour) == currentCompareHour() ? true : false;
+            // const active = renderLeftHour(item.hour) == currentCompareHour();
+            // if (active) {
+            //   console.log("active");
+            //   navigation.setParams({
+            //     id: item.id.toString(),
+            //   });
+            // }
             return (
               <View
                 style={{
@@ -139,18 +194,14 @@ export default function Home({ navigation, route }) {
                 <View
                   style={{
                     padding: 10,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
+                    // flexDirection: "row",
+                    // alignItems: "center",
+                    // justifyContent: "space-between",
                   }}
                 >
-                  <AppPicker
-                    pomo={item}
-                    data={{ dailyData, setDailyData }}
-                    refreshDailyData={refreshDailyData}
-                  />
                   <PomoHour
                     hour={item.hour}
+                    // active={bigItem.active}
                     onPress={() => {
                       var newTask = {
                         done: false,
@@ -163,6 +214,11 @@ export default function Home({ navigation, route }) {
                       setStorage(dailyPomosStorageKey, dailyData);
                     }}
                     backgroundColor={item.pomoType.icon.backgroundColor + "30"}
+                  />
+                  <AppPicker
+                    pomo={item}
+                    data={{ dailyData, setDailyData }}
+                    refreshDailyData={refreshDailyData}
                   />
                 </View>
                 <Divider />
@@ -270,6 +326,18 @@ export default function Home({ navigation, route }) {
           )}
           onViewableItemsChanged={onViewRef.current}
           viewabilityConfig={viewConfigRef.current}
+          // onMomentumScrollEnd={() => {
+          //   console.log("fini");
+          //   flatListRef.current.scrollToIndex({
+          //     index: currentItemViewed.id,
+          //   });
+          // }}
+          // onMomentumScrollEnd={() => setIndexToScrollTo(currentItemViewed.id)}
+          // onScrollEndDrag={() => {
+          // console.log("\nseparator");
+          // console.log(currentItemViewed.id);
+          // setTimeout(() => console.log(currentItemViewed.id), 1000);
+          // }}
           refreshing={refreshing}
           onRefresh={() => refreshDailyData()}
           //   setDailyData(dailyData);
@@ -282,10 +350,18 @@ export default function Home({ navigation, route }) {
         />
         <View style={styles.footer}>
           <LeftPomoButton
-            onPress={() =>
-              flatListRef.current.scrollToIndex({
-                index: currentItemViewed.id - 1,
-              })
+            onPress={
+              () =>
+                // handleHorizontalButtonScroll('left')
+                {
+                  if (indexToScrollTo > 0) {
+                    setIndexToScrollTo(indexToScrollTo - 1);
+                  }
+                }
+
+              // flatListRef.current.scrollToIndex({
+              //   index: currentItemViewed.id - 1,
+              // })
             }
             show={dailyData.find(i => i.id === currentItemViewed.id - 1)}
             iconName={
@@ -303,10 +379,15 @@ export default function Home({ navigation, route }) {
           />
           <RightPomoButton
             onPress={
-              () =>
-                flatListRef.current.scrollToIndex({
-                  index: currentItemViewed.id + 1,
-                })
+              () => {
+                if (indexToScrollTo < dailyData.length - 1) {
+                  setIndexToScrollTo(indexToScrollTo + 1);
+                }
+              }
+
+              // flatListRef.current.scrollToIndex({
+              //   index: currentItemViewed.id + 1,
+              // })
               // flatListRef.current.scrollToIndex({
               //   index: currentItemViewed.id + 1,
               // })

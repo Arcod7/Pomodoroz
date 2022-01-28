@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Dimensions, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Button, Dialog, Portal } from "react-native-paper";
 import colors from "../config/colors";
+import { shadow } from "../config/utils";
 import AppButton from "./AppButton";
 import AppText from "./AppText";
 import Icon from "./Icon";
@@ -21,7 +22,7 @@ function PomoIcon({ name, size }) {
   );
 }
 
-function PomodoroDrawer({ item, onPress, width = 104 }) {
+function PomodoroDrawer({ item, onPress, width = 104, active = false }) {
   return (
     <TouchableOpacity
       style={[
@@ -38,6 +39,12 @@ function PomodoroDrawer({ item, onPress, width = 104 }) {
           marginLeft: 5,
         },
         // styles.shadow,
+        active
+          ? {
+              borderWidth: 4,
+              borderColor: item.pomoType.icon.backgroundColor + "C5",
+            }
+          : {},
         { backgroundColor: item.pomoType.icon.backgroundColor + "80" },
       ]}
       onPress={onPress}
@@ -62,7 +69,7 @@ function PomodoroEdit({ iconName, backgroundColor }) {
           backgroundColor,
           borderRadius: 10,
         },
-        styles.shadow,
+        shadow,
       ]}
     >
       <PomoIcon name={iconName} size={50} />
@@ -82,7 +89,7 @@ function PomodoroModal({
       <TouchableOpacity
         style={[
           styles.modalTouchableContainer,
-          styles.shadow,
+          shadow,
           { backgroundColor: item.icon.backgroundColor },
         ]}
         onPress={!deleteMode ? onPress : () => null}
@@ -100,7 +107,7 @@ function PomodoroModal({
           iconName="close"
           iconColor={colors.white}
           iconBackgroundColor={colors.grey}
-          iconStyle={styles.shadow}
+          iconStyle={shadow}
           iconSize={32}
           roundFeedback
         />
@@ -138,17 +145,6 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   modalName: { marginTop: 5, color: colors.lightGrey, textAlign: "center" },
-  shadow: {
-    shadowColor: colors.black,
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.32,
-    shadowRadius: 5.46,
-
-    elevation: 9,
-  },
 });
 
 export { PomoIcon, PomodoroDrawer, PomodoroEdit, PomodoroModal };

@@ -17,7 +17,7 @@ import {
   dataPomoTypes,
   pomoTypesStorageKey,
 } from "../config/data";
-import { getNewId, screenWidth } from "../config/utils";
+import { getNewId, screenWidth, shadow } from "../config/utils";
 import AppButton from "./AppButton";
 import AppText from "./AppText";
 import AppTextButton from "./AppTextButton";
@@ -102,8 +102,9 @@ export default function AppPicker({
         <View
           style={[
             styles.container,
+            shadow,
             {
-              backgroundColor: pomo.pomoType.icon.backgroundColor + "50",
+              backgroundColor: pSBC(0.65, pomo.pomoType.icon.backgroundColor),
             },
           ]}
         >
@@ -412,14 +413,14 @@ const styles = StyleSheet.create({
   },
   addButtonText: { fontWeight: "bold", fontSize: 20, color: colors.white },
   container: {
-    width: "80%",
-    justifyContent: "center",
+    // width: "80%",
+    // justifyContent: "center",
     alignItems: "center",
     borderRadius: 10,
     // backgroundColor: colors.darkGrey,
     flexDirection: "row",
-    padding: 10,
-    marginRight: 8,
+    padding: 8,
+    // marginRight: 8,
   },
   containerCreatePomo: {
     flex: 1,

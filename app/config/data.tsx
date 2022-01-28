@@ -25,6 +25,7 @@ type dataPomos = [
       {
         id: number;
         hour: string;
+        textedHour: string;
         tasks: [{ done: boolean; id: number; text: string }];
         pomoType: pomoType;
       }
@@ -399,6 +400,8 @@ const dataPomos = [
     dailyPomos: CSVdataPomos.map(item => ({
       id: item.id,
       hour: item.hour,
+      textedHour: item.hour,
+      active: false,
       tasks: [],
       doneTaskNumber: 0,
       pomoType: dataPomoTypes.find(i => i.id === item.pomoTypeId),
@@ -569,6 +572,8 @@ const otherData = [
 
 // AsyncStorage.removeItem(dailyPomosStorageKey);
 
+const getActiveItem = data => data.filter(item => item.active)[0];
+
 export {
   dataPomos,
   dataPomoTypes,
@@ -577,4 +582,5 @@ export {
   dailyPomosStorageKey,
   pomoTypesStorageKey,
   hoursToRenderStorageKey,
+  getActiveItem,
 };

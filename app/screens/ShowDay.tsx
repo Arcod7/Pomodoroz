@@ -11,8 +11,14 @@ import { PomodoroDrawer } from "../components/PomodoroItem";
 import colors from "../config/colors";
 import routes from "../config/routes";
 import AppText from "../components/AppText";
-import { date, today } from "../config/date";
+import {
+  currentCompareHour,
+  date,
+  renderLeftHour,
+  today,
+} from "../config/date";
 import AppButton from "../components/AppButton";
+import { getActiveItem } from "../config/data";
 
 const listItemSeparatorHeight = 10;
 const pomoWidth = 105;
@@ -44,6 +50,7 @@ export default function ShowDay({
   route,
   navigation,
   data: { dailyData, setDailyData },
+  finishedLoading = false,
 }) {
   // console.log(route.params);
   // const [refreshing, setRefreshing] = useState(false);
@@ -67,11 +74,20 @@ export default function ShowDay({
         setDailyData,
       });
     }
+    // setTimeout(() => getActiveItem(dailyData), 5000);
   }, []);
+  useEffect(() => {
+    // console.log("loading Update");
+    if (finishedLoading) {
+      // console.log(getActiveItem(dailyData).id);
+      navigation.setParams({
+        id: getActiveItem(dailyData).id,
+      });
+    }
+  }, [finishedLoading]);
   useLayoutEffect(() => {
     navigation.setParams({ data: { dailyData, setDailyData } });
   }, [dailyData]);
-
   return (
     // <TouchableWithoutFeedback onPressIn={() => console.log("FlatList Pressed")}>
     <View style={styles.pomoftheDay}>
@@ -179,6 +195,7 @@ export default function ShowDay({
                 navigation.closeDrawer();
               }}
               width={pomoWidth}
+              active={item.active}
             />
           </>
         )}

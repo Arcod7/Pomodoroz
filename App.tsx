@@ -34,6 +34,7 @@ import Modal from "react-native-modal";
 import Slider from "./app/components/AppSlider";
 import CloseButton from "./app/components/CloseButton";
 import Icon from "./app/components/Icon";
+import { currentCompareHour, renderLeftHour } from "./app/config/date";
 
 LogBox.ignoreLogs([
   "Non-serializable values were found in the navigation state",
@@ -45,12 +46,22 @@ LogBox.ignoreLogs([
 const Drawer = createDrawerNavigator();
 const resetPomosData = deeplyClone(dataPomos[0].dailyPomos);
 
+console.log("\nRefresh");
+
 export default function App() {
   const [dailyData, setDailyData] = useState(resetPomosData);
   const [settingsMenuVisible, setSettingsMenuVisible] = useState(false);
   const [hoursPickerVisible, setHoursPickerVisible] = useState(false);
   const [hoursToRender, setHoursToRender] = useState([0, 24]);
   const [darkTheme, setDarkTheme] = useState(false);
+  const [finishedLoading, setFinishedLoading] = useState(false);
+  // const [testStateid, setTestStateid] = useState(0);
+
+  // useEffect(() => {
+  //   console.log(testStateid);
+  //   setTestStateid(testStateid + 1);
+  //   setTimeout(() => setTestStateid(testStateid + 1), 3000);
+  // }, []);
 
   function onHoursToRenderChange(item) {
     setHoursToRender(item);
@@ -91,8 +102,51 @@ export default function App() {
       } else {
         setDailyData(dataStored);
       }
+      setFinishedLoading(true);
     });
   }
+
+  useEffect(() => {
+    var previousTime = "";
+    const interval = setInterval(() => {
+      // console.log("interval App", previousTime);
+      // console.log(previousTime != currentCompareHour());
+      if (previousTime != currentCompareHour()) {
+        readStorage(dailyPomosStorageKey).then(dataStored => {
+          const newData = deeplyClone(dataStored);
+          newData.forEach(item => {
+            if (renderLeftHour(item.hour) == currentCompareHour()) {
+              item.active = true;
+              // console.log(item.pomoType.name, item.hour);
+            } else {
+              item.active = false;
+            }
+          });
+          setDailyData(newData);
+          setStorage(dailyPomosStorageKey, newData);
+        });
+      }
+      previousTime = currentCompareHour();
+      // console.log("hi");
+      // setDailyData(dailyData);
+    }, 5000);
+
+    return () => clearInterval(interval); // This represents the unmount function, in which you need to clear your interval to prevent memory leaks.
+  }, []);
+
+  // useEffect(() => {
+  //   console.log("currentCompareHour changed !", currentCompareHour());
+  //   // navigation.setParams({
+  //   //   id: dailyData.filter(item => item.active)[0].id.toString(),
+  //   // });
+  // }, [currentCompareHour()]);
+
+  // useEffect(() => {
+  //   console.log(
+  //     "currentCompareHour changed (no function) !",
+  //     currentCompareHour()
+  //   );
+  // }, [currentCompareHour]);
 
   useEffect(() => {
     setDailyDataFromStorage();
@@ -104,7 +158,11 @@ export default function App() {
       <NavigationContainer>
         <Drawer.Navigator
           drawerContent={props => (
-            <ShowDay {...props} data={{ dailyData, setDailyData }} />
+            <ShowDay
+              {...props}
+              data={{ dailyData, setDailyData }}
+              finishedLoading={finishedLoading}
+            />
           )}
           screenOptions={{
             lazy: false,
@@ -122,10 +180,11 @@ export default function App() {
             initialParams={{
               // params: route.params,
               // data: { dailyData, setDailyData },
-              id: 1,
+              id: 0,
+              // testStateid,
             }}
             options={{
-              title: "Pomodoroz 2.1.1",
+              title: "Pomodoroz 2.1.2",
               // headerTitle: props => <LogoTitle {...props} />,
               drawerType: screenWidth >= 768 ? "permanent" : "front",
               // headerTintColor: colors.secondaryDark,
