@@ -40,7 +40,7 @@ var dataPomoTypes = [
       backgroundColor: colors.grey,
       name: "timer-sand-empty",
     },
-    name: "Temps libre",
+    name: "Nothing",
   },
   {
     id: 1,

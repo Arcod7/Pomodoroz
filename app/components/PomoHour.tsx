@@ -76,6 +76,7 @@ function PomoHour({
             backgroundColor: colors.secondarySoft,
             height: 10,
             width: "60%", // "75%"
+            borderRadius: 3,
           }}
         >
           {active && (
@@ -84,6 +85,7 @@ function PomoHour({
                 backgroundColor: barColor,
                 height: "100%",
                 width: barWidth,
+                borderRadius: 3,
               }}
             >
               {/* {currentHour} */}

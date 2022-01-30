@@ -4,7 +4,7 @@ import {
   View,
   TouchableOpacity,
   FlatList,
-  TextInput,
+  TouchableNativeFeedback,
 } from "react-native";
 import AppText from "../components/AppText";
 import Screen from "../components/Screen";
@@ -21,15 +21,18 @@ import {
   List,
   Divider,
   Menu,
+  TextInput,
 } from "react-native-paper";
 import { readStorage, setStorage } from "../config/storageAPI";
-import { dailyPomosStorageKey, dataPomos } from "../config/data";
+import { dailyPomosStorageKey, dataPomos, getActiveItem } from "../config/data";
 import AppTask from "../components/AppTask";
 import PomoHour from "../components/PomoHour";
 import AppButton from "../components/AppButton";
 import { currentCompareHour, renderLeftHour } from "../config/date";
+import Icon from "../components/Icon";
+import { set } from "react-native-reanimated";
 
-const separatorWidth = 10;
+const separatorWidth = 5;
 const itemWidth = screenWidth + separatorWidth;
 
 export default function Home({ navigation, route }) {
@@ -54,8 +57,6 @@ export default function Home({ navigation, route }) {
     });
   }
 
-  // console.log(dailyData[0]);
-
   const firstItemIndex = route.params.id;
   // const firstItemIndex = dailyData.filter(item => item.active)[0].id;
   // renderLeftHour(item.hour) == currentCompareHour
@@ -67,33 +68,6 @@ export default function Home({ navigation, route }) {
   const [currentItemViewed, setCurrentItemViewed] = useState(item);
   const [refreshing, setRefreshing] = useState(false);
 
-  // function handleHorizontalButtonScroll (direction='') {
-  //   setIndexToScrollTo(currentItemViewed.id);
-  //   if (direction == 'left') {
-  //     const newIndex = currentItemViewed.id - 1
-  //   }
-  //   if (newIndex == indexToScrollTo) {
-
-  //   }
-  //   flatListRef.current.scrollToIndex({
-  //     index: indexToScrollTo,
-  //   });
-  // }
-  const [indexToScrollTo, setIndexToScrollTo] = useState(currentItemViewed.id);
-  // console.log(currentItemViewed.id);
-  // useEffect(() => {
-  //   console.log("indexToScrollTo", indexToScrollTo);
-  //   console.log("currentItemViewed.id", currentItemViewed.id);
-  //   // setIndexToScrollTo(currentItemViewed.id);
-  // }, [currentItemViewed.id]);
-  useEffect(() => {
-    flatListRef.current.scrollToIndex({
-      index: indexToScrollTo,
-      animated: true,
-      // duration: 1,
-    });
-  }, [indexToScrollTo]);
-
   const onViewRef = useRef(({ viewableItems, changed }) => {
     // console.log("Changed in this iteration", changed); // changed from
     // console.log("Visible items are", viewableItems); // The item you're on right now
@@ -104,10 +78,7 @@ export default function Home({ navigation, route }) {
     }
   });
   const viewConfigRef = useRef({ viewAreaCoveragePercentThreshold: 50 });
-
   const flatListRef = useRef(null);
-  // const refreshingDone = useRef(false);
-
   function refreshDailyData() {
     // * See "Workers" to make this in background bcz "async" doesn't work
     setRefreshing(true);
@@ -115,6 +86,7 @@ export default function Home({ navigation, route }) {
       setRefreshing(false);
     }, 2);
   }
+  const scrollTo = index => flatListRef.current.scrollToIndex({ index });
 
   // useEffect(() => {
   //   const currentPomoIndex = dailyData
@@ -125,18 +97,6 @@ export default function Home({ navigation, route }) {
   //   });
   // }, []);
   useEffect(() => {
-    // if (flatListRef.current) {
-    //   flatListRef.current.scrollToIndex({
-    //     index: route.params.id,
-    //   });
-    // }
-    setIndexToScrollTo(route.params.id);
-  }, [route.params.id]);
-
-  // useEffect(() => {
-  //   console.log("in Home : testStateId:", route.params.testStateId);
-  // }, [route.params.testStateId]);
-  useEffect(() => {
     if (route.params?.drawerRef) {
       route.params?.drawerRef.current.scrollToIndex({
         index: Math.floor(currentItemViewed.id / 2),
@@ -144,6 +104,23 @@ export default function Home({ navigation, route }) {
     }
   }, [currentItemViewed]);
 
+  useEffect(() => {
+    if (flatListRef.current) {
+      scrollTo(route.params.id);
+    }
+  }, [route.params.id]);
+
+  const handleAddTask = () => {
+    setTaskVisible(false);
+    var newTask = {
+      done: false,
+      text,
+      id: getNewId(currentItemViewed.tasks),
+    };
+    currentItemViewed.tasks.push(newTask);
+    TasksRefresh();
+    setStorage(dailyPomosStorageKey, dailyData);
+  };
   // useLayoutEffect(() => navigation.setOptions({ dailyData }), [dailyData]);
 
   return (
@@ -158,7 +135,7 @@ export default function Home({ navigation, route }) {
           snapToInterval={itemWidth}
           decelerationRate="normal"
           bounces={false}
-          // disableIntervalMomentum // * True for scrolling 1 pomo at the time
+          disableIntervalMomentum={route.params.preciseScroll} // * True for scrolling 1 pomo at the time
           initialScrollIndex={selectedItemIndex}
           ref={
             // refreshingDone ?
@@ -174,20 +151,12 @@ export default function Home({ navigation, route }) {
           renderItem={({ item }) => {
             const bigItem = item;
             item.doneTaskNumber = item.tasks.filter(item => item.done).length;
-            // item.active =
-            // renderLeftHour(item.hour) == currentCompareHour() ? true : false;
-            // const active = renderLeftHour(item.hour) == currentCompareHour();
-            // if (active) {
-            //   console.log("active");
-            //   navigation.setParams({
-            //     id: item.id.toString(),
-            //   });
-            // }
             return (
               <View
                 style={{
                   width: screenWidth,
                   height: "100%",
+                  backgroundColor: colors.lightGrey,
                 }}
               >
                 {/*//* Pomo header */}
@@ -219,6 +188,7 @@ export default function Home({ navigation, route }) {
                     pomo={item}
                     data={{ dailyData, setDailyData }}
                     refreshDailyData={refreshDailyData}
+                    active={item.active}
                   />
                 </View>
                 <Divider />
@@ -326,18 +296,6 @@ export default function Home({ navigation, route }) {
           )}
           onViewableItemsChanged={onViewRef.current}
           viewabilityConfig={viewConfigRef.current}
-          // onMomentumScrollEnd={() => {
-          //   console.log("fini");
-          //   flatListRef.current.scrollToIndex({
-          //     index: currentItemViewed.id,
-          //   });
-          // }}
-          // onMomentumScrollEnd={() => setIndexToScrollTo(currentItemViewed.id)}
-          // onScrollEndDrag={() => {
-          // console.log("\nseparator");
-          // console.log(currentItemViewed.id);
-          // setTimeout(() => console.log(currentItemViewed.id), 1000);
-          // }}
           refreshing={refreshing}
           onRefresh={() => refreshDailyData()}
           //   setDailyData(dailyData);
@@ -348,57 +306,47 @@ export default function Home({ navigation, route }) {
           //   }, 1000);
           // }}
         />
-        <View style={styles.footer}>
-          <LeftPomoButton
-            onPress={
-              () =>
-                // handleHorizontalButtonScroll('left')
-                {
-                  if (indexToScrollTo > 0) {
-                    setIndexToScrollTo(indexToScrollTo - 1);
-                  }
-                }
-
-              // flatListRef.current.scrollToIndex({
-              //   index: currentItemViewed.id - 1,
-              // })
-            }
-            show={dailyData.find(i => i.id === currentItemViewed.id - 1)}
-            iconName={
-              dailyData.find(i => i.id === currentItemViewed.id - 1)?.pomoType
-                .icon.name
-            }
-          />
-          <FAB
-            style={styles.addTaskButton}
-            onPress={() => {
-              setTaskVisible(true), setText("");
-            }}
-            icon="plus"
-            color={colors.primaryLight}
-          />
-          <RightPomoButton
-            onPress={
-              () => {
-                if (indexToScrollTo < dailyData.length - 1) {
-                  setIndexToScrollTo(indexToScrollTo + 1);
-                }
+        <TouchableNativeFeedback
+          onPress={
+            () => scrollTo(getActiveItem(dailyData).id)
+            // setIndexToScrollTo(getActiveItem(dailyData).id)
+          }
+        >
+          <View style={styles.footer}>
+            <LeftPomoButton
+              onPress={() => {
+                let newIndex = currentItemViewed.id - 1;
+                setCurrentItemViewed(dailyData[newIndex]);
+                scrollTo(newIndex);
+              }}
+              show={dailyData.find(i => i.id === currentItemViewed.id - 1)}
+              iconName={
+                dailyData.find(i => i.id === currentItemViewed.id - 1)?.pomoType
+                  .icon.name
               }
-
-              // flatListRef.current.scrollToIndex({
-              //   index: currentItemViewed.id + 1,
-              // })
-              // flatListRef.current.scrollToIndex({
-              //   index: currentItemViewed.id + 1,
-              // })
-            }
-            show={dailyData.find(i => i.id === currentItemViewed.id + 1)}
-            iconName={
-              dailyData.find(i => i.id === currentItemViewed.id + 1)?.pomoType
-                .icon.name
-            }
-          />
-        </View>
+            />
+            <FAB
+              style={styles.addTaskButton}
+              onPress={() => {
+                setTaskVisible(true), setText("");
+              }}
+              icon="plus"
+              color={colors.primaryLight}
+            />
+            <RightPomoButton
+              onPress={() => {
+                let newIndex = currentItemViewed.id + 1;
+                setCurrentItemViewed(dailyData[newIndex]);
+                scrollTo(newIndex);
+              }}
+              show={dailyData.find(i => i.id === currentItemViewed.id + 1)}
+              iconName={
+                dailyData.find(i => i.id === currentItemViewed.id + 1)?.pomoType
+                  .icon.name
+              }
+            />
+          </View>
+        </TouchableNativeFeedback>
         <Portal>
           <Dialog visible={taskVisible} onDismiss={() => setTaskVisible(false)}>
             <Dialog.Content>
@@ -408,23 +356,32 @@ export default function Home({ navigation, route }) {
                 value={text}
                 maxLength={29}
                 onChangeText={text => setText(text)}
+                onSubmitEditing={handleAddTask}
+                style={{ backgroundColor: colors.transp }}
+                underlineColor={colors.transp}
+                activeUnderlineColor={colors.transp}
+                selectionColor={colors.secondaryReallySoft}
+                right={
+                  <TextInput.Icon
+                    name={() => (
+                      <Icon name="close" size={40} color={colors.grey} />
+                    )}
+                    onPress={() => setText("")}
+                  />
+                }
               />
             </Dialog.Content>
             <Dialog.Actions>
               <Button
                 color={colors.secondary}
+                onPress={() => setTaskVisible(false)}
+              >
+                Annuler
+              </Button>
+              <Button
+                color={colors.secondary}
                 disabled={!!!text}
-                onPress={() => {
-                  setTaskVisible(false);
-                  var newTask = {
-                    done: false,
-                    text,
-                    id: getNewId(currentItemViewed.tasks),
-                  };
-                  currentItemViewed.tasks.push(newTask);
-                  TasksRefresh();
-                  setStorage(dailyPomosStorageKey, dailyData);
-                }}
+                onPress={handleAddTask}
               >
                 AJOUTER
               </Button>
@@ -463,6 +420,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.primary,
     paddingHorizontal: 10,
+    borderTopWidth: 3,
+    borderColor: colors.black,
   },
   headerContainer: {
     height: 70,

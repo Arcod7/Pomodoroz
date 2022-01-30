@@ -1,3 +1,4 @@
+import moment from "moment";
 import colors from "./colors";
 
 const weekday_en = [
@@ -49,6 +50,7 @@ const date =
   month_fr[today.getMonth()].substring(0, 3);
 
 function roundTo30(min = 30) {
+  // console.log(min);
   if (min < 30) {
     return "00";
   } else {
@@ -61,8 +63,11 @@ const currentHour = () =>
   (now().getMinutes().toString().length == 1
     ? "0" + now().getMinutes()
     : now().getMinutes());
+
+const compareDate = () => moment(now()).add(5, "m").toDate();
 const currentCompareHour = () =>
-  now().getHours() + "h" + roundTo30(now().getMinutes());
+  // var newDateObj = moment(oldDateObj).add(30, "m").toDate();
+  compareDate().getHours() + "h" + roundTo30(compareDate().getMinutes());
 // console.log(date);
 // console.log("currentHour :", currentHour());
 const renderLeftHour = hour =>
@@ -79,16 +84,14 @@ const renderRightHour = hour =>
 
 function getWidthFromHours(pomoHour: string) {
   // console.log("getWidthUpdate", pomoHour, currentHour());
-  // console.log(now());
-  // console.log(todayy());
-  const toAdd = parseInt(pomoHour.slice(-2)) == 0 ? 25 : 55;
-  // console.log(toAdd, typeof toAdd);
-  const width = (parseInt(currentHour().slice(-2)) / toAdd) * 100;
-  const newBarColor = width >= 100 ? colors.black : colors.primary;
-  const newBarWidth = width > 100 ? "100%" : width + "%";
-  // console.log(parseInt(pomoHour.slice(-2)));
-  // console.log(toAdd, parseInt(currentHour.slice(-2)));
-  // console.log(width, width * 100);
+  let minutes = parseInt(currentHour().slice(-2));
+  if (parseInt(pomoHour.slice(-2)) != 0) {
+    minutes -= 30;
+  }
+  const width = (minutes / 25) * 100;
+  // console.log(width);
+  const newBarColor = width > 100 || width < 0 ? colors.green : colors.primary;
+  const newBarWidth = width == 0 ? "1%" : width > 100 ? "100%" : width + "%";
   return { newBarWidth, newBarColor };
 }
 export {

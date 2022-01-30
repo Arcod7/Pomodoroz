@@ -23,7 +23,9 @@ import { screenWidth, deeplyClone } from "./app/config/utils";
 import {
   dailyPomosStorageKey,
   dataPomos,
+  dataPomoTypes,
   hoursToRenderStorageKey,
+  pomoTypesStorageKey,
 } from "./app/config/data";
 import colors from "./app/config/colors";
 import Screen from "./app/components/Screen";
@@ -44,17 +46,22 @@ LogBox.ignoreLogs([
 
 // const Stack = createNativeStackNavigator();
 const Drawer = createDrawerNavigator();
+
 const resetPomosData = deeplyClone(dataPomos[0].dailyPomos);
+const resetPomoTypesData = deeplyClone(dataPomoTypes.slice(0, 1));
 
 console.log("\nRefresh");
 
 export default function App() {
   const [dailyData, setDailyData] = useState(resetPomosData);
+  const [pomoTypes, setPomoTypes] = useState(resetPomoTypesData);
   const [settingsMenuVisible, setSettingsMenuVisible] = useState(false);
-  const [hoursPickerVisible, setHoursPickerVisible] = useState(false);
-  const [hoursToRender, setHoursToRender] = useState([0, 24]);
+  // const [hoursPickerVisible, setHoursPickerVisible] = useState(false);
+  // const [hoursToRender, setHoursToRender] = useState([0, 24]);
   const [darkTheme, setDarkTheme] = useState(false);
   const [finishedLoading, setFinishedLoading] = useState(false);
+  const [preciseScroll, setPreciseScroll] = useState(false);
+
   // const [testStateid, setTestStateid] = useState(0);
 
   // useEffect(() => {
@@ -63,48 +70,70 @@ export default function App() {
   //   setTimeout(() => setTestStateid(testStateid + 1), 3000);
   // }, []);
 
-  function onHoursToRenderChange(item) {
-    setHoursToRender(item);
-    setStorage(hoursToRenderStorageKey, item);
-  }
-  function setHoursToRenderFromStorage() {
-    readStorage(hoursToRenderStorageKey).then(dataStored =>
-      setHoursToRender(dataStored)
-    );
-  }
-  function resetStorage() {
-    setStorage(dailyPomosStorageKey, resetPomosData).then(() =>
-      setDailyDataFromStorage(hoursToRender)
-    );
-  }
-  function setDailyDataFromStorage(sliceInterval: number[] = []) {
+  // function onHoursToRenderChange(item) {
+  //   setHoursToRender(item);
+  //   setStorage(hoursToRenderStorageKey, item);
+  // }
+  // function setHoursToRenderFromStorage() {
+  //   readStorage(hoursToRenderStorageKey).then(dataStored => {
+  //     if (dataStored) {
+  //       setHoursToRender(dataStored);
+  //     }
+  //   });
+  // }
+  function setDailyDataFromStorage() {
     readStorage(dailyPomosStorageKey).then(dataStored => {
-      if (dataStored.length == 0) {
-        dataStored = resetPomosData;
-        // console.log("dataStored of length  0");
-      }
-      if (sliceInterval.length != 0) {
-        // console.log("There is a slice interval !");
-        const min = sliceInterval[0] * 2;
-        const max = sliceInterval[1] * 2 + 2;
-        const dataStoredSliced = deeplyClone(resetPomosData).slice(min, max);
-        dataStoredSliced.forEach((value, i) => {
-          value.id = i;
-          const stored = dataStored.filter(item => item.hour == value.hour)[0];
-          if (!!stored) {
-            value.pomoType = stored.pomoType;
-            value.tasks = stored.tasks;
-            value.doneTaskNumber = stored.doneTaskNumber;
-          }
-        });
-        setDailyData(dataStoredSliced);
-        setStorage(dailyPomosStorageKey, dataStoredSliced);
-      } else {
-        setDailyData(dataStored);
-      }
+      setDailyData(dataStored);
       setFinishedLoading(true);
     });
   }
+  function resetDailyPomosStorage() {
+    setStorage(dailyPomosStorageKey, resetPomosData).then(
+      () => setDailyDataFromStorage()
+      // setDailyDataFromStorage(hoursToRender)
+    );
+  }
+
+  function setPomoTypesFromStorage() {
+    readStorage(pomoTypesStorageKey).then(dataStored => {
+      setPomoTypes(dataStored);
+    });
+  }
+  function resetPomoTypesStorage() {
+    setStorage(pomoTypesStorageKey, resetPomoTypesData).then(
+      () => setPomoTypesFromStorage()
+      // setDailyDataFromStorage(hoursToRender)
+    );
+  }
+
+  // function setDailyDataFromStorage(sliceInterval: number[] = []) {
+  //   readStorage(dailyPomosStorageKey).then(dataStored => {
+  //     if (dataStored.length == 0) {
+  //       dataStored = resetPomosData;
+  //       // console.log("dataStored of length  0");
+  //     }
+  //     if (sliceInterval.length != 0) {
+  //       // console.log("There is a slice interval !");
+  //       const min = sliceInterval[0] * 2;
+  //       const max = sliceInterval[1] * 2 + 2;
+  //       const dataStoredSliced = deeplyClone(resetPomosData).slice(min, max);
+  //       dataStoredSliced.forEach((value, i) => {
+  //         value.id = i;
+  //         const stored = dataStored.filter(item => item.hour == value.hour)[0];
+  //         if (!!stored) {
+  //           value.pomoType = stored.pomoType;
+  //           value.tasks = stored.tasks;
+  //           value.doneTaskNumber = stored.doneTaskNumber;
+  //         }
+  //       });
+  //       setDailyData(dataStoredSliced);
+  //       setStorage(dailyPomosStorageKey, dataStoredSliced);
+  //     } else {
+  //       setDailyData(dataStored);
+  //     }
+  //     setFinishedLoading(true);
+  //   });
+  // }
 
   useEffect(() => {
     var previousTime = "";
@@ -135,13 +164,6 @@ export default function App() {
   }, []);
 
   // useEffect(() => {
-  //   console.log("currentCompareHour changed !", currentCompareHour());
-  //   // navigation.setParams({
-  //   //   id: dailyData.filter(item => item.active)[0].id.toString(),
-  //   // });
-  // }, [currentCompareHour()]);
-
-  // useEffect(() => {
   //   console.log(
   //     "currentCompareHour changed (no function) !",
   //     currentCompareHour()
@@ -150,7 +172,7 @@ export default function App() {
 
   useEffect(() => {
     setDailyDataFromStorage();
-    setHoursToRenderFromStorage();
+    // setHoursToRenderFromStorage();
   }, []);
 
   return (
@@ -160,7 +182,8 @@ export default function App() {
           drawerContent={props => (
             <ShowDay
               {...props}
-              data={{ dailyData, setDailyData }}
+              data={{ dailyData, setDailyData, pomoTypes, setPomoTypes }}
+              preciseScroll={preciseScroll}
               finishedLoading={finishedLoading}
             />
           )}
@@ -181,6 +204,7 @@ export default function App() {
               // params: route.params,
               // data: { dailyData, setDailyData },
               id: 0,
+              preciseScroll: false,
               // testStateid,
             }}
             options={{
@@ -208,6 +232,7 @@ export default function App() {
                         iconName="dots-vertical"
                         // iconColor={colors.secondaryDark}
                         onPress={() => setSettingsMenuVisible(true)}
+                        // roundFeedback
                       />
                     }
                   >
@@ -215,16 +240,24 @@ export default function App() {
                       icon="delete"
                       title="Reset day"
                       onPress={() => {
-                        resetStorage();
+                        resetDailyPomosStorage();
                         setSettingsMenuVisible(false);
                       }}
                     />
                     <Menu.Item
+                      icon="delete"
+                      title="Reset pomos"
+                      onPress={() => {
+                        resetPomoTypesStorage();
+                        setSettingsMenuVisible(false);
+                      }}
+                    />
+                    {/* <Menu.Item
                       icon="clock"
                       title="Set hours/day"
                       onPress={() => setHoursPickerVisible(true)}
-                    />
-                    <Modal
+                    /> */}
+                    {/* <Modal
                       isVisible={hoursPickerVisible}
                       animationIn="slideInRight"
                       animationOut="slideOutRight"
@@ -263,7 +296,7 @@ export default function App() {
                           setHoursPickerVisible={setHoursPickerVisible}
                         />
                       </View>
-                    </Modal>
+                    </Modal> */}
                     <Menu.Item
                       icon={
                         darkTheme
@@ -273,8 +306,12 @@ export default function App() {
                       onPress={() => setDarkTheme(!darkTheme)}
                       title={darkTheme ? "Dark Theme" : "Light theme"}
                     />
+                    <Menu.Item
+                      icon={preciseScroll ? "speedometer-slow" : "speedometer"}
+                      onPress={() => setPreciseScroll(!preciseScroll)}
+                      title="Precise Scroll"
+                    />
                     <Divider />
-
                     <Menu.Item
                       icon="piggy-bank"
                       onPress={() => Alert.alert("Tu me dois 5€.")}

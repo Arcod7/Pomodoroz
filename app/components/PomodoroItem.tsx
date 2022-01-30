@@ -100,7 +100,7 @@ function PomodoroModal({
 
         <AppText style={styles.modalName}>{item.name}</AppText>
       </TouchableOpacity>
-      {deleteMode && (
+      {deleteMode && item.id != 0 && (
         <AppButton
           onPress={handleDelete}
           style={styles.deleteButton}

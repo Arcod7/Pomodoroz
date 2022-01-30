@@ -34,6 +34,7 @@ export default function AppPicker({
   pomo,
   data: { dailyData, setDailyData },
   refreshDailyData,
+  active = false,
   // onSelectItem,
   //   selectedItem,
   // }: {
@@ -105,6 +106,8 @@ export default function AppPicker({
             shadow,
             {
               backgroundColor: pSBC(0.65, pomo.pomoType.icon.backgroundColor),
+              borderWidth: active ? 3 : 0,
+              borderColor: colors.primary,
             },
           ]}
         >

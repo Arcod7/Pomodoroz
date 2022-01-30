@@ -51,6 +51,7 @@ export default function ShowDay({
   navigation,
   data: { dailyData, setDailyData },
   finishedLoading = false,
+  preciseScroll = false,
 }) {
   // console.log(route.params);
   // const [refreshing, setRefreshing] = useState(false);
@@ -79,15 +80,22 @@ export default function ShowDay({
   useEffect(() => {
     // console.log("loading Update");
     if (finishedLoading) {
-      // console.log(getActiveItem(dailyData).id);
+      let activeItem = getActiveItem(dailyData);
       navigation.setParams({
-        id: getActiveItem(dailyData).id,
+        id: !!activeItem ? activeItem.id : 0,
       });
     }
   }, [finishedLoading]);
   useLayoutEffect(() => {
     navigation.setParams({ data: { dailyData, setDailyData } });
   }, [dailyData]);
+
+  useEffect(() => {
+    navigation.setParams({
+      preciseScroll,
+    });
+  }, [preciseScroll]);
+
   return (
     // <TouchableWithoutFeedback onPressIn={() => console.log("FlatList Pressed")}>
     <View style={styles.pomoftheDay}>
@@ -128,7 +136,6 @@ export default function ShowDay({
           }}
           onPress={() => {
             console.log("date pressed :", today);
-            // console.log("showday date", dailyData[0]);
           }}
         >
           <AppText
