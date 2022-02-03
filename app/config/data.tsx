@@ -9,6 +9,7 @@
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import colors from "./colors";
+import iconNames from "./iconNames";
 
 type pomoType = {
   id: number;
@@ -419,6 +420,7 @@ const dataPomos = [
 const dailyPomosStorageKey = "@dailyPomos";
 const pomoTypesStorageKey = "@pomoTypes";
 const hoursToRenderStorageKey = "@hoursToRender";
+const iconStoredStorageKey = "@icons";
 const IconNames = [
   "dumbbell",
   "shower-head",
@@ -461,14 +463,25 @@ IconNames.forEach((content, id) =>
     selected: false,
   })
 );
+
+const createPomoIconSelection = new Array();
+iconNames
+  .sort((a, b) => 0.5 - Math.random())
+  .forEach((content, id) =>
+    createPomoIconSelection.push({
+      id,
+      content,
+      selected: false,
+    })
+  );
 // console.log(createPomoDataIcons);
-createPomoDataIcons[0].selected = true;
+// createPomoDataIcons[0].selected = true;
 
 const createPomoDataColors = [
   {
     id: 0,
     content: colors.red,
-    selected: true,
+    selected: false,
   },
   {
     id: 1,
@@ -579,8 +592,10 @@ export {
   dataPomoTypes,
   createPomoDataIcons,
   createPomoDataColors,
+  createPomoIconSelection,
   dailyPomosStorageKey,
   pomoTypesStorageKey,
   hoursToRenderStorageKey,
+  iconStoredStorageKey,
   getActiveItem,
 };

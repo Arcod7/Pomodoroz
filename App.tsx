@@ -1,21 +1,12 @@
 import React, { useEffect, useState } from "react";
-import {
-  Alert,
-  BackHandler,
-  FlatList,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
 
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createDrawerNavigator } from "@react-navigation/drawer";
 
 import Home from "./app/screens/Home";
-import Edit from "./app/screens/Edit";
 import routes from "./app/config/routes";
-
 import { LogBox } from "react-native";
 import ShowDay from "./app/screens/ShowDay";
 import AppButton from "./app/components/AppButton";
@@ -24,18 +15,11 @@ import {
   dailyPomosStorageKey,
   dataPomos,
   dataPomoTypes,
-  hoursToRenderStorageKey,
   pomoTypesStorageKey,
 } from "./app/config/data";
 import colors from "./app/config/colors";
-import Screen from "./app/components/Screen";
 import { readStorage, setStorage } from "./app/config/storageAPI";
-import { Dialog, Divider, Menu, Provider, Button } from "react-native-paper";
-import AppText from "./app/components/AppText";
-import Modal from "react-native-modal";
-import Slider from "./app/components/AppSlider";
-import CloseButton from "./app/components/CloseButton";
-import Icon from "./app/components/Icon";
+import { Divider, Menu, Provider } from "react-native-paper";
 import { currentCompareHour, renderLeftHour } from "./app/config/date";
 
 LogBox.ignoreLogs([
@@ -43,6 +27,8 @@ LogBox.ignoreLogs([
   "componentWillReceiveProps has been renamed, and is not recommended for use.",
   "componentWillMount has been renamed, and is not recommended for use.",
 ]);
+
+//? https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/MaterialCommunityIcons.json
 
 // const Stack = createNativeStackNavigator();
 const Drawer = createDrawerNavigator();
@@ -61,6 +47,7 @@ export default function App() {
   const [darkTheme, setDarkTheme] = useState(false);
   const [finishedLoading, setFinishedLoading] = useState(false);
   const [preciseScroll, setPreciseScroll] = useState(false);
+  const [compteur, setCompteur] = useState(5);
 
   // const [testStateid, setTestStateid] = useState(0);
 
@@ -208,7 +195,7 @@ export default function App() {
               // testStateid,
             }}
             options={{
-              title: "Pomodoroz 2.1.2",
+              title: "Pomodoroz 2.1.3",
               // headerTitle: props => <LogoTitle {...props} />,
               drawerType: screenWidth >= 768 ? "permanent" : "front",
               // headerTintColor: colors.secondaryDark,
@@ -314,7 +301,10 @@ export default function App() {
                     <Divider />
                     <Menu.Item
                       icon="piggy-bank"
-                      onPress={() => Alert.alert("Tu me dois 5€.")}
+                      onPress={() => {
+                        setCompteur(compteur ** 2);
+                        Alert.alert("Tu me dois " + compteur + "€.");
+                      }}
                       title="Donate !"
                     />
                   </Menu>

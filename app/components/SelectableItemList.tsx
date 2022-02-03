@@ -8,8 +8,10 @@ import {
   TouchableOpacity,
   Image,
 } from "react-native";
+import { TextInput } from "react-native-paper";
 import colors from "../config/colors";
 import AppButton from "./AppButton";
+import AppText from "./AppText";
 import Icon from "./Icon";
 
 export default function SelectableItemList({
@@ -18,12 +20,14 @@ export default function SelectableItemList({
   numColumns = 1,
   isIcons = false,
   isColors = false,
+  iconSelection = false,
   setState = () => null,
   selectedColor = colors.secondaryLight,
+  initialSelectedItem = { id: 0, content: "dumbell", selected: false },
 }) {
   const [dataSource, setDataSource] = useState(data);
   const [refreshing, setRefreshing] = useState(false);
-
+  const [query, setQuery] = useState(""); //? hold the search text
   function refreshList() {
     setRefreshing(true);
     setTimeout(() => {
@@ -37,18 +41,69 @@ export default function SelectableItemList({
         ? { id: selectedItem.id, content: selectedItem.content, selected: true } // { ...d, name: typeof d.name + "s hihi" }
         : { id: item.id, content: item.content, selected: false }
     );
-    setState(selectedItem.content);
+    setState(selectedItem);
     setDataSource(newData);
     refreshList();
   }
-  //   function goToStore () {
-  //     this.props.navigation.navigate("Expenses", {
-  //       selected: this.state.selected,
-  //     });
-  // }
+  const handleSearch = text => {
+    const formattedQuery = text.toLowerCase();
+    const filteredData = data.filter(item =>
+      item.content.includes(formattedQuery)
+    );
+    setDataSource(filteredData);
+    setQuery(text);
+  };
+  useEffect(() => {
+    selectItem(initialSelectedItem);
+  }, []);
 
   return (
     <View style={styles.container}>
+      {iconSelection && (
+        <TextInput
+          mode="outlined"
+          label="Search"
+          placeholder="Nom de l'icône..."
+          value={query}
+          onChangeText={text => {
+            // setQuery(text);
+            // console.log("baha");
+            handleSearch(text);
+          }}
+          selectionColor={colors.secondarySoft}
+          outlineColor={colors.transp}
+          activeOutlineColor={colors.darkerGrey}
+          // autoComplete={false}
+          style={[
+            {
+              paddingLeft: 15,
+              fontSize: 20,
+              backgroundColor: colors.white,
+            },
+          ]}
+          theme={{ colors: { text: colors.black } }}
+          left={
+            <TextInput.Icon
+              name={() => (
+                <Icon
+                  name="image-search-outline"
+                  size={50}
+                  // style={{
+                  //   backgroundColor: selectedColor.content,
+                  // }}
+                  color={colors.black}
+                />
+              )}
+              style={{
+                marginRight: 20,
+                height: 60,
+                width: 60,
+                borderRadius: 20,
+              }}
+            />
+          }
+        />
+      )}
       <FlatList
         refreshing={refreshing}
         data={dataSource}

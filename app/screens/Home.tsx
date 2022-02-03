@@ -9,7 +9,7 @@ import {
 import AppText from "../components/AppText";
 import Screen from "../components/Screen";
 import colors from "../config/colors";
-import { getNewId, screenWidth } from "../config/utils";
+import { getNewId, screenWidth, shadow } from "../config/utils";
 import AppPicker from "../components/AppPicker";
 import { LeftPomoButton, RightPomoButton } from "../components/LRPomoButton";
 import {
@@ -34,6 +34,7 @@ import { set } from "react-native-reanimated";
 
 const separatorWidth = 5;
 const itemWidth = screenWidth + separatorWidth;
+console.log("itemWidth", itemWidth, screenWidth);
 
 export default function Home({ navigation, route }) {
   const { dailyData, setDailyData } = !!route.params?.data
@@ -111,6 +112,7 @@ export default function Home({ navigation, route }) {
   }, [route.params.id]);
 
   const handleAddTask = () => {
+    console.log("task added");
     setTaskVisible(false);
     var newTask = {
       done: false,
@@ -132,7 +134,7 @@ export default function Home({ navigation, route }) {
           // extraData={dailyData}
           keyExtractor={item => item.id}
           horizontal
-          snapToInterval={itemWidth}
+          snapToInterval={itemWidth} //? (2 * itemWidth) / 3 normalement "itemwidth" suffit mais là yavait un bug
           decelerationRate="normal"
           bounces={false}
           disableIntervalMomentum={route.params.preciseScroll} // * True for scrolling 1 pomo at the time
@@ -312,7 +314,7 @@ export default function Home({ navigation, route }) {
             // setIndexToScrollTo(getActiveItem(dailyData).id)
           }
         >
-          <View style={styles.footer}>
+          <View style={[styles.footer, shadow]}>
             <LeftPomoButton
               onPress={() => {
                 let newIndex = currentItemViewed.id - 1;
@@ -362,9 +364,14 @@ export default function Home({ navigation, route }) {
                 activeUnderlineColor={colors.transp}
                 selectionColor={colors.secondaryReallySoft}
                 right={
+                  //? Clear text button
                   <TextInput.Icon
                     name={() => (
-                      <Icon name="close" size={40} color={colors.grey} />
+                      <Icon
+                        name="close"
+                        size={40}
+                        color={!!text ? colors.grey : colors.transp}
+                      />
                     )}
                     onPress={() => setText("")}
                   />
@@ -420,8 +427,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.primary,
     paddingHorizontal: 10,
-    borderTopWidth: 3,
-    borderColor: colors.black,
+    // borderTopWidth: 3,
+    // borderColor: colors.primaryDark, // colors.black,
   },
   headerContainer: {
     height: 70,

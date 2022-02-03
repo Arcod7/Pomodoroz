@@ -41,8 +41,8 @@ function PomodoroDrawer({ item, onPress, width = 104, active = false }) {
         // styles.shadow,
         active
           ? {
-              borderWidth: 4,
-              borderColor: item.pomoType.icon.backgroundColor + "C5",
+              borderWidth: 3,
+              borderColor: colors.primary, //? item.pomoType.icon.backgroundColor + "C5",
             }
           : {},
         { backgroundColor: item.pomoType.icon.backgroundColor + "80" },
