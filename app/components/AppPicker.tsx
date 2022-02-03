@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-  Alert,
   FlatList,
   StyleSheet,
   TouchableNativeFeedback,
@@ -14,39 +13,29 @@ import {
   createPomoDataColors,
   createPomoDataIcons,
   createPomoIconSelection,
-  dailyPomosStorageKey,
   dataPomoTypes,
-  iconStoredStorageKey,
-  pomoTypesStorageKey,
-} from "../config/data";
+} from "../config/data/data";
 import { getNewId, screenWidth, shadow } from "../config/utils";
-import AppButton from "./AppButton";
 import AppText from "./AppText";
 import AppTextButton from "./AppTextButton";
 import Icon from "./Icon";
 import { PomodoroEdit, PomodoroModal } from "./PomodoroItem";
-import Screen from "./Screen";
 import Modal from "react-native-modal";
 import SelectableItemList from "./SelectableItemList";
 import { readStorage, setStorage } from "../config/storageAPI";
-import CloseButton from "./CloseButton";
 import pSBC from "shade-blend-color";
 import ModalContainer from "./ModalContainer";
+import {
+  dailyPomosSK,
+  iconsStoredSK,
+  pomoTypesSK,
+} from "../config/data/storageKeys";
 
 export default function AppPicker({
   pomo,
   data: { dailyData, setDailyData },
   refreshDailyData,
   active = false,
-  // onSelectItem,
-  //   selectedItem,
-  // }: {
-  //   onSelectItem: boolean;
-  //   selectedItem: {
-  //     icon: { name: string; backgroundColor: string };
-  //     id: number;
-  //     name: string;
-  //   };
 }) {
   const [selectPomoVisible, setSelectPomoVisible] = useState(false);
   const [createPomoVisible, setCreatePomoVisible] = useState(false);
@@ -66,16 +55,6 @@ export default function AppPicker({
   const [createPomoDataIconsState, setCreatePomoDataIconsState] =
     useState(createPomoDataIcons);
 
-  useEffect(() => {
-    readStorage(pomoTypesStorageKey).then(dataStored => {
-      // console.log("useEffect in App :", dataStored);
-      if (dataStored.length == 0) {
-        dataStored = dataPomoTypes;
-        // console.log(dataStored);
-      }
-      setStateDataPomoTypes(dataStored);
-    });
-  }, []);
   //* component will unmount
   // useEffect(() => {
   //   const keyboardDidShowListener = Keyboard.addListener(
@@ -94,14 +73,20 @@ export default function AppPicker({
   //   };
   // }, []);
 
-  useEffect(() => {
-    onSelectItem(pomo.pomoType);
-  }, [pomo]);
+  // useEffect(() => {
+  //   onSelectItem(pomo.pomoType);
+  // }, [pomo]);
 
   return (
     <>
       <TouchableNativeFeedback
         onPress={() => {
+          readStorage(pomoTypesSK).then(dataStored => {
+            if (dataStored.length == 0) {
+              dataStored = dataPomoTypes;
+            }
+            setStateDataPomoTypes(dataStored);
+          });
           setSelectPomoVisible(true);
           // console.log(dailyData[10]);
           // console.log(pomo);
@@ -129,6 +114,7 @@ export default function AppPicker({
           <Icon name="chevron-down" size={40} color={colors.darkGrey} />
         </View>
       </TouchableNativeFeedback>
+
       <Modal
         isVisible={selectPomoVisible}
         animationOutTiming={500}
@@ -155,7 +141,7 @@ export default function AppPicker({
                       i => i.id != item.id
                     );
                     setStateDataPomoTypes(newData);
-                    setStorage(pomoTypesStorageKey, newData);
+                    setStorage(pomoTypesSK, newData);
                     refreshDailyData();
                   }}
                   onLongPress={() => setDeletePomoMode(true)}
@@ -176,7 +162,7 @@ export default function AppPicker({
                     // );
 
                     setDailyData(dailyData);
-                    setStorage(dailyPomosStorageKey, dailyData);
+                    setStorage(dailyPomosSK, dailyData);
                     refreshDailyData();
                   }}
                 />
@@ -214,6 +200,12 @@ export default function AppPicker({
             style={styles.addButton}
             textStyle={styles.addButtonText}
             onPress={() => {
+              readStorage(iconsStoredSK).then(dataStored => {
+                if (dataStored.length == 0) {
+                  dataStored = createPomoDataIcons;
+                }
+                setCreatePomoDataIconsState(dataStored);
+              });
               setCreatePomoVisible(true);
               setText("");
             }}
@@ -332,7 +324,9 @@ export default function AppPicker({
                     <AppTextButton
                       style={styles.importIconButton}
                       iconName="file-outline"
-                      onPress={() => console.log("import from gallery")}
+                      onPress={() => {
+                        console.log("import from gallery");
+                      }}
                     >
                       Import from Gallery
                     </AppTextButton>
@@ -352,12 +346,6 @@ export default function AppPicker({
                       }}
                       onPress={() => {
                         setSelectIconVisible(true);
-                        // const string = "apps";
-                        // if (iconNames.includes(string)) {
-                        //   console.log("item found", string);
-                        // } else {
-                        //   console.log("Item requested not found");
-                        // }
                       }}
                     >
                       <Icon name="file-outline" color={colors.secondaryLight} />
@@ -426,7 +414,7 @@ export default function AppPicker({
                   },
                 ];
                 setStateDataPomoTypes(newData);
-                setStorage(pomoTypesStorageKey, newData);
+                setStorage(pomoTypesSK, newData);
                 setCreatePomoVisible(false);
               }}
               iconName="plus"
@@ -469,7 +457,7 @@ export default function AppPicker({
                     },
                   ];
                   setCreatePomoDataIconsState(newData);
-                  setStorage(iconStoredStorageKey, newData);
+                  setStorage(iconsStoredSK, newData);
                   setSelectIconVisible(false);
                   // console.log(newData);
                   // console.log("item added :", selectedIconInSelection.content);

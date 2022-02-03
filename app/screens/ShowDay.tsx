@@ -1,24 +1,12 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import {
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  View,
-} from "react-native";
-import Icon from "../components/Icon";
+import { StyleSheet, FlatList, TouchableOpacity, View } from "react-native";
 import { PomodoroDrawer } from "../components/PomodoroItem";
 import colors from "../config/colors";
 import routes from "../config/routes";
 import AppText from "../components/AppText";
-import {
-  currentCompareHour,
-  date,
-  renderLeftHour,
-  today,
-} from "../config/date";
+import { date, today } from "../config/date";
 import AppButton from "../components/AppButton";
-import { getActiveItem } from "../config/data";
+import { getActiveItem } from "../config/data/data";
 
 const listItemSeparatorHeight = 10;
 const pomoWidth = 105;
@@ -30,7 +18,6 @@ function ListItemSeparator() {
       style={{
         width: "80%",
         height: listItemSeparatorHeight,
-        // backgroundColor: colors.black,
         alignSelf: "center",
       }}
     />
@@ -53,18 +40,6 @@ export default function ShowDay({
   finishedLoading = false,
   preciseScroll = false,
 }) {
-  // console.log(route.params);
-  // const [refreshing, setRefreshing] = useState(false);
-
-  // const handleDelete = (object: any) => {
-  //   // Increment the hour to test things
-
-  //   const newData = dailyData.map(d =>
-  //     d.id === object.id ? { ...d, name: typeof d.name + "s hihi" } : d
-  //   );
-  //   setDailyData(newData);
-  // };
-
   const itemHeight = listItemSeparatorHeight + pomoHeight;
   const drawerFlatListRef = useRef(null);
   useEffect(() => {
@@ -75,10 +50,8 @@ export default function ShowDay({
         setDailyData,
       });
     }
-    // setTimeout(() => getActiveItem(dailyData), 5000);
   }, []);
   useEffect(() => {
-    // console.log("loading Update");
     if (finishedLoading) {
       let activeItem = getActiveItem(dailyData);
       navigation.setParams({

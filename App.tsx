@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 
 import { NavigationContainer } from "@react-navigation/native";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createDrawerNavigator } from "@react-navigation/drawer";
 
 import Home from "./app/screens/Home";
@@ -11,16 +10,12 @@ import { LogBox } from "react-native";
 import ShowDay from "./app/screens/ShowDay";
 import AppButton from "./app/components/AppButton";
 import { screenWidth, deeplyClone } from "./app/config/utils";
-import {
-  dailyPomosStorageKey,
-  dataPomos,
-  dataPomoTypes,
-  pomoTypesStorageKey,
-} from "./app/config/data";
+import { dataPomos, dataPomoTypes } from "./app/config/data/data";
 import colors from "./app/config/colors";
 import { readStorage, setStorage } from "./app/config/storageAPI";
 import { Divider, Menu, Provider } from "react-native-paper";
 import { currentCompareHour, renderLeftHour } from "./app/config/date";
+import { dailyPomosSK, pomoTypesSK } from "./app/config/data/storageKeys";
 
 LogBox.ignoreLogs([
   "Non-serializable values were found in the navigation state",
@@ -30,7 +25,6 @@ LogBox.ignoreLogs([
 
 //? https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/MaterialCommunityIcons.json
 
-// const Stack = createNativeStackNavigator();
 const Drawer = createDrawerNavigator();
 
 const resetPomosData = deeplyClone(dataPomos[0].dailyPomos);
@@ -42,124 +36,58 @@ export default function App() {
   const [dailyData, setDailyData] = useState(resetPomosData);
   const [pomoTypes, setPomoTypes] = useState(resetPomoTypesData);
   const [settingsMenuVisible, setSettingsMenuVisible] = useState(false);
-  // const [hoursPickerVisible, setHoursPickerVisible] = useState(false);
-  // const [hoursToRender, setHoursToRender] = useState([0, 24]);
   const [darkTheme, setDarkTheme] = useState(false);
   const [finishedLoading, setFinishedLoading] = useState(false);
   const [preciseScroll, setPreciseScroll] = useState(false);
   const [compteur, setCompteur] = useState(5);
 
-  // const [testStateid, setTestStateid] = useState(0);
-
-  // useEffect(() => {
-  //   console.log(testStateid);
-  //   setTestStateid(testStateid + 1);
-  //   setTimeout(() => setTestStateid(testStateid + 1), 3000);
-  // }, []);
-
-  // function onHoursToRenderChange(item) {
-  //   setHoursToRender(item);
-  //   setStorage(hoursToRenderStorageKey, item);
-  // }
-  // function setHoursToRenderFromStorage() {
-  //   readStorage(hoursToRenderStorageKey).then(dataStored => {
-  //     if (dataStored) {
-  //       setHoursToRender(dataStored);
-  //     }
-  //   });
-  // }
   function setDailyDataFromStorage() {
-    readStorage(dailyPomosStorageKey).then(dataStored => {
+    readStorage(dailyPomosSK).then(dataStored => {
       setDailyData(dataStored);
       setFinishedLoading(true);
     });
   }
   function resetDailyPomosStorage() {
-    setStorage(dailyPomosStorageKey, resetPomosData).then(
-      () => setDailyDataFromStorage()
-      // setDailyDataFromStorage(hoursToRender)
+    setStorage(dailyPomosSK, resetPomosData).then(() =>
+      setDailyDataFromStorage()
     );
   }
 
   function setPomoTypesFromStorage() {
-    readStorage(pomoTypesStorageKey).then(dataStored => {
+    readStorage(pomoTypesSK).then(dataStored => {
       setPomoTypes(dataStored);
     });
   }
   function resetPomoTypesStorage() {
-    setStorage(pomoTypesStorageKey, resetPomoTypesData).then(
-      () => setPomoTypesFromStorage()
-      // setDailyDataFromStorage(hoursToRender)
+    setStorage(pomoTypesSK, resetPomoTypesData).then(() =>
+      setPomoTypesFromStorage()
     );
   }
-
-  // function setDailyDataFromStorage(sliceInterval: number[] = []) {
-  //   readStorage(dailyPomosStorageKey).then(dataStored => {
-  //     if (dataStored.length == 0) {
-  //       dataStored = resetPomosData;
-  //       // console.log("dataStored of length  0");
-  //     }
-  //     if (sliceInterval.length != 0) {
-  //       // console.log("There is a slice interval !");
-  //       const min = sliceInterval[0] * 2;
-  //       const max = sliceInterval[1] * 2 + 2;
-  //       const dataStoredSliced = deeplyClone(resetPomosData).slice(min, max);
-  //       dataStoredSliced.forEach((value, i) => {
-  //         value.id = i;
-  //         const stored = dataStored.filter(item => item.hour == value.hour)[0];
-  //         if (!!stored) {
-  //           value.pomoType = stored.pomoType;
-  //           value.tasks = stored.tasks;
-  //           value.doneTaskNumber = stored.doneTaskNumber;
-  //         }
-  //       });
-  //       setDailyData(dataStoredSliced);
-  //       setStorage(dailyPomosStorageKey, dataStoredSliced);
-  //     } else {
-  //       setDailyData(dataStored);
-  //     }
-  //     setFinishedLoading(true);
-  //   });
-  // }
-
   useEffect(() => {
     var previousTime = "";
     const interval = setInterval(() => {
-      // console.log("interval App", previousTime);
-      // console.log(previousTime != currentCompareHour());
       if (previousTime != currentCompareHour()) {
-        readStorage(dailyPomosStorageKey).then(dataStored => {
+        readStorage(dailyPomosSK).then(dataStored => {
           const newData = deeplyClone(dataStored);
           newData.forEach(item => {
             if (renderLeftHour(item.hour) == currentCompareHour()) {
               item.active = true;
-              // console.log(item.pomoType.name, item.hour);
             } else {
               item.active = false;
             }
           });
           setDailyData(newData);
-          setStorage(dailyPomosStorageKey, newData);
+          setStorage(dailyPomosSK, newData);
         });
       }
       previousTime = currentCompareHour();
-      // console.log("hi");
-      // setDailyData(dailyData);
     }, 5000);
 
     return () => clearInterval(interval); // This represents the unmount function, in which you need to clear your interval to prevent memory leaks.
   }, []);
 
-  // useEffect(() => {
-  //   console.log(
-  //     "currentCompareHour changed (no function) !",
-  //     currentCompareHour()
-  //   );
-  // }, [currentCompareHour]);
-
   useEffect(() => {
     setDailyDataFromStorage();
-    // setHoursToRenderFromStorage();
   }, []);
 
   return (
@@ -188,14 +116,11 @@ export default function App() {
             name={routes.HOME}
             component={Home}
             initialParams={{
-              // params: route.params,
-              // data: { dailyData, setDailyData },
               id: 0,
               preciseScroll: false,
-              // testStateid,
             }}
             options={{
-              title: "Pomodoroz 2.1.3",
+              title: "Pomodoroz 2.1.5",
               // headerTitle: props => <LogoTitle {...props} />,
               drawerType: screenWidth >= 768 ? "permanent" : "front",
               // headerTintColor: colors.secondaryDark,
@@ -206,7 +131,6 @@ export default function App() {
               headerRight: () => (
                 <View
                   style={{
-                    // paddingTop: 10,
                     flexDirection: "row",
                     justifyContent: "center",
                   }}
@@ -239,51 +163,6 @@ export default function App() {
                         setSettingsMenuVisible(false);
                       }}
                     />
-                    {/* <Menu.Item
-                      icon="clock"
-                      title="Set hours/day"
-                      onPress={() => setHoursPickerVisible(true)}
-                    /> */}
-                    {/* <Modal
-                      isVisible={hoursPickerVisible}
-                      animationIn="slideInRight"
-                      animationOut="slideOutRight"
-                      animationInTiming={100}
-                      // useNativeDriverForBackdrop
-                      swipeDirection={["right"]}
-                      onSwipeComplete={() => setHoursPickerVisible(false)}
-                    >
-                      <View
-                        style={{
-                          backgroundColor: colors.white,
-                          paddingVertical: 10,
-                          borderRadius: 20,
-                          // height: "50%",
-                        }}
-                      >
-                        <View
-                          style={{
-                            flexDirection: "row",
-                            justifyContent: "flex-end",
-                            alignItems: "center",
-                          }}
-                        >
-                          <AppText>Définissez vos heures d'éveil</AppText>
-                          <CloseButton
-                            onPress={() => setHoursPickerVisible(false)}
-                          />
-                        </View>
-                        <Slider
-                          selectedHours={hoursToRender}
-                          onSelectedHours={item => {
-                            onHoursToRenderChange(item);
-                            setDailyDataFromStorage(item);
-                            setSettingsMenuVisible(false);
-                          }}
-                          setHoursPickerVisible={setHoursPickerVisible}
-                        />
-                      </View>
-                    </Modal> */}
                     <Menu.Item
                       icon={
                         darkTheme
@@ -313,29 +192,7 @@ export default function App() {
             }}
           />
         </Drawer.Navigator>
-
-        {/* <Screen>
-      <Stack.Navigator initialRouteName={routes.HOME}>
-        <Stack.Screen
-          name={routes.HOME}
-          component={Home}
-          initialParams={{}}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name={routes.EDIT}
-          component={Edit}
-          initialParams={{
-            title: "Edit your Pomodoro",
-            iconName: "email",
-          }}
-          options={{ headerShown: false }}
-        />
-      </Stack.Navigator> */}
-        {/* </Screen> */}
       </NavigationContainer>
     </Provider>
   );
 }
-
-const styles = StyleSheet.create({});

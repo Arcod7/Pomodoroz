@@ -57,6 +57,10 @@ export default function SelectableItemList({
     selectItem(initialSelectedItem);
   }, []);
 
+  useEffect(() => {
+    setDataSource(data);
+  }, [data]);
+
   return (
     <View style={styles.container}>
       {iconSelection && (

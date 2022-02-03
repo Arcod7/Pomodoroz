@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { dailyPomosStorageKey } from "./data";
+import { dailyPomosStorageKey } from "./data/data";
 
 async function setStorage(key: string, value) {
   try {

@@ -1,12 +1,10 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   StyleSheet,
   View,
-  TouchableOpacity,
   FlatList,
   TouchableNativeFeedback,
 } from "react-native";
-import AppText from "../components/AppText";
 import Screen from "../components/Screen";
 import colors from "../config/colors";
 import { getNewId, screenWidth, shadow } from "../config/utils";
@@ -20,17 +18,14 @@ import {
   Provider,
   List,
   Divider,
-  Menu,
   TextInput,
 } from "react-native-paper";
-import { readStorage, setStorage } from "../config/storageAPI";
-import { dailyPomosStorageKey, dataPomos, getActiveItem } from "../config/data";
+import { setStorage } from "../config/storageAPI";
+import { dataPomos, getActiveItem } from "../config/data/data";
 import AppTask from "../components/AppTask";
 import PomoHour from "../components/PomoHour";
-import AppButton from "../components/AppButton";
-import { currentCompareHour, renderLeftHour } from "../config/date";
 import Icon from "../components/Icon";
-import { set } from "react-native-reanimated";
+import { dailyPomosSK } from "../config/data/storageKeys";
 
 const separatorWidth = 5;
 const itemWidth = screenWidth + separatorWidth;
@@ -59,8 +54,6 @@ export default function Home({ navigation, route }) {
   }
 
   const firstItemIndex = route.params.id;
-  // const firstItemIndex = dailyData.filter(item => item.active)[0].id;
-  // renderLeftHour(item.hour) == currentCompareHour
 
   // Need to change later, "item" is the item it will scroll to
 
@@ -121,7 +114,7 @@ export default function Home({ navigation, route }) {
     };
     currentItemViewed.tasks.push(newTask);
     TasksRefresh();
-    setStorage(dailyPomosStorageKey, dailyData);
+    setStorage(dailyPomosSK, dailyData);
   };
   // useLayoutEffect(() => navigation.setOptions({ dailyData }), [dailyData]);
 
@@ -182,7 +175,7 @@ export default function Home({ navigation, route }) {
                       };
                       currentItemViewed.tasks.push(newTask);
                       TasksRefresh();
-                      setStorage(dailyPomosStorageKey, dailyData);
+                      setStorage(dailyPomosSK, dailyData);
                     }}
                     backgroundColor={item.pomoType.icon.backgroundColor + "30"}
                   />
@@ -199,7 +192,7 @@ export default function Home({ navigation, route }) {
                 <View
                   style={{
                     flex: 1,
-                    backgroundColor: item.pomoType.icon.backgroundColor + "28", // "#00FF00" + "20",
+                    backgroundColor: item.pomoType.icon.backgroundColor + "28",
                   }}
                 >
                   <FlatList
@@ -216,25 +209,19 @@ export default function Home({ navigation, route }) {
                               handleButton={() => {
                                 item.done = !item.done;
                                 TasksRefresh();
-                                setStorage(dailyPomosStorageKey, dailyData);
+                                setStorage(dailyPomosSK, dailyData);
                               }}
                               handleDelete={() => {
                                 bigItem.tasks = bigItem.tasks.filter(
                                   task => task.id != item.id
                                 );
                                 TasksRefresh();
-                                setStorage(dailyPomosStorageKey, dailyData);
+                                setStorage(dailyPomosSK, dailyData);
                               }}
                               onChangeText={text => {
-                                // var newTask = {
-                                //   done: item.done,
-                                //   text,
-                                //   id: item.id,
-                                // };
-                                // currentItemViewed.tasks.push(newTask);
                                 item.text = text;
                                 TasksRefresh();
-                                setStorage(dailyPomosStorageKey, dailyData);
+                                setStorage(dailyPomosSK, dailyData);
                               }}
                             />
                           )}
@@ -300,13 +287,6 @@ export default function Home({ navigation, route }) {
           viewabilityConfig={viewConfigRef.current}
           refreshing={refreshing}
           onRefresh={() => refreshDailyData()}
-          //   setDailyData(dailyData);
-
-          //   setRefreshing(true);
-          //   setTimeout(() => {
-          //     setRefreshing(false);
-          //   }, 1000);
-          // }}
         />
         <TouchableNativeFeedback
           onPress={
