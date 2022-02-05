@@ -407,16 +407,9 @@ const dataPomos = [
       doneTaskNumber: 0,
       pomoType: dataPomoTypes.find(i => i.id === item.pomoTypeId),
     })),
-    // .slice(10, 30),
   },
 ];
 
-// function testData(item) {
-//   console.log(item);
-// }
-
-// const dataPomos = dataPomosBeforeSlice.slice(10, 30);
-// console.log(dataPomos);
 const IconNames = [
   "dumbbell",
   "shower-head",
@@ -452,13 +445,16 @@ const IconNames = [
   "flag-outline",
 ];
 const createPomoDataIcons = new Array();
-IconNames.slice(0, 5).forEach((content, id) =>
-  createPomoDataIcons.push({
-    id,
-    content,
-    selected: false,
-  })
-);
+IconNames
+  // .slice(0, 15)
+  .forEach((content, id) =>
+    createPomoDataIcons.push({
+      id,
+      content,
+      selected: false,
+    })
+  );
+createPomoDataIcons[0].selected = true;
 
 const createPomoIconSelection = new Array();
 iconNames
@@ -470,14 +466,12 @@ iconNames
       selected: false,
     })
   );
-// console.log(createPomoDataIcons);
-// createPomoDataIcons[0].selected = true;
 
 const createPomoDataColors = [
   {
     id: 0,
     content: colors.red,
-    selected: false,
+    selected: true,
   },
   {
     id: 1,

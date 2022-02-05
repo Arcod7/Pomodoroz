@@ -10,12 +10,20 @@ import { LogBox } from "react-native";
 import ShowDay from "./app/screens/ShowDay";
 import AppButton from "./app/components/AppButton";
 import { screenWidth, deeplyClone } from "./app/config/utils";
-import { dataPomos, dataPomoTypes } from "./app/config/data/data";
+import {
+  createPomoDataIcons,
+  dataPomos,
+  dataPomoTypes,
+} from "./app/config/data/data";
 import colors from "./app/config/colors";
 import { readStorage, setStorage } from "./app/config/storageAPI";
 import { Divider, Menu, Provider } from "react-native-paper";
 import { currentCompareHour, renderLeftHour } from "./app/config/date";
-import { dailyPomosSK, pomoTypesSK } from "./app/config/data/storageKeys";
+import {
+  dailyPomosSK,
+  iconsStoredSK,
+  pomoTypesSK,
+} from "./app/config/data/storageKeys";
 
 LogBox.ignoreLogs([
   "Non-serializable values were found in the navigation state",
@@ -29,12 +37,13 @@ const Drawer = createDrawerNavigator();
 
 const resetPomosData = deeplyClone(dataPomos[0].dailyPomos);
 const resetPomoTypesData = deeplyClone(dataPomoTypes.slice(0, 1));
-
+const resetIconsData = deeplyClone(createPomoDataIcons);
 console.log("\nRefresh");
 
 export default function App() {
   const [dailyData, setDailyData] = useState(resetPomosData);
-  const [pomoTypes, setPomoTypes] = useState(resetPomoTypesData);
+  const [pomoTypes, setPomoTypes] = useState(resetPomoTypesData); //? sert à rien
+  const [icons, setIcons] = useState(resetIconsData); //? sert à rien
   const [settingsMenuVisible, setSettingsMenuVisible] = useState(false);
   const [darkTheme, setDarkTheme] = useState(false);
   const [finishedLoading, setFinishedLoading] = useState(false);
@@ -63,22 +72,32 @@ export default function App() {
       setPomoTypesFromStorage()
     );
   }
+  function resetIconsStorage() {
+    setStorage(iconsStoredSK, resetIconsData).then(() =>
+      readStorage(iconsStoredSK).then(dataStored => {
+        setIcons(dataStored);
+      })
+    );
+  }
+  function whatIsTheCurrentPomo() {
+    readStorage(dailyPomosSK).then(dataStored => {
+      const newData = deeplyClone(dataStored);
+      newData.forEach(item => {
+        if (renderLeftHour(item.hour) == currentCompareHour()) {
+          item.active = true;
+        } else {
+          item.active = false;
+        }
+      });
+      setDailyData(newData);
+      setStorage(dailyPomosSK, newData);
+    });
+  }
   useEffect(() => {
     var previousTime = "";
     const interval = setInterval(() => {
       if (previousTime != currentCompareHour()) {
-        readStorage(dailyPomosSK).then(dataStored => {
-          const newData = deeplyClone(dataStored);
-          newData.forEach(item => {
-            if (renderLeftHour(item.hour) == currentCompareHour()) {
-              item.active = true;
-            } else {
-              item.active = false;
-            }
-          });
-          setDailyData(newData);
-          setStorage(dailyPomosSK, newData);
-        });
+        whatIsTheCurrentPomo();
       }
       previousTime = currentCompareHour();
     }, 5000);
@@ -120,7 +139,7 @@ export default function App() {
               preciseScroll: false,
             }}
             options={{
-              title: "Pomodoroz 2.1.5",
+              title: "Pomodoroz 2.1.6",
               // headerTitle: props => <LogoTitle {...props} />,
               drawerType: screenWidth >= 768 ? "permanent" : "front",
               // headerTintColor: colors.secondaryDark,
@@ -152,6 +171,7 @@ export default function App() {
                       title="Reset day"
                       onPress={() => {
                         resetDailyPomosStorage();
+                        whatIsTheCurrentPomo();
                         setSettingsMenuVisible(false);
                       }}
                     />
@@ -160,6 +180,14 @@ export default function App() {
                       title="Reset pomos"
                       onPress={() => {
                         resetPomoTypesStorage();
+                        setSettingsMenuVisible(false);
+                      }}
+                    />
+                    <Menu.Item
+                      icon="delete"
+                      title="Reset icons"
+                      onPress={() => {
+                        resetIconsStorage();
                         setSettingsMenuVisible(false);
                       }}
                     />

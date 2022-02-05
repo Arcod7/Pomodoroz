@@ -1,17 +1,7 @@
 import React, { useEffect, useState } from "react";
-import {
-  StyleSheet,
-  View,
-  ActivityIndicator,
-  FlatList,
-  Text,
-  TouchableOpacity,
-  Image,
-} from "react-native";
+import { StyleSheet, View, FlatList, TouchableOpacity } from "react-native";
 import { TextInput } from "react-native-paper";
 import colors from "../config/colors";
-import AppButton from "./AppButton";
-import AppText from "./AppText";
 import Icon from "./Icon";
 
 export default function SelectableItemList({
@@ -21,12 +11,17 @@ export default function SelectableItemList({
   isIcons = false,
   isColors = false,
   iconSelection = false,
+  handleDelete = () => null,
   setState = () => null,
   selectedColor = colors.secondaryLight,
   initialSelectedItem = { id: 0, content: "dumbell", selected: false },
 }) {
-  const [dataSource, setDataSource] = useState(data);
+  let initialTotalItems = 300;
+  const [dataToRender, setDataToRender] = useState(
+    iconSelection ? data.slice(0, initialTotalItems) : data
+  );
   const [refreshing, setRefreshing] = useState(false);
+  const [totalItems, setTotalItems] = useState(initialTotalItems);
   const [query, setQuery] = useState(""); //? hold the search text
   function refreshList() {
     setRefreshing(true);
@@ -36,13 +31,13 @@ export default function SelectableItemList({
   }
 
   function selectItem(selectedItem) {
-    var newData = dataSource.map(item =>
+    var newData = dataToRender.map(item =>
       item.id === selectedItem.id
         ? { id: selectedItem.id, content: selectedItem.content, selected: true } // { ...d, name: typeof d.name + "s hihi" }
         : { id: item.id, content: item.content, selected: false }
     );
     setState(selectedItem);
-    setDataSource(newData);
+    setDataToRender(newData);
     refreshList();
   }
   const handleSearch = text => {
@@ -50,7 +45,7 @@ export default function SelectableItemList({
     const filteredData = data.filter(item =>
       item.content.includes(formattedQuery)
     );
-    setDataSource(filteredData);
+    setDataToRender(filteredData);
     setQuery(text);
   };
   useEffect(() => {
@@ -58,7 +53,9 @@ export default function SelectableItemList({
   }, []);
 
   useEffect(() => {
-    setDataSource(data);
+    if (!iconSelection) {
+      setDataToRender(data);
+    }
   }, [data]);
 
   return (
@@ -69,15 +66,10 @@ export default function SelectableItemList({
           label="Search"
           placeholder="Nom de l'icône..."
           value={query}
-          onChangeText={text => {
-            // setQuery(text);
-            // console.log("baha");
-            handleSearch(text);
-          }}
+          onChangeText={text => handleSearch(text)}
           selectionColor={colors.secondarySoft}
           outlineColor={colors.transp}
           activeOutlineColor={colors.darkerGrey}
-          // autoComplete={false}
           style={[
             {
               paddingLeft: 15,
@@ -110,7 +102,7 @@ export default function SelectableItemList({
       )}
       <FlatList
         refreshing={refreshing}
-        data={dataSource}
+        data={dataToRender}
         renderItem={({ item }) => (
           <TouchableOpacity
             style={[
@@ -127,6 +119,7 @@ export default function SelectableItemList({
               },
             ]}
             onPress={() => selectItem(item)}
+            onLongPress={() => handleDelete(item.id)}
           >
             {isIcons && (
               <Icon name={item.content} size={50} color={colors.black} />
@@ -135,7 +128,6 @@ export default function SelectableItemList({
           </TouchableOpacity>
         )}
         keyExtractor={item => item.id.toString()}
-        extraData={dataSource}
         numColumns={numColumns}
         columnWrapperStyle={
           isIcons
@@ -146,16 +138,19 @@ export default function SelectableItemList({
         }
         horizontal={isColors}
         showsHorizontalScrollIndicator={!isColors}
+        onEndReached={() => {
+          if (iconSelection && !!!query) {
+            let newItemsNumber = 200;
+            setDataToRender(data.slice(0, totalItems + newItemsNumber));
+            setTotalItems(totalItems + newItemsNumber);
+          }
+        }}
+        onEndReachedThreshold={0.5}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    // backgroundColor: "#A9A3F8",
-    // paddingVertical: 50,
-    // position: "relative",
-  },
+  container: { flex: 1 },
 });

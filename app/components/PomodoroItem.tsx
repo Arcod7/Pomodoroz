@@ -97,8 +97,11 @@ function PomodoroModal({
         activeOpacity={deleteMode ? 1 : 0.4}
       >
         <PomoIcon name={item.icon.name} size={90} />
-
-        <AppText style={styles.modalName}>{item.name}</AppText>
+        <View style={{ justifyContent: "center", flex: 1 }}>
+          <AppText style={styles.modalName} numberOfLines={2}>
+            {item.name}
+          </AppText>
+        </View>
       </TouchableOpacity>
       {deleteMode && item.id != 0 && (
         <AppButton
@@ -144,7 +147,12 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     zIndex: 1,
   },
-  modalName: { marginTop: 5, color: colors.lightGrey, textAlign: "center" },
+  modalName: {
+    marginTop: 5,
+    color: colors.lightGrey,
+    textAlign: "center",
+    fontSize: 15,
+  },
 });
 
 export { PomoIcon, PomodoroDrawer, PomodoroEdit, PomodoroModal };

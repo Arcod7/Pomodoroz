@@ -123,7 +123,10 @@ export default function AppPicker({
       >
         <ModalContainer
           title="Select a Pomo"
-          onClosePress={() => setSelectPomoVisible(false)}
+          onClosePress={() => {
+            setDeletePomoMode(false);
+            setSelectPomoVisible(false);
+          }}
         >
           <FlatList
             data={stateDataPomoTypes}
@@ -171,48 +174,55 @@ export default function AppPicker({
             ListHeaderComponent={() => (
               <View
                 style={{
-                  height: deletePomoMode ? 35 : 4,
-                  alignItems: "flex-end",
-                  paddingRight: 15,
+                  height: 4,
+                  // alignItems: "flex-end",
+                  // paddingRight: 15,
                 }}
-              >
-                {deletePomoMode && (
-                  <AppTextButton
-                    style={{ height: 30, paddingRight: 10, paddingLeft: 10 }}
-                    textStyle={{
-                      color: colors.white,
-                      fontWeight: "bold",
-                      textAlign: "center",
-                      fontSize: 15,
-                      // selfAlign: "center",
-                    }}
-                    onPress={() => setDeletePomoMode(false)}
-                  >
-                    Done
-                  </AppTextButton>
-                )}
-              </View>
+              ></View>
             )}
             ListFooterComponent={() => <View />}
             ListFooterComponentStyle={{ height: 100 }}
           />
-          <AppTextButton
-            style={styles.addButton}
-            textStyle={styles.addButtonText}
-            onPress={() => {
-              readStorage(iconsStoredSK).then(dataStored => {
-                if (dataStored.length == 0) {
-                  dataStored = createPomoDataIcons;
-                }
-                setCreatePomoDataIconsState(dataStored);
-              });
-              setCreatePomoVisible(true);
-              setText("");
-            }}
-            iconName="plus"
-          >
-            Create a Pomo
-          </AppTextButton>
+          {deletePomoMode ? (
+            <AppTextButton
+              style={[
+                styles.addButton,
+                { height: 35, width: 80, paddingLeft: 0, paddingRight: 0 },
+              ]}
+              textStyle={
+                styles.addButtonText
+                //   {
+                //   color: colors.white,
+                //   fontWeight: "bold",
+                //   textAlign: "center",
+                //   fontSize: 20,
+                //   // selfAlign: "center",
+                // }
+              }
+              onPress={() => setDeletePomoMode(false)}
+            >
+              Done
+            </AppTextButton>
+          ) : (
+            <AppTextButton
+              style={styles.addButton}
+              textStyle={styles.addButtonText}
+              onPress={() => {
+                readStorage(iconsStoredSK).then(dataStored => {
+                  if (dataStored.length == 0) {
+                    dataStored = createPomoDataIcons;
+                  }
+                  setCreatePomoDataIconsState(dataStored);
+                  setSelectedIcon(dataStored[0]);
+                });
+                setCreatePomoVisible(true);
+                setText("");
+              }}
+              iconName="plus"
+            >
+              Create a Pomo
+            </AppTextButton>
+          )}
         </ModalContainer>
         <Modal
           isVisible={createPomoVisible}
@@ -311,6 +321,14 @@ export default function AppPicker({
                     aspectRatio: 1 / 1,
                   }}
                   initialSelectedItem={selectedIcon}
+                  handleDelete={id => {
+                    const newData = createPomoDataIconsState.filter(
+                      i => i.id != id
+                    );
+                    setCreatePomoDataIconsState(newData);
+                    setStorage(iconsStoredSK, newData);
+                    // refreshDailyData();
+                  }}
                 />
                 {/* {!keyboardVisible && ( */}
                 {importButtonsVisible && (
@@ -318,46 +336,32 @@ export default function AppPicker({
                     style={{
                       flexDirection: "row",
                       justifyContent: "space-around",
-                      // backgroundColor: colors.black,
+                      backgroundColor: colors.transp,
+                      position: "absolute",
+                      // bottom: 15,
+                      top: "83%",
+                      alignSelf: "center",
+                      width: "100%",
                     }}
                   >
                     <AppTextButton
-                      style={styles.importIconButton}
+                      style={[styles.importIconButton, { opacity: 0.3 }]}
                       iconName="file-outline"
                       onPress={() => {
                         console.log("import from gallery");
                       }}
                     >
-                      Import from Gallery
+                      Gallery
                     </AppTextButton>
-
-                    <TouchableOpacity
-                      style={{
-                        zIndex: -1,
-                        width: "40%",
-                        height: 65,
-                        backgroundColor: colors.whiteTransp,
-                        justifyContent: "center",
-                        alignItems: "center",
-                        borderRadius: 25,
-                        borderWidth: 6,
-                        borderColor: colors.secondaryLight,
-                        flexDirection: "row",
-                      }}
+                    <AppTextButton
+                      style={styles.importIconButton}
+                      iconName="file-outline"
                       onPress={() => {
                         setSelectIconVisible(true);
                       }}
                     >
-                      <Icon name="file-outline" color={colors.secondaryLight} />
-                      <AppText
-                        style={{
-                          color: colors.secondaryLight,
-                          fontWeight: "bold",
-                        }}
-                      >
-                        Import one!
-                      </AppText>
-                    </TouchableOpacity>
+                      More
+                    </AppTextButton>
                   </View>
                 )}
               </View>
@@ -448,16 +452,26 @@ export default function AppPicker({
                 style={styles.addButton}
                 textStyle={styles.addButtonText}
                 onPress={() => {
-                  const newData = [
-                    ...createPomoDataIconsState,
-                    {
-                      id: getNewId(createPomoDataIconsState),
-                      content: selectedIconInSelection.content,
-                      selected: false,
-                    },
-                  ];
+                  const newItem = {
+                    id: 0,
+                    content: selectedIconInSelection.content,
+                    selected: true,
+                  };
+                  const dataWithNewIds = new Array();
+                  createPomoDataIconsState.forEach((item, id) => {
+                    if (newItem.content != item.content) {
+                      dataWithNewIds.push({
+                        id: id + 1,
+                        content: item.content,
+                        selected: false,
+                      });
+                    }
+                  });
+                  const newData = [newItem, ...dataWithNewIds];
+
                   setCreatePomoDataIconsState(newData);
                   setStorage(iconsStoredSK, newData);
+                  setSelectedIcon(newItem);
                   setSelectIconVisible(false);
                   // console.log(newData);
                   // console.log("item added :", selectedIconInSelection.content);
@@ -520,15 +534,6 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1, fontSize: 24, fontWeight: "bold", color: colors.black },
   importIconButton: {
-    width: "45%",
-    zIndex: -1,
-    height: 65,
-    backgroundColor: colors.whiteTransp,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 25,
-    borderWidth: 6,
-    borderColor: colors.secondaryLight,
-    // flexDirection: "row",
+    backgroundColor: colors.primary,
   },
 });

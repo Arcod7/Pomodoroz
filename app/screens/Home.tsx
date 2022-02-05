@@ -29,9 +29,8 @@ import { dailyPomosSK } from "../config/data/storageKeys";
 
 const separatorWidth = 5;
 const itemWidth = screenWidth + separatorWidth;
-console.log("itemWidth", itemWidth, screenWidth);
 
-export default function Home({ navigation, route }) {
+export default function Home({ route }) {
   const { dailyData, setDailyData } = !!route.params?.data
     ? route.params.data
     : {
