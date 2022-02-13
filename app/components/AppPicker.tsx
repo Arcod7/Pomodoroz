@@ -36,6 +36,7 @@ export default function AppPicker({
   data: { dailyData, setDailyData },
   refreshDailyData,
   active = false,
+  onPomoChange,
 }) {
   const [selectPomoVisible, setSelectPomoVisible] = useState(false);
   const [createPomoVisible, setCreatePomoVisible] = useState(false);
@@ -43,7 +44,7 @@ export default function AppPicker({
 
   const [selectedItem, onSelectItem] = useState(pomo.pomoType);
   const [text, setText] = React.useState("");
-  // const [keyboardVisible, setKeyboardVisible] = useState(false);
+
   const [importButtonsVisible, setImportButtonsVisible] = useState(true);
   const [selectedColor, setSelectedColor] = useState(createPomoDataColors[0]);
   const [selectedIcon, setSelectedIcon] = useState(createPomoDataIcons[0]);
@@ -56,22 +57,23 @@ export default function AppPicker({
     useState(createPomoDataIcons);
 
   //* component will unmount
-  // useEffect(() => {
-  //   const keyboardDidShowListener = Keyboard.addListener(
-  //     "keyboardDidShow",
-  //     () => setKeyboardVisible(true)
-  //   );
-  //   const keyboardDidHideListener = Keyboard.addListener(
-  //     "keyboardDidHide",
-  //     () => setKeyboardVisible(false)
-  //   );
-  //   console.log("keyboard", keyboardVisible);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      "keyboardDidShow",
+      () => setKeyboardVisible(true)
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      "keyboardDidHide",
+      () => setKeyboardVisible(false)
+    );
+    // console.log("keyboard", keyboardVisible);
 
-  //   return () => {
-  //     keyboardDidHideListener.remove();
-  //     keyboardDidShowListener.remove();
-  //   };
-  // }, []);
+    return () => {
+      keyboardDidHideListener.remove();
+      keyboardDidShowListener.remove();
+    };
+  }, []);
 
   // useEffect(() => {
   //   onSelectItem(pomo.pomoType);
@@ -166,6 +168,7 @@ export default function AppPicker({
 
                     setDailyData(dailyData);
                     setStorage(dailyPomosSK, dailyData);
+                    onPomoChange(newPomo);
                     refreshDailyData();
                   }}
                 />
@@ -331,7 +334,7 @@ export default function AppPicker({
                   }}
                 />
                 {/* {!keyboardVisible && ( */}
-                {importButtonsVisible && (
+                {!keyboardVisible && (
                   <View
                     style={{
                       flexDirection: "row",
@@ -415,6 +418,7 @@ export default function AppPicker({
                       name: selectedIcon.content,
                     },
                     name: text,
+                    tasks: [],
                   },
                 ];
                 setStateDataPomoTypes(newData);
@@ -431,55 +435,62 @@ export default function AppPicker({
               title="Select an Icon"
               onClosePress={() => setSelectIconVisible(false)}
             >
-              <SelectableItemList
-                iconSelection
-                isIcons
-                selectedColor={selectedColor.content}
-                setState={setSelectedIconInSelection}
-                data={createPomoIconSelection}
-                numColumns={5}
-                itemStyle={{
-                  borderRadius: 15,
-                  margin: 3,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  width: "18%",
-                  aspectRatio: 1 / 1,
+              <View
+                style={{
+                  flex: 1,
+                  padding: 8,
                 }}
-                initialSelectedItem={selectedIconInSelection}
-              />
-              <AppTextButton
-                style={styles.addButton}
-                textStyle={styles.addButtonText}
-                onPress={() => {
-                  const newItem = {
-                    id: 0,
-                    content: selectedIconInSelection.content,
-                    selected: true,
-                  };
-                  const dataWithNewIds = new Array();
-                  createPomoDataIconsState.forEach((item, id) => {
-                    if (newItem.content != item.content) {
-                      dataWithNewIds.push({
-                        id: id + 1,
-                        content: item.content,
-                        selected: false,
-                      });
-                    }
-                  });
-                  const newData = [newItem, ...dataWithNewIds];
-
-                  setCreatePomoDataIconsState(newData);
-                  setStorage(iconsStoredSK, newData);
-                  setSelectedIcon(newItem);
-                  setSelectIconVisible(false);
-                  // console.log(newData);
-                  // console.log("item added :", selectedIconInSelection.content);
-                }}
-                iconName="plus"
               >
-                Add this Icon
-              </AppTextButton>
+                <SelectableItemList
+                  iconSelection
+                  isIcons
+                  selectedColor={selectedColor.content}
+                  setState={setSelectedIconInSelection}
+                  data={createPomoIconSelection}
+                  numColumns={5}
+                  itemStyle={{
+                    borderRadius: 15,
+                    margin: 3,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    width: "18%",
+                    aspectRatio: 1 / 1,
+                  }}
+                  initialSelectedItem={selectedIconInSelection}
+                />
+                <AppTextButton
+                  style={styles.addButton}
+                  textStyle={styles.addButtonText}
+                  onPress={() => {
+                    const newItem = {
+                      id: 0,
+                      content: selectedIconInSelection.content,
+                      selected: true,
+                    };
+                    const dataWithNewIds = new Array();
+                    createPomoDataIconsState.forEach((item, id) => {
+                      if (newItem.content != item.content) {
+                        dataWithNewIds.push({
+                          id: id + 1,
+                          content: item.content,
+                          selected: false,
+                        });
+                      }
+                    });
+                    const newData = [newItem, ...dataWithNewIds];
+
+                    setCreatePomoDataIconsState(newData);
+                    setStorage(iconsStoredSK, newData);
+                    setSelectedIcon(newItem);
+                    setSelectIconVisible(false);
+                    // console.log(newData);
+                    // console.log("item added :", selectedIconInSelection.content);
+                  }}
+                  iconName="plus"
+                >
+                  Add this Icon
+                </AppTextButton>
+              </View>
             </ModalContainer>
           </Modal>
         </Modal>

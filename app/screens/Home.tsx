@@ -20,12 +20,12 @@ import {
   Divider,
   TextInput,
 } from "react-native-paper";
-import { setStorage } from "../config/storageAPI";
+import { readStorage, setStorage } from "../config/storageAPI";
 import { dataPomos, getActiveItem } from "../config/data/data";
 import AppTask from "../components/AppTask";
 import PomoHour from "../components/PomoHour";
 import Icon from "../components/Icon";
-import { dailyPomosSK } from "../config/data/storageKeys";
+import { dailyPomosSK, pomoTypesSK } from "../config/data/storageKeys";
 
 const separatorWidth = 5;
 const itemWidth = screenWidth + separatorWidth;
@@ -94,6 +94,7 @@ export default function Home({ route }) {
       route.params?.drawerRef.current.scrollToIndex({
         index: Math.floor(currentItemViewed.id / 2),
       });
+      route.params.onChangeItemViewed(currentItemViewed.id);
     }
   }, [currentItemViewed]);
 
@@ -104,16 +105,35 @@ export default function Home({ route }) {
   }, [route.params.id]);
 
   const handleAddTask = () => {
+    //? Need to handle :
+
+    //? - New Daily Data (storage)
     console.log("task added");
-    setTaskVisible(false);
+    //? - new tasks (show it everywhere)
     var newTask = {
       done: false,
       text,
-      id: getNewId(currentItemViewed.tasks),
+      id: getNewId(currentItemViewed.pomoType.tasks),
     };
-    currentItemViewed.tasks.push(newTask);
-    TasksRefresh();
-    setStorage(dailyPomosSK, dailyData);
+    // dailyData.forEach(item => {if item.pomoType.id ==})
+    //? - New pomo (storage)
+    var newPomo = currentItemViewed.pomoType;
+    newPomo.tasks.push(newTask);
+    var newDailyData = dailyData.map(item =>
+      item.pomoType.id == currentItemViewed.pomoType.id
+        ? { ...item, pomoType: newPomo }
+        : item
+    );
+    readStorage(pomoTypesSK).then(dataStored => {
+      var newPomoTypes = dataStored.map(item =>
+        item.id == newPomo.id ? newPomo : item
+      );
+      setStorage(pomoTypesSK, newPomoTypes);
+    });
+    setStorage(dailyPomosSK, newDailyData);
+    setDailyData(newDailyData);
+    // TasksRefresh();
+    setTaskVisible(false);
   };
   // useLayoutEffect(() => navigation.setOptions({ dailyData }), [dailyData]);
 
@@ -144,7 +164,10 @@ export default function Home({ route }) {
           showsHorizontalScrollIndicator={false}
           renderItem={({ item }) => {
             const bigItem = item;
-            item.doneTaskNumber = item.tasks.filter(item => item.done).length;
+            // console.log(item);
+            item.pomoType.doneTaskNumber = item.pomoType.tasks.filter(
+              item => item.done
+            ).length;
             return (
               <View
                 style={{
@@ -170,9 +193,9 @@ export default function Home({ route }) {
                         done: false,
                         text:
                           "New Task " + Math.random().toString(36).substr(2, 7),
-                        id: getNewId(currentItemViewed.tasks),
+                        id: getNewId(currentItemViewed.pomoType.tasks),
                       };
-                      currentItemViewed.tasks.push(newTask);
+                      currentItemViewed.pomoType.tasks.push(newTask);
                       TasksRefresh();
                       setStorage(dailyPomosSK, dailyData);
                     }}
@@ -183,6 +206,9 @@ export default function Home({ route }) {
                     data={{ dailyData, setDailyData }}
                     refreshDailyData={refreshDailyData}
                     active={item.active}
+                    onPomoChange={newPomo => {
+                      setCurrentItemViewed(newPomo);
+                    }}
                   />
                 </View>
                 <Divider />
@@ -195,7 +221,7 @@ export default function Home({ route }) {
                   }}
                 >
                   <FlatList
-                    data={item.tasks}
+                    data={item.pomoType.tasks}
                     keyExtractor={item => item.id}
                     refreshing={tasksRefreshing}
                     renderItem={({ item }) => {
@@ -211,9 +237,10 @@ export default function Home({ route }) {
                                 setStorage(dailyPomosSK, dailyData);
                               }}
                               handleDelete={() => {
-                                bigItem.tasks = bigItem.tasks.filter(
-                                  task => task.id != item.id
-                                );
+                                bigItem.pomoType.tasks =
+                                  bigItem.pomoType.tasks.filter(
+                                    task => task.id != item.id
+                                  );
                                 TasksRefresh();
                                 setStorage(dailyPomosSK, dailyData);
                               }}
@@ -228,9 +255,11 @@ export default function Home({ route }) {
                       );
                     }}
                   />
-                  {bigItem.doneTaskNumber > 0 && (
+                  {bigItem.pomoType.doneTaskNumber > 0 && (
                     <List.Accordion
-                      title="Terminées"
+                      title={
+                        "Terminées (" + bigItem.pomoType.doneTaskNumber + ")"
+                      }
                       style={{
                         backgroundColor:
                           bigItem.pomoType.icon.backgroundColor + "90",
@@ -241,7 +270,7 @@ export default function Home({ route }) {
                       }}
                     >
                       <FlatList
-                        data={item.tasks}
+                        data={item.pomoType.tasks}
                         keyExtractor={item => item.id}
                         refreshing={tasksRefreshing}
                         renderItem={({ item }) => {
@@ -256,9 +285,10 @@ export default function Home({ route }) {
                                     TasksRefresh();
                                   }}
                                   handleDelete={() => {
-                                    bigItem.tasks = bigItem.tasks.filter(
-                                      task => task.id != item.id
-                                    );
+                                    bigItem.pomoType.tasks =
+                                      bigItem.pomoType.tasks.filter(
+                                        task => task.id != item.id
+                                      );
                                     TasksRefresh();
                                   }}
                                 />

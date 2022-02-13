@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { StyleSheet, View, FlatList, TouchableOpacity } from "react-native";
+import {
+  StyleSheet,
+  View,
+  FlatList,
+  TouchableOpacity,
+  Alert,
+} from "react-native";
 import { TextInput } from "react-native-paper";
 import colors from "../config/colors";
 import Icon from "./Icon";
@@ -50,7 +56,7 @@ export default function SelectableItemList({
   };
   useEffect(() => {
     selectItem(initialSelectedItem);
-  }, []);
+  }, [initialSelectedItem]);
 
   useEffect(() => {
     if (!iconSelection) {
@@ -119,7 +125,16 @@ export default function SelectableItemList({
               },
             ]}
             onPress={() => selectItem(item)}
-            onLongPress={() => handleDelete(item.id)}
+            onLongPress={() =>
+              Alert.alert("Voulez-vous vraiment supprimer cette icône ?", "", [
+                {
+                  text: "Supprimer",
+                  onPress: () => handleDelete(item.id),
+                  style: "destructive",
+                },
+                { text: "Annuler" },
+              ])
+            }
           >
             {isIcons && (
               <Icon name={item.content} size={50} color={colors.black} />
@@ -140,12 +155,15 @@ export default function SelectableItemList({
         showsHorizontalScrollIndicator={!isColors}
         onEndReached={() => {
           if (iconSelection && !!!query) {
-            let newItemsNumber = 200;
+            let newItemsNumber = 100;
             setDataToRender(data.slice(0, totalItems + newItemsNumber));
             setTotalItems(totalItems + newItemsNumber);
           }
         }}
         onEndReachedThreshold={0.5}
+        ListFooterComponent={() => (
+          <View style={isIcons ? { width: "100%", height: 70 } : {}} />
+        )}
       />
     </View>
   );

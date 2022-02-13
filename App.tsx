@@ -29,6 +29,7 @@ LogBox.ignoreLogs([
   "Non-serializable values were found in the navigation state",
   "componentWillReceiveProps has been renamed, and is not recommended for use.",
   "componentWillMount has been renamed, and is not recommended for use.",
+  "Can't perform a React state update on an unmounted component",
 ]);
 
 //? https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/MaterialCommunityIcons.json
@@ -36,14 +37,17 @@ LogBox.ignoreLogs([
 const Drawer = createDrawerNavigator();
 
 const resetPomosData = deeplyClone(dataPomos[0].dailyPomos);
-const resetPomoTypesData = deeplyClone(dataPomoTypes.slice(0, 1));
+const resetPomoTypesData = deeplyClone(
+  dataPomoTypes
+  // .slice(0, 1)
+);
 const resetIconsData = deeplyClone(createPomoDataIcons);
 console.log("\nRefresh");
 
 export default function App() {
   const [dailyData, setDailyData] = useState(resetPomosData);
-  const [pomoTypes, setPomoTypes] = useState(resetPomoTypesData); //? sert à rien
-  const [icons, setIcons] = useState(resetIconsData); //? sert à rien
+  // const [pomoTypes, setPomoTypes] = useState(resetPomoTypesData); //? sert à rien
+  // const [icons, setIcons] = useState(resetIconsData); //? sert à rien
   const [settingsMenuVisible, setSettingsMenuVisible] = useState(false);
   const [darkTheme, setDarkTheme] = useState(false);
   const [finishedLoading, setFinishedLoading] = useState(false);
@@ -62,22 +66,19 @@ export default function App() {
     );
   }
 
-  function setPomoTypesFromStorage() {
-    readStorage(pomoTypesSK).then(dataStored => {
-      setPomoTypes(dataStored);
-    });
-  }
+  // function setPomoTypesFromStorage() {
+  //   readStorage(pomoTypesSK).then(dataStored => {
+  //     setPomoTypes(dataStored);
+  //   });
+  // }
   function resetPomoTypesStorage() {
-    setStorage(pomoTypesSK, resetPomoTypesData).then(() =>
-      setPomoTypesFromStorage()
-    );
+    setStorage(pomoTypesSK, resetPomoTypesData);
+    // .then(() =>
+    //   setPomoTypesFromStorage()
+    // );
   }
   function resetIconsStorage() {
-    setStorage(iconsStoredSK, resetIconsData).then(() =>
-      readStorage(iconsStoredSK).then(dataStored => {
-        setIcons(dataStored);
-      })
-    );
+    setStorage(iconsStoredSK, resetIconsData);
   }
   function whatIsTheCurrentPomo() {
     readStorage(dailyPomosSK).then(dataStored => {
@@ -107,16 +108,19 @@ export default function App() {
 
   useEffect(() => {
     setDailyDataFromStorage();
+    // resetDailyPomosStorage();
+    // resetPomoTypesStorage();
   }, []);
 
   return (
     <Provider>
+      {/* {0 == 1 && ( */}
       <NavigationContainer>
         <Drawer.Navigator
           drawerContent={props => (
             <ShowDay
               {...props}
-              data={{ dailyData, setDailyData, pomoTypes, setPomoTypes }}
+              data={{ dailyData, setDailyData }}
               preciseScroll={preciseScroll}
               finishedLoading={finishedLoading}
             />
@@ -139,7 +143,7 @@ export default function App() {
               preciseScroll: false,
             }}
             options={{
-              title: "Pomodoroz 2.1.6",
+              title: "Pomodoroz 2.1.9",
               // headerTitle: props => <LogoTitle {...props} />,
               drawerType: screenWidth >= 768 ? "permanent" : "front",
               // headerTintColor: colors.secondaryDark,
@@ -166,12 +170,12 @@ export default function App() {
                       />
                     }
                   >
-                    <Menu.Item
+                    {/* <Menu.Item
                       icon="delete"
                       title="Reset day"
                       onPress={() => {
                         resetDailyPomosStorage();
-                        whatIsTheCurrentPomo();
+                        setTimeout(() => whatIsTheCurrentPomo(), 100);
                         setSettingsMenuVisible(false);
                       }}
                     />
@@ -190,7 +194,7 @@ export default function App() {
                         resetIconsStorage();
                         setSettingsMenuVisible(false);
                       }}
-                    />
+                    /> */}
                     <Menu.Item
                       icon={
                         darkTheme
@@ -204,6 +208,32 @@ export default function App() {
                       icon={preciseScroll ? "speedometer-slow" : "speedometer"}
                       onPress={() => setPreciseScroll(!preciseScroll)}
                       title="Precise Scroll"
+                    />
+
+                    <Menu.Item
+                      icon="delete"
+                      title="Reset"
+                      onPress={() => {
+                        Alert.alert(
+                          "Attention !",
+                          "Cette action supprimera définitivement tout ce que vous avez fait sur l'application. Pas de retour en arrière !",
+                          [
+                            {
+                              text: "Réinitialiser",
+                              onPress: () => {
+                                resetDailyPomosStorage();
+                                setTimeout(() => whatIsTheCurrentPomo(), 200);
+                                resetPomoTypesStorage();
+                                resetIconsStorage();
+                                setSettingsMenuVisible(false);
+                              },
+                              style: "destructive",
+                            },
+                            { text: "Annuler" },
+                          ],
+                          { cancelable: false }
+                        );
+                      }}
                     />
                     <Divider />
                     <Menu.Item
@@ -221,6 +251,7 @@ export default function App() {
           />
         </Drawer.Navigator>
       </NavigationContainer>
+      {/* )} */}
     </Provider>
   );
 }

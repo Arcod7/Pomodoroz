@@ -15,6 +15,8 @@ type pomoType = {
   id: number;
   icon: { name: string; backgroundColor: string };
   name: string;
+  tasks: [{ done: boolean; id: number; text: string }];
+  doneTaskNumber: number;
 };
 
 type dataPomoTypes = [pomoType];
@@ -27,7 +29,6 @@ type dataPomos = [
         id: number;
         hour: string;
         textedHour: string;
-        tasks: [{ done: boolean; id: number; text: string }];
         pomoType: pomoType;
       }
     ];
@@ -42,26 +43,36 @@ var dataPomoTypes = [
       name: "timer-sand-empty",
     },
     name: "Nothing",
+    tasks: [],
+    doneTaskNumber: 0,
   },
   {
     id: 1,
     icon: { backgroundColor: colors.red, name: "dumbbell" },
     name: "Sport",
+    tasks: [],
+    doneTaskNumber: 0,
   },
   {
     id: 2,
     icon: { backgroundColor: colors.purple, name: "shower-head" },
     name: "Douche",
+    tasks: [],
+    doneTaskNumber: 0,
   },
   {
     id: 3,
     icon: { backgroundColor: colors.blue, name: "piano" },
     name: "Piano",
+    tasks: [],
+    doneTaskNumber: 0,
   },
   {
     id: 4,
     icon: { backgroundColor: colors.green, name: "cube-outline" },
     name: "Minecraft",
+    tasks: [],
+    doneTaskNumber: 0,
   },
   {
     id: 5,
@@ -70,36 +81,50 @@ var dataPomoTypes = [
       name: "desktop-mac-dashboard",
     },
     name: "Programmation",
+    tasks: [],
+    doneTaskNumber: 0,
   },
   {
     id: 6,
     icon: { backgroundColor: colors.green, name: "cube-outline" },
     name: "Minecraft",
+    tasks: [],
+    doneTaskNumber: 0,
   },
   {
     id: 7,
     icon: { backgroundColor: colors.green, name: "cube-outline" },
     name: "Minecraft",
+    tasks: [],
+    doneTaskNumber: 0,
   },
   {
     id: 8,
     icon: { backgroundColor: colors.green, name: "cube-outline" },
     name: "Minecraft",
+    tasks: [],
+    doneTaskNumber: 0,
   },
   {
     id: 9,
     icon: { backgroundColor: colors.green, name: "cube-outline" },
     name: "Minecraft",
+    tasks: [],
+    doneTaskNumber: 0,
   },
   {
     id: 10,
     icon: { backgroundColor: colors.green, name: "cube-outline" },
     name: "Minecraft",
+    tasks: [],
+    doneTaskNumber: 0,
   },
   {
     id: 11,
     icon: { backgroundColor: colors.green, name: "cube-outline" },
     name: "Minecraft",
+    tasks: [],
+    doneTaskNumber: 0,
   },
 ];
 dataPomoTypes = dataPomoTypes.slice(0, 6);
@@ -403,8 +428,6 @@ const dataPomos = [
       hour: item.hour,
       textedHour: item.hour,
       active: false,
-      tasks: [],
-      doneTaskNumber: 0,
       pomoType: dataPomoTypes.find(i => i.id === item.pomoTypeId),
     })),
   },
@@ -574,6 +597,8 @@ const otherData = [
 ];
 
 const getActiveItem = data => data.filter(item => item.active)[0];
+
+// console.log(dataPomoTypes);
 
 export {
   dataPomos,

@@ -41,6 +41,7 @@ export default function ShowDay({
   preciseScroll = false,
 }) {
   const itemHeight = listItemSeparatorHeight + pomoHeight;
+  const [currentItemViewedId, setCurrentItemViewedId] = useState();
   const drawerFlatListRef = useRef(null);
   useEffect(() => {
     if (drawerFlatListRef.current) {
@@ -48,6 +49,7 @@ export default function ShowDay({
         drawerRef: drawerFlatListRef,
         dailyData,
         setDailyData,
+        onChangeItemViewed: id => setCurrentItemViewedId(id),
       });
     }
   }, []);
@@ -62,12 +64,15 @@ export default function ShowDay({
   useLayoutEffect(() => {
     navigation.setParams({ data: { dailyData, setDailyData } });
   }, [dailyData]);
-
   useEffect(() => {
     navigation.setParams({
       preciseScroll,
     });
   }, [preciseScroll]);
+
+  // useEffect(() => {
+  //   console.log(currentItemViewedId);
+  // }, [currentItemViewedId]);
 
   return (
     // <TouchableWithoutFeedback onPressIn={() => console.log("FlatList Pressed")}>
@@ -176,6 +181,7 @@ export default function ShowDay({
               }}
               width={pomoWidth}
               active={item.active}
+              viewed={currentItemViewedId == item.id}
             />
           </>
         )}

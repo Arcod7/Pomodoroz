@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Dimensions, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Button, Dialog, Portal } from "react-native-paper";
 import colors from "../config/colors";
@@ -22,7 +22,16 @@ function PomoIcon({ name, size }) {
   );
 }
 
-function PomodoroDrawer({ item, onPress, width = 104, active = false }) {
+function PomodoroDrawer({
+  item,
+  onPress,
+  width = 104,
+  active = false,
+  viewed = false,
+}) {
+  // useEffect(() => {
+  //   console.log("viewed change", viewed);
+  // }, [viewed]);
   return (
     <TouchableOpacity
       style={[
@@ -45,6 +54,7 @@ function PomodoroDrawer({ item, onPress, width = 104, active = false }) {
               borderColor: colors.primary, //? item.pomoType.icon.backgroundColor + "C5",
             }
           : {},
+        viewed ? { opacity: 0.5 } : { opacity: 1 },
         { backgroundColor: item.pomoType.icon.backgroundColor + "80" },
       ]}
       onPress={onPress}
