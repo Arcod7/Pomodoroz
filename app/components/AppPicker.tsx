@@ -4,18 +4,16 @@ import {
   StyleSheet,
   TouchableNativeFeedback,
   View,
-  TouchableOpacity,
   Keyboard,
 } from "react-native";
 import { TextInput } from "react-native-paper";
 import colors from "../config/colors";
 import {
   createPomoDataColors,
-  createPomoDataIcons,
   createPomoIconSelection,
-  dataPomoTypes,
+  NothingToDoPomo,
 } from "../config/data/data";
-import { getNewId, screenWidth, shadow } from "../config/utils";
+import { getNewId, getRandomInt, shadow } from "../config/utils";
 import AppText from "./AppText";
 import AppTextButton from "./AppTextButton";
 import Icon from "./Icon";
@@ -25,18 +23,15 @@ import SelectableItemList from "./SelectableItemList";
 import { readStorage, setStorage } from "../config/storageAPI";
 import pSBC from "shade-blend-color";
 import ModalContainer from "./ModalContainer";
-import {
-  dailyPomosSK,
-  iconsStoredSK,
-  pomoTypesSK,
-} from "../config/data/storageKeys";
+import { iconsStoredSK, pomoTypesSK } from "../config/data/storageKeys";
 
 export default function AppPicker({
   pomo,
-  data: { dailyData, setDailyData },
-  refreshDailyData,
   active = false,
-  onPomoChange,
+  onPickerClose,
+  storedPomoTypes,
+  storedIcons,
+  resetDay = false,
 }) {
   const [selectPomoVisible, setSelectPomoVisible] = useState(false);
   const [createPomoVisible, setCreatePomoVisible] = useState(false);
@@ -45,16 +40,17 @@ export default function AppPicker({
   const [selectedItem, onSelectItem] = useState(pomo.pomoType);
   const [text, setText] = React.useState("");
 
-  const [importButtonsVisible, setImportButtonsVisible] = useState(true);
-  const [selectedColor, setSelectedColor] = useState(createPomoDataColors[0]);
-  const [selectedIcon, setSelectedIcon] = useState(createPomoDataIcons[0]);
+  const [selectedColor, setSelectedColor] = useState(
+    createPomoDataColors[getRandomInt(createPomoDataColors.length - 1)]
+  );
+  const [selectedIcon, setSelectedIcon] = useState(storedIcons[0]);
   const [selectedIconInSelection, setSelectedIconInSelection] = useState(
     createPomoIconSelection[0]
   );
-  const [stateDataPomoTypes, setStateDataPomoTypes] = useState(dataPomoTypes);
+  const [stateDataPomoTypes, setStateDataPomoTypes] = useState(storedPomoTypes);
   const [deletePomoMode, setDeletePomoMode] = useState(false);
   const [createPomoDataIconsState, setCreatePomoDataIconsState] =
-    useState(createPomoDataIcons);
+    useState(storedIcons);
 
   //* component will unmount
   const [keyboardVisible, setKeyboardVisible] = useState(false);
@@ -67,7 +63,6 @@ export default function AppPicker({
       "keyboardDidHide",
       () => setKeyboardVisible(false)
     );
-    // console.log("keyboard", keyboardVisible);
 
     return () => {
       keyboardDidHideListener.remove();
@@ -75,25 +70,21 @@ export default function AppPicker({
     };
   }, []);
 
-  // useEffect(() => {
-  //   onSelectItem(pomo.pomoType);
-  // }, [pomo]);
+  useEffect(() => {
+    if (resetDay) {
+      onSelectItem(NothingToDoPomo);
+    }
+  }, [resetDay]);
 
   return (
     <>
       <TouchableNativeFeedback
         onPress={() => {
           readStorage(pomoTypesSK).then(dataStored => {
-            if (dataStored.length == 0) {
-              dataStored = dataPomoTypes;
-            }
             setStateDataPomoTypes(dataStored);
           });
           setSelectPomoVisible(true);
-          // console.log(dailyData[10]);
-          // console.log(pomo);
         }}
-        // background={TouchableNativeFeedback.Ripple("#AA F", true)}
       >
         <View
           style={[
@@ -117,12 +108,7 @@ export default function AppPicker({
         </View>
       </TouchableNativeFeedback>
 
-      <Modal
-        isVisible={selectPomoVisible}
-        animationOutTiming={500}
-        // swipeDirection="up"
-        // onSwipeComplete={() => setModalVisible(false)}
-      >
+      <Modal isVisible={selectPomoVisible} animationOutTiming={500}>
         <ModalContainer
           title="Select a Pomo"
           onClosePress={() => {
@@ -147,42 +133,18 @@ export default function AppPicker({
                     );
                     setStateDataPomoTypes(newData);
                     setStorage(pomoTypesSK, newData);
-                    refreshDailyData();
                   }}
                   onLongPress={() => setDeletePomoMode(true)}
                   item={item}
                   onPress={() => {
-                    setSelectPomoVisible(false);
                     onSelectItem(item);
-                    var newPomo = pomo;
-                    newPomo.pomoType = item;
-                    dailyData[newPomo.id] = newPomo;
-                    // const newData = dailyData;
-                    // const newData = [];
-                    // newData[newPomo.id] = newPomo;
-                    // var newData = dailyData.map(i =>
-                    //   i.id === newPomo.id
-                    //     ? newPomo // { ...d, name: typeof d.name + "s hihi" }
-                    //     : i
-                    // );
-
-                    setDailyData(dailyData);
-                    setStorage(dailyPomosSK, dailyData);
-                    onPomoChange(newPomo);
-                    refreshDailyData();
+                    onPickerClose(item);
+                    setTimeout(() => setSelectPomoVisible(false), 1);
                   }}
                 />
               </>
             )}
-            ListHeaderComponent={() => (
-              <View
-                style={{
-                  height: 4,
-                  // alignItems: "flex-end",
-                  // paddingRight: 15,
-                }}
-              ></View>
-            )}
+            ListHeaderComponent={() => <View style={{ height: 4 }} />}
             ListFooterComponent={() => <View />}
             ListFooterComponentStyle={{ height: 100 }}
           />
@@ -192,16 +154,7 @@ export default function AppPicker({
                 styles.addButton,
                 { height: 35, width: 80, paddingLeft: 0, paddingRight: 0 },
               ]}
-              textStyle={
-                styles.addButtonText
-                //   {
-                //   color: colors.white,
-                //   fontWeight: "bold",
-                //   textAlign: "center",
-                //   fontSize: 20,
-                //   // selfAlign: "center",
-                // }
-              }
+              textStyle={styles.addButtonText}
               onPress={() => setDeletePomoMode(false)}
             >
               Done
@@ -212,14 +165,11 @@ export default function AppPicker({
               textStyle={styles.addButtonText}
               onPress={() => {
                 readStorage(iconsStoredSK).then(dataStored => {
-                  if (dataStored.length == 0) {
-                    dataStored = createPomoDataIcons;
-                  }
                   setCreatePomoDataIconsState(dataStored);
-                  setSelectedIcon(dataStored[0]);
+                  // setSelectedIcon(dataStored[0]);
                 });
-                setCreatePomoVisible(true);
                 setText("");
+                setTimeout(() => setCreatePomoVisible(true), 5);
               }}
               iconName="plus"
             >
@@ -243,14 +193,6 @@ export default function AppPicker({
             onClosePress={() => setCreatePomoVisible(false)}
           >
             <View style={styles.containerCreatePomo}>
-              {/* <View
-                  style={[
-                    styles.containerSelectName,
-                    styles.containerSelect,
-                    { backgroundColor: selectedColor },
-                  ]}
-                > */}
-              {/* <View style={styles.createPomoTextInputContainer}> */}
               <TextInput
                 mode="outlined"
                 label="Nom"
@@ -294,18 +236,7 @@ export default function AppPicker({
 
               <View
                 style={[styles.containerSelectIcon, styles.containerSelect]}
-                //! Was created to hide buttons when keyboard an other way that with Keyboard listner bug also bug
-                // onLayout={event => {
-                //   var { height } = event.nativeEvent.layout; //? can also extract x, y, width,
-                //   // console.log(height);
-                //   if (height < 30) {
-                //     setImportButtonsVisible(false);
-                //   } else {
-                //     setImportButtonsVisible(true);
-                //   }
-                // }}
               >
-                {/* <Test /> */}
                 <AppText style={{ color: colors.white, marginLeft: 5 }}>
                   Icons :
                 </AppText>
@@ -330,10 +261,8 @@ export default function AppPicker({
                     );
                     setCreatePomoDataIconsState(newData);
                     setStorage(iconsStoredSK, newData);
-                    // refreshDailyData();
                   }}
                 />
-                {/* {!keyboardVisible && ( */}
                 {!keyboardVisible && (
                   <View
                     style={{
@@ -381,14 +310,11 @@ export default function AppPicker({
                   itemStyle={{
                     borderRadius: 10,
                     alignItems: "center",
-                    // flex: 1,
-                    // marginVertical: 4,
                     margin: 3,
                     justifyContent: "center",
                     alignItems: "center",
                     width: 30,
                     height: 30,
-                    // aspectRatio: 1 / 1,
                   }}
                   initialSelectedItem={selectedColor}
                 />
@@ -406,9 +332,6 @@ export default function AppPicker({
               ]}
               textStyle={styles.addButtonText}
               onPress={() => {
-                // console.log(text);
-                // console.log(selectedIcon);
-                // console.log(selectedColor);
                 const newData = [
                   ...stateDataPomoTypes,
                   {
@@ -435,12 +358,7 @@ export default function AppPicker({
               title="Select an Icon"
               onClosePress={() => setSelectIconVisible(false)}
             >
-              <View
-                style={{
-                  flex: 1,
-                  padding: 8,
-                }}
-              >
+              <View style={{ flex: 1, padding: 8 }}>
                 <SelectableItemList
                   iconSelection
                   isIcons
@@ -483,8 +401,6 @@ export default function AppPicker({
                     setStorage(iconsStoredSK, newData);
                     setSelectedIcon(newItem);
                     setSelectIconVisible(false);
-                    // console.log(newData);
-                    // console.log("item added :", selectedIconInSelection.content);
                   }}
                   iconName="plus"
                 >
@@ -508,14 +424,10 @@ const styles = StyleSheet.create({
   },
   addButtonText: { fontWeight: "bold", fontSize: 20, color: colors.white },
   container: {
-    // width: "80%",
-    // justifyContent: "center",
     alignItems: "center",
     borderRadius: 10,
-    // backgroundColor: colors.darkGrey,
     flexDirection: "row",
     padding: 8,
-    // marginRight: 8,
   },
   containerCreatePomo: {
     flex: 1,
@@ -535,13 +447,11 @@ const styles = StyleSheet.create({
     height: 70,
     alignItems: "center",
     flexDirection: "row",
-    // paddingLeft: 10,
   },
   createPomoTextInputContainer: {
     flex: 1,
     height: "100%",
     justifyContent: "center",
-    // paddingLeft: 5,
   },
   text: { flex: 1, fontSize: 24, fontWeight: "bold", color: colors.black },
   importIconButton: {

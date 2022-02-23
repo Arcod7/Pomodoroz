@@ -1,5 +1,10 @@
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Dimensions } from "react-native";
 import colors from "./colors";
+
+function getRandomInt(max) {
+  return Math.floor(Math.random() * max);
+}
 
 function getColor(i: number, NUM_ITEMS: number) {
   const multiplier = 255 / (NUM_ITEMS - 1);
@@ -31,4 +36,34 @@ const shadow = {
 
   elevation: 9,
 };
-export { getColor, screenWidth, getNewId, deeplyClone, shadow };
+
+function useStateCallback(initialState) {
+  const [state, setState] = useState(initialState);
+  const cbRef = useRef(null); // init mutable ref container for callbacks
+
+  const setStateCallback = useCallback((state, cb) => {
+    cbRef.current = cb; // store current, passed callback in ref
+    setState(state);
+  }, []); // keep object reference stable, exactly like `useState`
+
+  useEffect(() => {
+    // cb.current is `null` on initial render,
+    // so we only invoke callback on state *updates*
+    if (cbRef.current) {
+      cbRef.current(state);
+      cbRef.current = null; // reset callback after execution
+    }
+  }, [state]);
+
+  return [state, setStateCallback];
+}
+
+export {
+  getColor,
+  screenWidth,
+  getNewId,
+  deeplyClone,
+  shadow,
+  useStateCallback,
+  getRandomInt,
+};

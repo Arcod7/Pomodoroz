@@ -1,14 +1,7 @@
 // * TypeScript for Item
-// const init = (NUM_ITEMS: number) => {
-//     type Item = {
-//       id: number;
-//       name: string;
-//       hour: string;
-//       icon: { name: string; backgroundColor: string };
-//     };
 
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import colors from "../colors";
+import { isItTheCurrentPomo, today } from "../date";
 import iconNames from "../iconNames";
 
 type pomoType = {
@@ -18,418 +11,92 @@ type pomoType = {
   tasks: [{ done: boolean; id: number; text: string }];
   doneTaskNumber: number;
 };
-
-type dataPomoTypes = [pomoType];
-
-type dataPomos = [
+type resetPomoTypes = [pomoType];
+type resetDayDataPomos = [
+  {
+    id: number;
+    hour: string;
+    active: boolean;
+    pomoTypeId: number;
+  }
+];
+type resetDataPomos = [
   {
     dayTimeStamp: string;
-    dailyPomos: [
-      {
-        id: number;
-        hour: string;
-        textedHour: string;
-        pomoType: pomoType;
-      }
-    ];
+    dailyPomos: resetDayDataPomos;
   }
 ];
 
-var dataPomoTypes = [
+const NothingToDoPomo: Object = {
+  id: 0,
+  name: "Nothing",
+  icon: { backgroundColor: colors.grey, name: "timer-sand-empty" },
+  tasks: [],
+  doneTaskNumber: 0,
+};
+
+const initialExempleDataPomoTypes = [
   {
-    id: 0,
-    icon: {
-      backgroundColor: colors.grey,
-      name: "timer-sand-empty",
-    },
-    name: "Nothing",
-    tasks: [],
-    doneTaskNumber: 0,
-  },
-  {
-    id: 1,
-    icon: { backgroundColor: colors.red, name: "dumbbell" },
     name: "Sport",
-    tasks: [],
-    doneTaskNumber: 0,
+    icon: { backgroundColor: colors.red, name: "dumbbell" },
   },
   {
-    id: 2,
-    icon: { backgroundColor: colors.purple, name: "shower-head" },
     name: "Douche",
-    tasks: [],
-    doneTaskNumber: 0,
+    icon: { backgroundColor: colors.purple, name: "shower-head" },
   },
   {
-    id: 3,
-    icon: { backgroundColor: colors.blue, name: "piano" },
     name: "Piano",
-    tasks: [],
-    doneTaskNumber: 0,
+    icon: { backgroundColor: colors.blue, name: "piano" },
   },
   {
-    id: 4,
-    icon: { backgroundColor: colors.green, name: "cube-outline" },
     name: "Minecraft",
-    tasks: [],
-    doneTaskNumber: 0,
+    icon: { backgroundColor: colors.green, name: "cube-outline" },
   },
   {
-    id: 5,
+    name: "Programmation",
     icon: {
       backgroundColor: colors.orange,
       name: "desktop-mac-dashboard",
     },
-    name: "Programmation",
-    tasks: [],
-    doneTaskNumber: 0,
   },
   {
-    id: 6,
-    icon: { backgroundColor: colors.green, name: "cube-outline" },
     name: "Minecraft",
-    tasks: [],
-    doneTaskNumber: 0,
-  },
-  {
-    id: 7,
     icon: { backgroundColor: colors.green, name: "cube-outline" },
-    name: "Minecraft",
-    tasks: [],
-    doneTaskNumber: 0,
-  },
-  {
-    id: 8,
-    icon: { backgroundColor: colors.green, name: "cube-outline" },
-    name: "Minecraft",
-    tasks: [],
-    doneTaskNumber: 0,
-  },
-  {
-    id: 9,
-    icon: { backgroundColor: colors.green, name: "cube-outline" },
-    name: "Minecraft",
-    tasks: [],
-    doneTaskNumber: 0,
-  },
-  {
-    id: 10,
-    icon: { backgroundColor: colors.green, name: "cube-outline" },
-    name: "Minecraft",
-    tasks: [],
-    doneTaskNumber: 0,
-  },
-  {
-    id: 11,
-    icon: { backgroundColor: colors.green, name: "cube-outline" },
-    name: "Minecraft",
-    tasks: [],
-    doneTaskNumber: 0,
-  },
-];
-dataPomoTypes = dataPomoTypes.slice(0, 6);
-
-const CSVdataPomos = [
-  {
-    id: 0,
-    hour: "0h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 1,
-    hour: "0h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 2,
-    hour: "1h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 3,
-    hour: "1h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 4,
-    hour: "2h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 5,
-    hour: "2h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 6,
-    hour: "3h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 7,
-    hour: "3h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 8,
-    hour: "4h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 9,
-    hour: "4h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 10,
-    hour: "5h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 11,
-    hour: "5h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 12,
-    hour: "6h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 13,
-    hour: "6h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 14,
-    hour: "7h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 15,
-    hour: "7h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 16,
-    hour: "8h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 17,
-    hour: "8h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 18,
-    hour: "9h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 19,
-    hour: "9h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 20,
-    hour: "10h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 21,
-    hour: "10h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 22,
-    hour: "11h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 23,
-    hour: "11h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 24,
-    hour: "12h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 25,
-    hour: "12h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 26,
-    hour: "13h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 27,
-    hour: "13h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 28,
-    hour: "14h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 29,
-    hour: "14h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 30,
-    hour: "15h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 31,
-    hour: "15h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 32,
-    hour: "16h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 33,
-    hour: "16h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 34,
-    hour: "17h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 35,
-    hour: "17h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 36,
-    hour: "18h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 37,
-    hour: "18h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 38,
-    hour: "19h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 39,
-    hour: "19h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 40,
-    hour: "20h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 41,
-    hour: "20h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 42,
-    hour: "21h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 43,
-    hour: "21h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 44,
-    hour: "22h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 45,
-    hour: "22h30",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 46,
-    hour: "23h",
-    tasks: "",
-    pomoTypeId: 0,
-  },
-  {
-    id: 47,
-    hour: "23h30",
-    tasks: "",
-    pomoTypeId: 0,
   },
 ];
 
-const dataPomos = [
+const exempleDataPomoTypes = new Array(NothingToDoPomo);
+initialExempleDataPomoTypes
+  // .slice(0, 15)
+  .forEach((content, id) =>
+    exempleDataPomoTypes.push({
+      id: id + 1,
+      icon: content.icon,
+      name: content.name,
+      tasks: [],
+      doneTaskNumber: 0,
+    })
+  );
+
+const resetPomoTypes = new Array(NothingToDoPomo);
+
+const resetDayDataPomos = new Array();
+for (var i = 0; i < 48; i++) {
+  let text = Math.floor(i / 2) + "h";
+  let hour = i % 2 == 0 ? text : text + "30";
+  resetDayDataPomos.push({
+    id: i,
+    hour,
+    active: isItTheCurrentPomo(hour) ? true : false,
+    pomoTypeId: 0,
+    pomoType: NothingToDoPomo,
+  });
+}
+
+const resetDataPomos = [
   {
-    dayTimeStamp: "15/01/2022",
-    dailyPomos: CSVdataPomos.map(item => ({
-      id: item.id,
-      hour: item.hour,
-      textedHour: item.hour,
-      active: false,
-      pomoType: dataPomoTypes.find(i => i.id === item.pomoTypeId),
-    })),
+    dayTimeStamp: today,
+    dailyPomos: resetDayDataPomos,
   },
 ];
 
@@ -467,17 +134,16 @@ const IconNames = [
   "meditation",
   "flag-outline",
 ];
-const createPomoDataIcons = new Array();
+const resetIconsData = new Array();
 IconNames
   // .slice(0, 15)
   .forEach((content, id) =>
-    createPomoDataIcons.push({
+    resetIconsData.push({
       id,
       content,
       selected: false,
     })
   );
-createPomoDataIcons[0].selected = true;
 
 const createPomoIconSelection = new Array();
 iconNames
@@ -490,121 +156,36 @@ iconNames
     })
   );
 
-const createPomoDataColors = [
-  {
-    id: 0,
-    content: colors.red,
-    selected: true,
-  },
-  {
-    id: 1,
-    content: colors.orange,
-    selected: false,
-  },
-  {
-    id: 2,
-    content: colors.yellow,
-    selected: false,
-  },
-  {
-    id: 3,
-    content: colors.cyan,
-    selected: false,
-  },
-  {
-    id: 4,
-    content: colors.green,
-    selected: false,
-  },
-  {
-    id: 5,
-    content: colors.blue,
-    selected: false,
-  },
-  {
-    id: 6,
-    content: colors.purple,
-    selected: false,
-  },
-  {
-    id: 7,
-    content: colors.pink,
-    selected: false,
-  },
-  {
-    id: 8,
-    content: colors.brown,
-    selected: false,
-  },
+const AvailableColors = [
+  colors.red,
+  colors.orange,
+  colors.yellow,
+  colors.cyan,
+  colors.green,
+  colors.blue,
+  colors.purple,
+  colors.pink,
+  colors.brown,
 ];
-
-const data = [
-  {
-    hour: "7h00",
-    icon: {
-      name: "desktop-mac-dashboard",
-      backgroundColor: colors.orange,
-    },
-    id: 0,
-    name: "Prog",
-  },
-  {
-    hour: "7h30",
-    icon: { name: "dumbbell", backgroundColor: colors.red },
-    id: 1,
-    name: "Sport",
-    description: "SPPPOOOORRRTTT",
-  },
-  {
-    hour: "8h00",
-    icon: { name: "shower-head", backgroundColor: colors.purple },
-    id: 2,
-    name: "Douche",
-  },
-  {
-    hour: "8h30",
-    icon: { name: "piano", backgroundColor: colors.blue },
-    id: 3,
-    name: "Piano",
-  },
-  {
-    hour: "9h00",
-    icon: { name: "cube-outline", backgroundColor: colors.cyan },
-    id: 4,
-    name: "Minecraft",
-  },
-  {
-    hour: "9h00",
-    icon: { name: "cube-outline", backgroundColor: "rgb(0, 127, 255)" },
-    id: 5,
-    name: "Minecraft",
-  },
-  {
-    hour: "9h00",
-    icon: { name: "cube-outline", backgroundColor: "rgb(0, 127, 255)" },
-    id: 6,
-    name: "Minecraft",
-  },
-];
-
-const otherData = [
-  {
-    id: 7,
-    hour: "18h00",
-    name: "I'M NEW HEREEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE ",
-    icon: { name: "drag-horizontal-variant", backgroundColor: "#008844" },
-  },
-];
+const createPomoDataColors = new Array();
+AvailableColors.forEach((content, id) =>
+  createPomoDataColors.push({
+    id,
+    content,
+    selected: false,
+  })
+);
 
 const getActiveItem = data => data.filter(item => item.active)[0];
 
-// console.log(dataPomoTypes);
-
 export {
-  dataPomos,
-  dataPomoTypes,
-  createPomoDataIcons,
+  exempleDataPomoTypes,
+  resetPomoTypes,
+  resetDayDataPomos,
+  resetDataPomos,
+  resetIconsData,
   createPomoDataColors,
   createPomoIconSelection,
   getActiveItem,
+  NothingToDoPomo,
 };

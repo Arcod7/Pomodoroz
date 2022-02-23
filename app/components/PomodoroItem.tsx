@@ -1,25 +1,13 @@
-import React, { useEffect, useState } from "react";
-import { Dimensions, StyleSheet, TouchableOpacity, View } from "react-native";
-import { Button, Dialog, Portal } from "react-native-paper";
+import React from "react";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import colors from "../config/colors";
 import { shadow } from "../config/utils";
 import AppButton from "./AppButton";
 import AppText from "./AppText";
 import Icon from "./Icon";
 
-const transpCircle = colors.whiteTransp;
-
 function PomoIcon({ name, size }) {
-  return (
-    <Icon
-      name={name}
-      size={size}
-      color={colors.darkGrey}
-      // borderColor={colors.black}
-      // borderWidth={size / 30}
-      // backgroundColor={transpCircle}
-    />
-  );
+  return <Icon name={name} size={size} color={colors.darkGrey} />;
 }
 
 function PomodoroDrawer({
@@ -29,14 +17,10 @@ function PomodoroDrawer({
   active = false,
   viewed = false,
 }) {
-  // useEffect(() => {
-  //   console.log("viewed change", viewed);
-  // }, [viewed]);
   return (
     <TouchableOpacity
       style={[
         {
-          // flex: 1,
           width,
           aspectRatio: 1 / 1,
           borderRadius: 25,
@@ -54,11 +38,24 @@ function PomodoroDrawer({
               borderColor: colors.primary, //? item.pomoType.icon.backgroundColor + "C5",
             }
           : {},
-        viewed ? { opacity: 0.5 } : { opacity: 1 },
-        { backgroundColor: item.pomoType.icon.backgroundColor + "80" },
+        {
+          backgroundColor: item.pomoType.icon.backgroundColor + "80",
+        },
+        //  pSBC(0.8, item.pomoType.icon.backgroundColor)
       ]}
-      onPress={onPress}
+      onPress={() => onPress()}
     >
+      {viewed && (
+        <View
+          style={{
+            width: "90%",
+            height: "90%",
+            borderRadius: 24,
+            backgroundColor: colors.secondarySoft + "80",
+            position: "absolute",
+          }}
+        />
+      )}
       <PomoIcon name={item.pomoType.icon.name} size={60} />
       <View style={{ width: "80%", alignItems: "center" }}>
         <AppText style={[styles.homeTitle, styles.text]}>
@@ -131,7 +128,6 @@ function PomodoroModal({
 
 const styles = StyleSheet.create({
   deleteButton: {
-    // backgroundColor: colors.lightGrey,
     position: "absolute",
     zIndex: 100,
     top: -7,
@@ -146,7 +142,6 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     width: "30%",
-    // marginVertical: 4,
     margin: 4,
   },
   modalTouchableContainer: {
@@ -166,4 +161,3 @@ const styles = StyleSheet.create({
 });
 
 export { PomoIcon, PomodoroDrawer, PomodoroEdit, PomodoroModal };
-// PomodoroEdit, PomodoroModal

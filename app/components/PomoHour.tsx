@@ -5,6 +5,7 @@ import {
   currentCompareHour,
   currentHour,
   getWidthFromHours,
+  isItTheCurrentPomo,
   now,
   renderLeftHour,
   renderRightHour,
@@ -21,7 +22,7 @@ function PomoHour({
   const [barWidth, setBarWidth] = useState("100%");
   const [barColor, setBarColor] = useState(colors.primary);
 
-  const active = renderLeftHour(hour) == currentCompareHour();
+  const active = isItTheCurrentPomo(hour);
 
   // const barWidth = "100%";
   // const barColor = colors.primary;

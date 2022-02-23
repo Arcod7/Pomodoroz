@@ -82,6 +82,10 @@ const renderRightHour = hour =>
     ? hour.slice(0, 2) + 55
     : hour.slice(0, 3) + 55;
 
+const isItTheCurrentPomo = hour => {
+  return renderLeftHour(hour) == currentCompareHour();
+};
+
 function getWidthFromHours(pomoHour: string) {
   // console.log("getWidthUpdate", pomoHour, currentHour());
   let minutes = parseInt(currentHour().slice(-2));
@@ -104,4 +108,5 @@ export {
   renderLeftHour,
   renderRightHour,
   getWidthFromHours,
+  isItTheCurrentPomo,
 };

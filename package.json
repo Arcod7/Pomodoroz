@@ -1,6 +1,6 @@
 {
   "name": "pomodoroz",
-  "version": "2.1.0",
+  "version": "3.3.0",
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
     "start": "expo start",
@@ -31,6 +31,7 @@
     "react-native-paper": "^4.11.2",
     "react-native-popup-menu": "^0.15.12",
     "react-native-reanimated": "~2.2.0",
+    "react-native-swipe-gestures": "^1.0.5",
     "react-native-web": "0.17.1",
     "shade-blend-color": "^1.0.0",
     "styled-components-native": "^1.0.2"

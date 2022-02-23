@@ -55,8 +55,10 @@ export default function SelectableItemList({
     setQuery(text);
   };
   useEffect(() => {
-    selectItem(initialSelectedItem);
-  }, [initialSelectedItem]);
+    setTimeout(() => {
+      selectItem(initialSelectedItem);
+    }, 10);
+  }, []);
 
   useEffect(() => {
     if (!iconSelection) {

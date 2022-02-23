@@ -1,12 +1,10 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { StyleSheet, FlatList, TouchableOpacity, View } from "react-native";
 import { PomodoroDrawer } from "../components/PomodoroItem";
 import colors from "../config/colors";
-import routes from "../config/routes";
 import AppText from "../components/AppText";
 import { date, today } from "../config/date";
 import AppButton from "../components/AppButton";
-import { getActiveItem } from "../config/data/data";
 
 const listItemSeparatorHeight = 10;
 const pomoWidth = 105;
@@ -24,58 +22,22 @@ function ListItemSeparator() {
   );
 }
 
-const data = [
-  { id: 0, text: "0" },
-  { id: 1, text: "1" },
-  { id: 2, text: "2" },
-  { id: 3, text: "3" },
-  { id: 4, text: "4" },
-  { id: 5, text: "5" },
-];
-
 export default function ShowDay({
-  route,
-  navigation,
-  data: { dailyData, setDailyData },
-  finishedLoading = false,
-  preciseScroll = false,
+  dailyData,
+  onPomoDrawerPress,
+  currentItemId,
 }) {
   const itemHeight = listItemSeparatorHeight + pomoHeight;
-  const [currentItemViewedId, setCurrentItemViewedId] = useState();
   const drawerFlatListRef = useRef(null);
   useEffect(() => {
     if (drawerFlatListRef.current) {
-      navigation.navigate(routes.HOME, {
-        drawerRef: drawerFlatListRef,
-        dailyData,
-        setDailyData,
-        onChangeItemViewed: id => setCurrentItemViewedId(id),
+      drawerFlatListRef.current.scrollToIndex({
+        index: Math.floor(currentItemId / 2),
       });
     }
-  }, []);
-  useEffect(() => {
-    if (finishedLoading) {
-      let activeItem = getActiveItem(dailyData);
-      navigation.setParams({
-        id: !!activeItem ? activeItem.id : 0,
-      });
-    }
-  }, [finishedLoading]);
-  useLayoutEffect(() => {
-    navigation.setParams({ data: { dailyData, setDailyData } });
-  }, [dailyData]);
-  useEffect(() => {
-    navigation.setParams({
-      preciseScroll,
-    });
-  }, [preciseScroll]);
-
-  // useEffect(() => {
-  //   console.log(currentItemViewedId);
-  // }, [currentItemViewedId]);
+  }, [drawerFlatListRef.current, currentItemId]);
 
   return (
-    // <TouchableWithoutFeedback onPressIn={() => console.log("FlatList Pressed")}>
     <View style={styles.pomoftheDay}>
       {/* Date header */}
       <View
@@ -83,10 +45,8 @@ export default function ShowDay({
           height: 50,
           width: "98%",
           backgroundColor: colors.secondary + "B0",
-          // paddingRight: 30,
           borderRadius: 10,
           marginTop: 5,
-          // marginHorizontal: 5,
           marginBottom: 0,
           alignSelf: "center",
           alignItems: "center",
@@ -137,9 +97,6 @@ export default function ShowDay({
           paddingRight: 10,
           paddingVertical: 10,
         }}
-        // columnWrapperStyle={{
-        //   justifyContent: "center",
-        // }}
         ref={drawerFlatListRef}
         getItemLayout={(data, index) => ({
           length: itemHeight,
@@ -163,25 +120,18 @@ export default function ShowDay({
                     alignItems: "center",
                   }}
                 >
-                  {/* <View style={styles.separator} /> */}
                   <AppText style={{ opacity: 0.6, fontSize: 16 }}>
                     {item.hour}
                   </AppText>
-                  {/* <View style={styles.separator} /> */}
                 </View>
               </View>
             )}
             <PomodoroDrawer
               item={item}
-              onPress={() => {
-                navigation.setParams({
-                  id: item.id.toString(),
-                });
-                navigation.closeDrawer();
-              }}
+              onPress={() => onPomoDrawerPress(item.id)}
               width={pomoWidth}
               active={item.active}
-              viewed={currentItemViewedId == item.id}
+              viewed={currentItemId == item.id}
             />
           </>
         )}
@@ -189,7 +139,6 @@ export default function ShowDay({
         showsVerticalScrollIndicator={false}
       />
     </View>
-    // </TouchableWithoutFeedback>
   );
 }
 
@@ -197,7 +146,6 @@ const styles = StyleSheet.create({
   pomoftheDay: {
     flex: 1,
     padding: 5,
-    // height: "50%",
   },
   separator: {
     height: 1,

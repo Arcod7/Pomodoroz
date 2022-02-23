@@ -21,23 +21,26 @@ import {
   TextInput,
 } from "react-native-paper";
 import { readStorage, setStorage } from "../config/storageAPI";
-import { dataPomos, getActiveItem } from "../config/data/data";
+import { getActiveItem } from "../config/data/data";
 import AppTask from "../components/AppTask";
 import PomoHour from "../components/PomoHour";
 import Icon from "../components/Icon";
 import { dailyPomosSK, pomoTypesSK } from "../config/data/storageKeys";
 
-const separatorWidth = 5;
+const separatorWidth = 0;
 const itemWidth = screenWidth + separatorWidth;
-
-export default function Home({ route }) {
-  const { dailyData, setDailyData } = !!route.params?.data
-    ? route.params.data
-    : {
-        dailyData: dataPomos[0].dailyPomos,
-        setDailyData: () => console.log("hahahah"),
-      };
-
+export default function Home({
+  data: { dailyData, setDailyData },
+  preciseScroll = false,
+  initialItemIndex = 0,
+  currentItemState: { currentItemViewed, setCurrentItemViewed },
+  drawerScrollId = 0,
+  drawerScroll = false,
+  // refreshing,
+  storedPomoTypes,
+  storedIcons,
+  resetDay = false,
+}) {
   // Task Variables
   const [taskVisible, setTaskVisible] = useState(false);
   const [text, setText] = useState("");
@@ -52,15 +55,6 @@ export default function Home({ route }) {
     });
   }
 
-  const firstItemIndex = route.params.id;
-
-  // Need to change later, "item" is the item it will scroll to
-
-  const item = dailyData[firstItemIndex];
-  const selectedItemIndex = dailyData.findIndex(i => i.id == item.id);
-  const [currentItemViewed, setCurrentItemViewed] = useState(item);
-  const [refreshing, setRefreshing] = useState(false);
-
   const onViewRef = useRef(({ viewableItems, changed }) => {
     // console.log("Changed in this iteration", changed); // changed from
     // console.log("Visible items are", viewableItems); // The item you're on right now
@@ -72,50 +66,28 @@ export default function Home({ route }) {
   });
   const viewConfigRef = useRef({ viewAreaCoveragePercentThreshold: 50 });
   const flatListRef = useRef(null);
-  function refreshDailyData() {
-    // * See "Workers" to make this in background bcz "async" doesn't work
-    setRefreshing(true);
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 2);
-  }
+
   const scrollTo = index => flatListRef.current.scrollToIndex({ index });
 
-  // useEffect(() => {
-  //   const currentPomoIndex = dailyData
-  //     .filter(item => item.active)[0]
-  //     ?.id.toString();
-  //   flatListRef.current.scrollToIndex({
-  //     index: currentPomoIndex ? currentPomoIndex : 1,
-  //   });
-  // }, []);
-  useEffect(() => {
-    if (route.params?.drawerRef) {
-      route.params?.drawerRef.current.scrollToIndex({
-        index: Math.floor(currentItemViewed.id / 2),
-      });
-      route.params.onChangeItemViewed(currentItemViewed.id);
-    }
-  }, [currentItemViewed]);
-
-  useEffect(() => {
-    if (flatListRef.current) {
-      scrollTo(route.params.id);
-    }
-  }, [route.params.id]);
+  function modifyAPomoStorage(newPomo) {
+    readStorage(pomoTypesSK).then(dataStored => {
+      var newPomoTypes = dataStored.map(item =>
+        item.id == newPomo.id ? newPomo : item
+      );
+      setStorage(pomoTypesSK, newPomoTypes);
+    });
+  }
 
   const handleAddTask = () => {
     //? Need to handle :
 
     //? - New Daily Data (storage)
-    console.log("task added");
     //? - new tasks (show it everywhere)
     var newTask = {
       done: false,
       text,
       id: getNewId(currentItemViewed.pomoType.tasks),
     };
-    // dailyData.forEach(item => {if item.pomoType.id ==})
     //? - New pomo (storage)
     var newPomo = currentItemViewed.pomoType;
     newPomo.tasks.push(newTask);
@@ -124,18 +96,17 @@ export default function Home({ route }) {
         ? { ...item, pomoType: newPomo }
         : item
     );
-    readStorage(pomoTypesSK).then(dataStored => {
-      var newPomoTypes = dataStored.map(item =>
-        item.id == newPomo.id ? newPomo : item
-      );
-      setStorage(pomoTypesSK, newPomoTypes);
-    });
+    modifyAPomoStorage(newPomo);
+
     setStorage(dailyPomosSK, newDailyData);
     setDailyData(newDailyData);
-    // TasksRefresh();
     setTaskVisible(false);
   };
-  // useLayoutEffect(() => navigation.setOptions({ dailyData }), [dailyData]);
+  useEffect(() => {
+    if (drawerScroll) {
+      scrollTo(drawerScrollId);
+    }
+  }, [drawerScroll]);
 
   return (
     <Provider>
@@ -143,19 +114,14 @@ export default function Home({ route }) {
         <Divider />
         <FlatList
           data={dailyData}
-          // extraData={dailyData}
           keyExtractor={item => item.id}
           horizontal
           snapToInterval={itemWidth} //? (2 * itemWidth) / 3 normalement "itemwidth" suffit mais là yavait un bug
           decelerationRate="normal"
           bounces={false}
-          disableIntervalMomentum={route.params.preciseScroll} // * True for scrolling 1 pomo at the time
-          initialScrollIndex={selectedItemIndex}
-          ref={
-            // refreshingDone ?
-            flatListRef
-            //  : null
-          }
+          disableIntervalMomentum={preciseScroll} // * True for scrolling 1 pomo at the time
+          initialScrollIndex={initialItemIndex}
+          ref={flatListRef}
           getItemLayout={(data, index) => ({
             length: itemWidth,
             offset: itemWidth * index,
@@ -164,7 +130,6 @@ export default function Home({ route }) {
           showsHorizontalScrollIndicator={false}
           renderItem={({ item }) => {
             const bigItem = item;
-            // console.log(item);
             item.pomoType.doneTaskNumber = item.pomoType.tasks.filter(
               item => item.done
             ).length;
@@ -177,17 +142,9 @@ export default function Home({ route }) {
                 }}
               >
                 {/*//* Pomo header */}
-                <View
-                  style={{
-                    padding: 10,
-                    // flexDirection: "row",
-                    // alignItems: "center",
-                    // justifyContent: "space-between",
-                  }}
-                >
+                <View style={{ padding: 10 }}>
                   <PomoHour
                     hour={item.hour}
-                    // active={bigItem.active}
                     onPress={() => {
                       var newTask = {
                         done: false,
@@ -204,11 +161,29 @@ export default function Home({ route }) {
                   <AppPicker
                     pomo={item}
                     data={{ dailyData, setDailyData }}
-                    refreshDailyData={refreshDailyData}
                     active={item.active}
-                    onPomoChange={newPomo => {
+                    onPickerClose={newPomoType => {
+                      var newPomo = item;
+                      newPomo.pomoType = newPomoType;
+                      newPomo.pomoTypeId = newPomoType.id;
+
+                      dailyData[newPomo.id] = newPomo;
+                      readStorage(pomoTypesSK).then(pomoTypesDataStored => {
+                        var newDailyData = dailyData.map(item => ({
+                          ...item,
+                          pomoType: pomoTypesDataStored.find(
+                            i => i.id == item.pomoTypeId
+                          ),
+                        }));
+                        setDailyData(newDailyData);
+                        setStorage(dailyPomosSK, newDailyData);
+                      });
+
                       setCurrentItemViewed(newPomo);
                     }}
+                    storedPomoTypes={storedPomoTypes}
+                    storedIcons={storedIcons}
+                    resetDay={resetDay}
                   />
                 </View>
                 <Divider />
@@ -234,7 +209,7 @@ export default function Home({ route }) {
                               handleButton={() => {
                                 item.done = !item.done;
                                 TasksRefresh();
-                                setStorage(dailyPomosSK, dailyData);
+                                modifyAPomoStorage(bigItem.pomoType);
                               }}
                               handleDelete={() => {
                                 bigItem.pomoType.tasks =
@@ -242,7 +217,7 @@ export default function Home({ route }) {
                                     task => task.id != item.id
                                   );
                                 TasksRefresh();
-                                setStorage(dailyPomosSK, dailyData);
+                                modifyAPomoStorage(bigItem.pomoType);
                               }}
                               onChangeText={text => {
                                 item.text = text;
@@ -283,6 +258,7 @@ export default function Home({ route }) {
                                   handleButton={() => {
                                     item.done = !item.done;
                                     TasksRefresh();
+                                    modifyAPomoStorage(bigItem.pomoType);
                                   }}
                                   handleDelete={() => {
                                     bigItem.pomoType.tasks =
@@ -290,6 +266,7 @@ export default function Home({ route }) {
                                         task => task.id != item.id
                                       );
                                     TasksRefresh();
+                                    modifyAPomoStorage(bigItem.pomoType);
                                   }}
                                 />
                               )}
@@ -314,14 +291,11 @@ export default function Home({ route }) {
           )}
           onViewableItemsChanged={onViewRef.current}
           viewabilityConfig={viewConfigRef.current}
-          refreshing={refreshing}
-          onRefresh={() => refreshDailyData()}
+          // refreshing={refreshing}
+          // onRefresh={refreshDailyData}
         />
         <TouchableNativeFeedback
-          onPress={
-            () => scrollTo(getActiveItem(dailyData).id)
-            // setIndexToScrollTo(getActiveItem(dailyData).id)
-          }
+          onPress={() => scrollTo(getActiveItem(dailyData).id)}
         >
           <View style={[styles.footer, shadow]}>
             <LeftPomoButton
@@ -436,8 +410,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.primary,
     paddingHorizontal: 10,
-    // borderTopWidth: 3,
-    // borderColor: colors.primaryDark, // colors.black,
   },
   headerContainer: {
     height: 70,

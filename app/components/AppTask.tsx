@@ -54,7 +54,10 @@ export default function AppTask({
             {text}
           </AppText>
           <Portal>
-            <Dialog visible={modifyVisible} onDismiss={() => setModifyVisible(false)}>
+            <Dialog
+              visible={modifyVisible}
+              onDismiss={() => setModifyVisible(false)}
+            >
               <Dialog.Content>
                 <TextInput
                   autoFocus
@@ -79,7 +82,6 @@ export default function AppTask({
             </Dialog>
           </Portal>
         </View>
-
       </TouchableWithoutFeedback>
       <AppButton
         iconName="close"
@@ -113,7 +115,7 @@ export default function AppTask({
             }}
           >
             {" "}
-            ({text.slice(0, 13) == text ? text : text.slice(0, 13) + "..."})}
+            ({text.slice(0, 13) == text ? text : text.slice(0, 13) + "..."})
           </AppText>
         </AppText>
       </Snackbar>
