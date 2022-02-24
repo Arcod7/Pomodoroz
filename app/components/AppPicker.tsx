@@ -186,7 +186,7 @@ export default function AppPicker({
               onPress={() => {
                 readStorage(iconsStoredSK).then(dataStored => {
                   setCreatePomoDataIconsState(dataStored);
-                  // setSelectedIcon(dataStored[0]);
+                  setSelectedIcon(dataStored[0]);
                 });
                 setText("");
                 setTimeout(() => setCreatePomoVisible(true), 5);
