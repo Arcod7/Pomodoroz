@@ -38,25 +38,18 @@ function PomodoroDrawer({
               borderWidth: 3,
               borderColor: colors.primary, //? item.pomoType.icon.backgroundColor + "C5",
             }
-          : {},
+          : {
+              borderWidth: viewed ? 3 : 0,
+              borderColor: item.pomoType.icon.backgroundColor,
+            },
         {
-          backgroundColor: item.pomoType.icon.backgroundColor + "80",
+          backgroundColor: viewed
+            ? pSBC(0.2, item.pomoType.icon.backgroundColor)
+            : pSBC(0.4, item.pomoType.icon.backgroundColor),
         },
-        //  pSBC(0.8, item.pomoType.icon.backgroundColor)
       ]}
       onPress={() => onPress()}
     >
-      {viewed && (
-        <View
-          style={{
-            width: "90%",
-            height: "90%",
-            borderRadius: 24,
-            backgroundColor: colors.secondarySoft + "80",
-            position: "absolute",
-          }}
-        />
-      )}
       <PomoIcon name={item.pomoType.icon.name} size={60} />
       <View style={{ width: "80%", alignItems: "center" }}>
         <AppText style={[styles.homeTitle, styles.text]}>
