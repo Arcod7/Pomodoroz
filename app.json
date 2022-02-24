@@ -11,7 +11,7 @@
     "splash": {
       "image": "./app/assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#F0BF52"
     },
     "updates": {
       "fallbackToCacheTimeout": 0

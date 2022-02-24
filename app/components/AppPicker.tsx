@@ -32,6 +32,7 @@ export default function AppPicker({
   storedPomoTypes,
   storedIcons,
   resetDay = false,
+  resyncDailyData,
 }) {
   const [selectPomoVisible, setSelectPomoVisible] = useState(false);
   const [createPomoVisible, setCreatePomoVisible] = useState(false);
@@ -51,6 +52,9 @@ export default function AppPicker({
   const [deletePomoMode, setDeletePomoMode] = useState(false);
   const [createPomoDataIconsState, setCreatePomoDataIconsState] =
     useState(storedIcons);
+
+  const [somethingDeleted, setSomethingDeleted] = useState(false);
+  const [shouldBeDeleted, setShouldBeDeleted] = useState([]);
 
   //* component will unmount
   const [keyboardVisible, setKeyboardVisible] = useState(false);
@@ -76,6 +80,12 @@ export default function AppPicker({
     }
   }, [resetDay]);
 
+  useEffect(() => {
+    if (selectedItem != pomo.pomoType) {
+      onSelectItem(pomo.pomoType);
+    }
+  }, [pomo]);
+
   return (
     <>
       <TouchableNativeFeedback
@@ -83,6 +93,7 @@ export default function AppPicker({
           readStorage(pomoTypesSK).then(dataStored => {
             setStateDataPomoTypes(dataStored);
           });
+          setShouldBeDeleted([]);
           setSelectPomoVisible(true);
         }}
       >
@@ -128,11 +139,8 @@ export default function AppPicker({
                 <PomodoroModal
                   deleteMode={deletePomoMode}
                   handleDelete={() => {
-                    const newData = stateDataPomoTypes.filter(
-                      i => i.id != item.id
-                    );
-                    setStateDataPomoTypes(newData);
-                    setStorage(pomoTypesSK, newData);
+                    setShouldBeDeleted([...shouldBeDeleted, item.id]);
+                    setSomethingDeleted(true);
                   }}
                   onLongPress={() => setDeletePomoMode(true)}
                   item={item}
@@ -141,6 +149,7 @@ export default function AppPicker({
                     onPickerClose(item);
                     setTimeout(() => setSelectPomoVisible(false), 1);
                   }}
+                  shouldBeDeleted={shouldBeDeleted.includes(item.id)}
                 />
               </>
             )}
@@ -155,7 +164,18 @@ export default function AppPicker({
                 { height: 35, width: 80, paddingLeft: 0, paddingRight: 0 },
               ]}
               textStyle={styles.addButtonText}
-              onPress={() => setDeletePomoMode(false)}
+              onPress={() => {
+                setDeletePomoMode(false);
+                if (somethingDeleted) {
+                  const newData = stateDataPomoTypes.filter(
+                    i => !shouldBeDeleted.includes(i.id)
+                  );
+                  setStateDataPomoTypes(newData);
+                  setStorage(pomoTypesSK, newData).then(resyncDailyData());
+                  setShouldBeDeleted([]);
+                  setSomethingDeleted(false);
+                }
+              }}
             >
               Done
             </AppTextButton>

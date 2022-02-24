@@ -21,7 +21,7 @@ import {
   TextInput,
 } from "react-native-paper";
 import { readStorage, setStorage } from "../config/storageAPI";
-import { getActiveItem } from "../config/data/data";
+import { getActiveItem, getSyncDailyData } from "../config/data/data";
 import AppTask from "../components/AppTask";
 import PomoHour from "../components/PomoHour";
 import Icon from "../components/Icon";
@@ -108,6 +108,23 @@ export default function Home({
     }
   }, [drawerScroll]);
 
+  function resyncDailyData() {
+    readStorage(pomoTypesSK).then(pomoTypesDataStored => {
+      var newDailyData = getSyncDailyData(dailyData, pomoTypesDataStored);
+      setDailyData(newDailyData);
+      setStorage(dailyPomosSK, newDailyData);
+    });
+  }
+
+  const [refreshing, setRefreshing] = useState(false);
+  function refreshDailyData() {
+    // * See "Workers" to make this in background bcz "async" doesn't work
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 200);
+  }
+
   return (
     <Provider>
       <Screen>
@@ -168,22 +185,16 @@ export default function Home({
                       newPomo.pomoTypeId = newPomoType.id;
 
                       dailyData[newPomo.id] = newPomo;
-                      readStorage(pomoTypesSK).then(pomoTypesDataStored => {
-                        var newDailyData = dailyData.map(item => ({
-                          ...item,
-                          pomoType: pomoTypesDataStored.find(
-                            i => i.id == item.pomoTypeId
-                          ),
-                        }));
-                        setDailyData(newDailyData);
-                        setStorage(dailyPomosSK, newDailyData);
-                      });
-
+                      resyncDailyData();
                       setCurrentItemViewed(newPomo);
                     }}
                     storedPomoTypes={storedPomoTypes}
                     storedIcons={storedIcons}
                     resetDay={resetDay}
+                    resyncDailyData={() => {
+                      resyncDailyData();
+                      refreshDailyData();
+                    }}
                   />
                 </View>
                 <Divider />
@@ -291,8 +302,8 @@ export default function Home({
           )}
           onViewableItemsChanged={onViewRef.current}
           viewabilityConfig={viewConfigRef.current}
-          // refreshing={refreshing}
-          // onRefresh={refreshDailyData}
+          refreshing={refreshing}
+          onRefresh={refreshDailyData}
         />
         <TouchableNativeFeedback
           onPress={() => scrollTo(getActiveItem(dailyData).id)}

@@ -5,6 +5,7 @@ import { shadow } from "../config/utils";
 import AppButton from "./AppButton";
 import AppText from "./AppText";
 import Icon from "./Icon";
+import pSBC from "shade-blend-color";
 
 function PomoIcon({ name, size }) {
   return <Icon name={name} size={size} color={colors.darkGrey} />;
@@ -90,6 +91,7 @@ function PomodoroModal({
   deleteMode = false,
   handleDelete = () => console.log("handle delete"),
   onLongPress = () => null,
+  shouldBeDeleted = false,
 }) {
   return (
     <View style={styles.modalContainer}>
@@ -97,7 +99,11 @@ function PomodoroModal({
         style={[
           styles.modalTouchableContainer,
           shadow,
-          { backgroundColor: item.icon.backgroundColor },
+          {
+            backgroundColor: shouldBeDeleted
+              ? pSBC(0.9, pSBC(-0.2, item.icon.backgroundColor))
+              : item.icon.backgroundColor,
+          },
         ]}
         onPress={!deleteMode ? onPress : () => null}
         onLongPress={onLongPress}
@@ -110,7 +116,7 @@ function PomodoroModal({
           </AppText>
         </View>
       </TouchableOpacity>
-      {deleteMode && item.id != 0 && (
+      {deleteMode && !shouldBeDeleted && item.id != 0 && (
         <AppButton
           onPress={handleDelete}
           style={styles.deleteButton}

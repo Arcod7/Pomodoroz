@@ -178,6 +178,14 @@ AvailableColors.forEach((content, id) =>
 
 const getActiveItem = data => data.filter(item => item.active)[0];
 
+const getSyncDailyData = (dailyData, pomoTypes) =>
+  dailyData.map(item => ({
+    ...item,
+    pomoType: pomoTypes.find(i => i.id == item.pomoTypeId)
+      ? pomoTypes.find(i => i.id == item.pomoTypeId)
+      : NothingToDoPomo,
+  }));
+
 export {
   exempleDataPomoTypes,
   resetPomoTypes,
@@ -187,5 +195,6 @@ export {
   createPomoDataColors,
   createPomoIconSelection,
   getActiveItem,
+  getSyncDailyData,
   NothingToDoPomo,
 };

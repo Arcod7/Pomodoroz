@@ -2,9 +2,9 @@ import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { View } from "react-native";
-import LoadingScreen from "../screens/LoadingScreen";
+import SplashScreen from "../screens/SplashScreen";
 import { Button } from "react-native-paper";
-import { readStorage, setStorage } from "../config/storageAPI";
+import { setStorage } from "../config/storageAPI";
 import {
   dailyPomosSK,
   iconsStoredSK,
@@ -25,7 +25,7 @@ function FirstScreen({ navigation }) {
   return (
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
       <Button onPress={resetStorage}>Reset Storage</Button>
-      <Button onPress={() => navigation.navigate("LoadingScreen")}>
+      <Button onPress={() => navigation.navigate("SplashScreen")}>
         Launch App
       </Button>
     </View>
@@ -41,7 +41,7 @@ export default function ResetScreen() {
         }}
       >
         <Stack.Screen name="First Screen" component={FirstScreen} />
-        <Stack.Screen name="LoadingScreen" component={LoadingScreen} />
+        <Stack.Screen name="SplashScreen" component={SplashScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

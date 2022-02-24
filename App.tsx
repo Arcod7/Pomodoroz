@@ -1,7 +1,7 @@
 import React from "react";
 import ResetScreen from "./app/screens/ResetScreen";
-import LoadingScreen from "./app/screens/LoadingScreen";
+import SplashScreen from "./app/screens/SplashScreen";
 
 export default function App() {
-  return <LoadingScreen />;
+  return <SplashScreen />;
 }

@@ -1,0 +1,117 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { LogBox } from "react-native";
+import * as SplashScreen from "expo-splash-screen";
+import Navigator from "./Navigator";
+import { readStorage, setStorage } from "../config/storageAPI";
+import {
+  dailyPomosSK,
+  iconsStoredSK,
+  pomoTypesSK,
+} from "../config/data/storageKeys";
+import { deeplyClone } from "../config/utils";
+import {
+  getSyncDailyData,
+  NothingToDoPomo,
+  resetDayDataPomos,
+  resetIconsData,
+  resetPomoTypes,
+} from "../config/data/data";
+
+LogBox.ignoreLogs([
+  "Non-serializable values were found in the navigation state",
+  "componentWillReceiveProps has been renamed, and is not recommended for use.",
+  "componentWillMount has been renamed, and is not recommended for use.",
+  "Can't perform a React state update on an unmounted component",
+]);
+
+export default function App() {
+  const [appIsReady, setAppIsReady] = useState(false);
+
+  const dailyDataLoad = useRef([]);
+  const pomoTypesLoad = useRef([]);
+  const iconsStoredLoad = useRef([]);
+
+  useEffect(() => {
+    async function prepare() {
+      try {
+        // Keep the splash screen visible while we fetch resources
+        await SplashScreen.preventAutoHideAsync();
+
+        // Pre-load fonts, make any API calls you need to do here
+        //? await Font.loadAsync(Entypo.font);
+
+        // Artificially delay for two seconds to simulate a slow loading
+        // experience. Please remove this if you copy and paste the code!
+        await new Promise(resolve => {
+          readStorage(dailyPomosSK).then(dailyDataStored => {
+            readStorage(pomoTypesSK).then(pomoTypesDataStored => {
+              readStorage(iconsStoredSK).then(iconsDataStored => {
+                if (pomoTypesDataStored.length == 0) {
+                  pomoTypesLoad.current = deeplyClone(resetPomoTypes);
+                  setStorage(pomoTypesSK, pomoTypesLoad.current);
+                } else {
+                  pomoTypesLoad.current = pomoTypesDataStored;
+                }
+
+                if (dailyDataStored.length == 0) {
+                  dailyDataStored = deeplyClone(resetDayDataPomos);
+                  setStorage(dailyPomosSK, dailyDataStored);
+                }
+                var newDailyData = getSyncDailyData(
+                  dailyDataStored,
+                  pomoTypesLoad.current
+                );
+
+                dailyDataLoad.current = newDailyData;
+
+                if (iconsDataStored.length == 0) {
+                  iconsStoredLoad.current = deeplyClone(resetIconsData);
+                  setStorage(iconsStoredSK, iconsStoredLoad.current);
+                } else {
+                  iconsStoredLoad.current = iconsDataStored;
+                }
+
+                setTimeout(resolve, 10);
+              });
+            });
+          });
+        });
+      } catch (e) {
+        console.warn(e);
+      } finally {
+        // Tell the application to render
+        setAppIsReady(true);
+      }
+    }
+
+    prepare();
+  }, []);
+
+  const onLayoutRootView = useCallback(async () => {
+    if (appIsReady) {
+      // This tells the splash screen to hide immediately! If we call this after
+      // `setAppIsReady`, then we may see a blank screen while the app is
+      // loading its initial state and rendering its first pixels. So instead,
+      // we hide the splash screen once we know the root view has already
+      // performed layout.
+      await SplashScreen.hideAsync();
+    }
+  }, [appIsReady]);
+
+  if (!appIsReady) {
+    return null;
+  }
+
+  return (
+    <>
+      {appIsReady && (
+        <Navigator
+          onLayout={onLayoutRootView}
+          storedDailyData={dailyDataLoad.current}
+          storedPomoTypes={pomoTypesLoad.current}
+          storedIcons={iconsStoredLoad.current}
+        />
+      )}
+    </>
+  );
+}
