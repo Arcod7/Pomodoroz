@@ -23,6 +23,7 @@ function ListItemSeparator() {
 }
 
 export default function ShowDay({
+  version = "0.0.0",
   dailyData,
   onPomoDrawerPress,
   currentItemId,
@@ -47,7 +48,6 @@ export default function ShowDay({
           backgroundColor: colors.secondary + "B0",
           borderRadius: 10,
           marginTop: 5,
-          marginBottom: 0,
           alignSelf: "center",
           alignItems: "center",
           justifyContent: "center",
@@ -88,6 +88,18 @@ export default function ShowDay({
             {date}
           </AppText>
         </TouchableOpacity>
+        <AppText
+          style={{
+            fontSize: 15,
+            // textDecorationLine: "underline",
+            opacity: 0.8,
+            color: colors.white,
+            position: "absolute",
+            right: 15,
+          }}
+        >
+          {version}
+        </AppText>
       </View>
       <FlatList
         data={dailyData}
