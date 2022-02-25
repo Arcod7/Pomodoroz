@@ -28,7 +28,7 @@ import { iconsStoredSK, pomoTypesSK } from "../config/data/storageKeys";
 export default function AppPicker({
   pomo,
   active = false,
-  onPickerClose,
+  onSelectedPomo,
   storedPomoTypes,
   storedIcons,
   resetDay = false,
@@ -146,7 +146,7 @@ export default function AppPicker({
                   item={item}
                   onPress={() => {
                     onSelectItem(item);
-                    onPickerClose(item);
+                    onSelectedPomo(item);
                     setTimeout(() => setSelectPomoVisible(false), 1);
                   }}
                   shouldBeDeleted={shouldBeDeleted.includes(item.id)}
