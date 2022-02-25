@@ -47,7 +47,12 @@ export default function AppTask({
         onPress={handleButton}
         iconStyle={{ opacity: done ? 0.4 : 0.9 }}
       />
-      <TouchableWithoutFeedback onLongPress={() => setModifyVisible(true)}>
+      <TouchableWithoutFeedback
+        onLongPress={() => {
+          setTextInput(text);
+          setModifyVisible(true);
+        }}
+      >
         <View style={{ paddingVertical: 5, padding: 3, width: "77%" }}>
           <AppText style={{ fontSize: 16, opacity: done ? 0.4 : 0.9 }}>
             {/* {id}{" "} */}
@@ -65,6 +70,7 @@ export default function AppTask({
                   value={textInput}
                   maxLength={29}
                   onChangeText={text => setTextInput(text)}
+                  keyboardType="visible-password" //! IT FIXES A REALLY STRANGE BUG OF DUPLICATION LOL
                 />
               </Dialog.Content>
               <Dialog.Actions>
