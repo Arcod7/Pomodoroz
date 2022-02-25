@@ -36,7 +36,6 @@ export default function Home({
   currentItemState: { currentItemViewed, setCurrentItemViewed },
   drawerScrollId = 0,
   drawerScroll = false,
-  // refreshing,
   storedPomoTypes,
   storedIcons,
   resetDay = false,
@@ -79,16 +78,11 @@ export default function Home({
   }
 
   const handleAddTask = () => {
-    //? Need to handle :
-
-    //? - New Daily Data (storage)
-    //? - new tasks (show it everywhere)
     var newTask = {
       done: false,
       text,
       id: getNewId(currentItemViewed.pomoType.tasks),
     };
-    //? - New pomo (storage)
     var newPomo = currentItemViewed.pomoType;
     newPomo.tasks.push(newTask);
     var newDailyData = dailyData.map(item =>
@@ -160,7 +154,7 @@ export default function Home({
               >
                 {/*//* Pomo header */}
                 <View style={{ padding: 10 }}>
-                  <PomoHour
+                  {/* <PomoHour
                     hour={item.hour}
                     onPress={() => {
                       var newTask = {
@@ -173,13 +167,12 @@ export default function Home({
                       TasksRefresh();
                       setStorage(dailyPomosSK, dailyData);
                     }}
-                    backgroundColor={item.pomoType.icon.backgroundColor + "30"}
-                  />
+                  /> */}
                   <AppPicker
                     pomo={item}
                     data={{ dailyData, setDailyData }}
                     active={item.active}
-                    onPickerClose={newPomoType => {
+                    onSelectedPomo={newPomoType => {
                       var newPomo = item;
                       newPomo.pomoType = newPomoType;
                       newPomo.pomoTypeId = newPomoType.id;
@@ -303,7 +296,7 @@ export default function Home({
           onViewableItemsChanged={onViewRef.current}
           viewabilityConfig={viewConfigRef.current}
           refreshing={refreshing}
-          onRefresh={refreshDailyData}
+          // onRefresh={refreshDailyData}
         />
         <TouchableNativeFeedback
           onPress={() => scrollTo(getActiveItem(dailyData).id)}
@@ -370,6 +363,7 @@ export default function Home({
                     onPress={() => setText("")}
                   />
                 }
+                keyboardType="visible-password" //! IT FIXES A REALLY STRANGE BUG OF DUPLICATION LOL
               />
             </Dialog.Content>
             <Dialog.Actions>

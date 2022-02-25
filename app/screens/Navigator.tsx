@@ -3,7 +3,11 @@ import { Alert, View } from "react-native";
 import { getActiveItem, resetDayDataPomos } from "../config/data/data";
 import { setStorage } from "../config/storageAPI";
 import { dailyPomosSK } from "../config/data/storageKeys";
-import { currentCompareHour, isItTheCurrentPomo } from "../config/date";
+import {
+  currentCompareHour,
+  currentHour,
+  isItTheCurrentPomo,
+} from "../config/date";
 import { Divider, Menu, Provider } from "react-native-paper";
 import ShowDay from "./ShowDay";
 import colors from "../config/colors";
@@ -13,8 +17,7 @@ import Drawer from "react-native-drawer";
 import AppText from "../components/AppText";
 import GestureRecognizer from "react-native-swipe-gestures";
 import { deeplyClone } from "../config/utils";
-
-const version = "3.3.0";
+import PomoHour from "../components/PomoHour";
 
 //? https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/MaterialCommunityIcons.json
 
@@ -22,6 +25,7 @@ const version = "3.3.0";
 console.log("\nRefresh");
 
 export default function Navigator({
+  version = "0.0.0",
   storedDailyData,
   storedPomoTypes,
   storedIcons,
@@ -92,6 +96,7 @@ export default function Navigator({
           type="overlay"
           content={
             <ShowDay
+              version={version}
               dailyData={dailyData}
               onPomoDrawerPress={id => {
                 setScrollId(id);
@@ -121,44 +126,58 @@ export default function Navigator({
           })}
           tweenEasing="easeOutQuad"
         >
-          <GestureRecognizer
-            onSwipeRight={() => drawerRef.current.open()}
-            config={{
-              velocityThreshold: 0.05,
-              directionalOffsetThreshold: 300,
-              gestureIsClickThreshold: 5,
-            }}
-          >
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
+          {/*//* HEADER  */}
+          <View>
+            <GestureRecognizer
+              onSwipeRight={() => drawerRef.current.open()}
+              config={{
+                velocityThreshold: 0.05,
+                directionalOffsetThreshold: 300,
+                gestureIsClickThreshold: 5,
               }}
             >
-              <AppButton
-                iconName="menu"
-                onPress={() => drawerRef.current.open()}
-              />
               <View
                 style={{
-                  flex: 1,
-                  justifyContent: "center",
-                  alignItems: "center",
+                  flexDirection: "row",
+                  justifyContent: "space-between",
                 }}
               >
-                <AppText>Pomodoroz {version}</AppText>
-              </View>
-              <Menu
-                visible={settingsMenuVisible}
-                onDismiss={() => setSettingsMenuVisible(false)}
-                anchor={
-                  <AppButton
-                    iconName="dots-vertical"
-                    onPress={() => setSettingsMenuVisible(true)}
-                  />
-                }
-              >
-                {/* <Menu.Item
+                <AppButton
+                  iconName="menu"
+                  onPress={() => drawerRef.current.open()}
+                />
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: "center",
+                    alignItems: "center",
+                  }}
+                >
+                  <AppText style={{ fontWeight: "bold", fontSize: 24 }}>
+                    {currentHour()}
+                  </AppText>
+                  <AppText
+                    style={{
+                      position: "absolute",
+                      opacity: 0.03,
+                      fontSize: 33,
+                      fontWeight: "bold",
+                    }}
+                  >
+                    P o m o d o r o z
+                  </AppText>
+                </View>
+                <Menu
+                  visible={settingsMenuVisible}
+                  onDismiss={() => setSettingsMenuVisible(false)}
+                  anchor={
+                    <AppButton
+                      iconName="dots-vertical"
+                      onPress={() => setSettingsMenuVisible(true)}
+                    />
+                  }
+                >
+                  {/* <Menu.Item
                       icon="delete"
                       title="Reset day"
                       onPress={() => {
@@ -183,66 +202,70 @@ export default function Navigator({
                         setSettingsMenuVisible(false);
                       }}
                     /> */}
-                <Menu.Item
-                  icon={
-                    darkTheme
-                      ? require("../assets/Icons/darkTheme.png")
-                      : require("../assets/Icons/lightTheme.png")
-                  }
-                  onPress={() => setDarkTheme(!darkTheme)}
-                  title={darkTheme ? "Dark Theme" : "Light theme"}
-                />
-                <Menu.Item
-                  icon={preciseScroll ? "speedometer-slow" : "speedometer"}
-                  onPress={() => setPreciseScroll(!preciseScroll)}
-                  title="Precise Scroll"
-                />
+                  <Menu.Item
+                    icon={
+                      darkTheme
+                        ? require("../assets/Icons/darkTheme.png")
+                        : require("../assets/Icons/lightTheme.png")
+                    }
+                    onPress={() => setDarkTheme(!darkTheme)}
+                    title={darkTheme ? "Dark Theme" : "Light theme"}
+                  />
+                  <Menu.Item
+                    icon={preciseScroll ? "speedometer-slow" : "speedometer"}
+                    onPress={() => setPreciseScroll(!preciseScroll)}
+                    title="Precise Scroll"
+                  />
 
-                <Menu.Item
-                  icon="delete"
-                  title="Reset Day"
-                  onPress={() => {
-                    Alert.alert(
-                      "Attention !",
-                      // "Cette action supprimera définitivement tout ce que vous avez fait sur l'application. Pas de retour en arrière !",
-                      "Cette action remettra à 0 votre journée. Pas de retour en arrière !",
-                      [
-                        {
-                          text: "Réinitialiser",
-                          onPress: () => {
-                            setDailyData(deeplyClone(resetDayDataPomos));
-                            setStorage(dailyPomosSK, resetDayDataPomos);
-                            setSettingsMenuVisible(false);
-                            setResetDay(true);
-                            setTimeout(() => setResetDay(false), 20);
+                  <Menu.Item
+                    icon="delete"
+                    title="Reset Day"
+                    onPress={() => {
+                      Alert.alert(
+                        "Attention !",
+                        // "Cette action supprimera définitivement tout ce que vous avez fait sur l'application. Pas de retour en arrière !",
+                        "Cette action remettra à 0 votre journée. Pas de retour en arrière !",
+                        [
+                          {
+                            text: "Réinitialiser",
+                            onPress: () => {
+                              setDailyData(deeplyClone(resetDayDataPomos));
+                              setStorage(dailyPomosSK, resetDayDataPomos);
+                              setSettingsMenuVisible(false);
+                              setResetDay(true);
+                              setTimeout(() => setResetDay(false), 20);
+                            },
+                            // () => {
+                            //   // resetDailyPomosStorage();
+                            //   // setTimeout(() => whatIsTheCurrentPomo(), 200);
+                            //   // resetPomoTypesStorage();
+                            //   // resetIconsStorage();
+                            //   setSettingsMenuVisible(false);
+                            // },
+                            style: "destructive",
                           },
-                          // () => {
-                          //   // resetDailyPomosStorage();
-                          //   // setTimeout(() => whatIsTheCurrentPomo(), 200);
-                          //   // resetPomoTypesStorage();
-                          //   // resetIconsStorage();
-                          //   setSettingsMenuVisible(false);
-                          // },
-                          style: "destructive",
-                        },
-                        { text: "Annuler" },
-                      ],
-                      { cancelable: false }
-                    );
-                  }}
-                />
-                <Divider />
-                <Menu.Item
-                  icon="piggy-bank"
-                  onPress={() => {
-                    setCompteur(compteur ** 2);
-                    Alert.alert("Tu me dois " + compteur + "€.");
-                  }}
-                  title="Donate !"
-                />
-              </Menu>
+                          { text: "Annuler" },
+                        ],
+                        { cancelable: false }
+                      );
+                    }}
+                  />
+                  <Divider />
+                  <Menu.Item
+                    icon="piggy-bank"
+                    onPress={() => {
+                      setCompteur(compteur ** 2);
+                      Alert.alert("Tu me dois " + compteur + "€.");
+                    }}
+                    title="Donate !"
+                  />
+                </Menu>
+              </View>
+            </GestureRecognizer>
+            <View style={{ paddingHorizontal: 10 }}>
+              <PomoHour hour={currentItemViewed.hour} />
             </View>
-          </GestureRecognizer>
+          </View>
           <Home
             preciseScroll={preciseScroll}
             data={{ dailyData, setDailyData }}
