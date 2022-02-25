@@ -24,7 +24,7 @@ LogBox.ignoreLogs([
   "Can't perform a React state update on an unmounted component",
 ]);
 
-export default function App() {
+export default function AppSplashScreen({ version = "0.0.0" }) {
   const [appIsReady, setAppIsReady] = useState(false);
 
   const dailyDataLoad = useRef([]);
@@ -106,6 +106,7 @@ export default function App() {
     <>
       {appIsReady && (
         <Navigator
+          version={version}
           onLayout={onLayoutRootView}
           storedDailyData={dailyDataLoad.current}
           storedPomoTypes={pomoTypesLoad.current}
