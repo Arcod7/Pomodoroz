@@ -1,7 +1,9 @@
 import React from "react";
 import ResetScreen from "./app/screens/ResetScreen";
-import SplashScreen from "./app/screens/SplashScreen";
+import AppSplashScreen from "./app/screens/AppSplashScreen";
+
+const version = "3.4.0";
 
 export default function App() {
-  return <SplashScreen />;
+  return <AppSplashScreen version={version} />;
 }
