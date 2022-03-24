@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Alert, View } from "react-native";
+import { Alert, AppState, View } from "react-native";
 import { getActiveItem, resetDayDataPomos } from "../config/data/data";
-import { setStorage } from "../config/storageAPI";
+import { readStorage, setStorage } from "../config/storageAPI";
 import { dailyPomosSK } from "../config/data/storageKeys";
 import {
   currentCompareHour,
@@ -18,6 +18,7 @@ import AppText from "../components/AppText";
 import GestureRecognizer from "react-native-swipe-gestures";
 import { deeplyClone } from "../config/utils";
 import PomoHour from "../components/PomoHour";
+import DayProgressionBar from "../components/DayProgressionBar";
 
 //? https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/MaterialCommunityIcons.json
 
@@ -35,7 +36,7 @@ export default function Navigator({
 
   const [settingsMenuVisible, setSettingsMenuVisible] = useState(false);
 
-  const [darkTheme, setDarkTheme] = useState(false);
+  // const [darkTheme, setDarkTheme] = useState(false);
   const [preciseScroll, setPreciseScroll] = useState(false);
   const [compteur, setCompteur] = useState(5);
 
@@ -56,6 +57,7 @@ export default function Navigator({
       )
     );
   }
+
   useEffect(() => {
     whatIsTheCurrentPomo();
     var previousTime = "";
@@ -63,8 +65,9 @@ export default function Navigator({
       if (previousTime != currentCompareHour()) {
         whatIsTheCurrentPomo();
       }
+      // console.log(previousTime != currentCompareHour());
       previousTime = currentCompareHour();
-    }, 5000);
+    }, 1000);
     return () => clearInterval(interval); // This represents the unmount function, in which you need to clear your interval to prevent memory leaks.
   }, []);
 
@@ -79,14 +82,25 @@ export default function Navigator({
 
   const [resetDay, setResetDay] = useState(false);
 
-  // const [refreshing, setRefreshing] = useState(false);
-  // function refreshDailyData() {
-  //   // * See "Workers" to make this in background bcz "async" doesn't work
-  //   setRefreshing(true);
-  //   setTimeout(() => {
-  //     setRefreshing(false);
-  //   }, 2000);
-  // }
+  const appState = useRef(AppState.currentState);
+  const _handleAppStateChange = nextAppState => {
+    if (
+      appState.current.match(/inactive|background/) &&
+      nextAppState === "active"
+    ) {
+      readStorage(dailyPomosSK).then(dataStored => setDailyData(dataStored));
+      whatIsTheCurrentPomo();
+      // console.log("App has come to the foreground!");
+    }
+    appState.current = nextAppState;
+    // console.log("AppState", appState.current);
+  };
+  useEffect(() => {
+    AppState.addEventListener("change", _handleAppStateChange);
+    return () => {
+      AppState.removeEventListener("change", _handleAppStateChange);
+    };
+  }, []);
 
   return (
     <View style={{ flex: 1 }} onLayout={onLayout}>
@@ -128,56 +142,37 @@ export default function Navigator({
         >
           {/*//* HEADER  */}
           <View>
-            <GestureRecognizer
-              onSwipeRight={() => drawerRef.current.open()}
-              config={{
-                velocityThreshold: 0.05,
-                directionalOffsetThreshold: 300,
-                gestureIsClickThreshold: 5,
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
               }}
             >
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
+              <GestureRecognizer
+                onSwipeRight={() => drawerRef.current.open()}
+                config={{
+                  velocityThreshold: 0.05,
+                  directionalOffsetThreshold: 300,
+                  gestureIsClickThreshold: 5,
                 }}
               >
                 <AppButton
                   iconName="menu"
                   onPress={() => drawerRef.current.open()}
                 />
-                <View
-                  style={{
-                    flex: 1,
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
-                >
-                  <AppText style={{ fontWeight: "bold", fontSize: 24 }}>
-                    {currentHour()}
-                  </AppText>
-                  <AppText
-                    style={{
-                      position: "absolute",
-                      opacity: 0.03,
-                      fontSize: 33,
-                      fontWeight: "bold",
-                    }}
-                  >
-                    P o m o d o r o z
-                  </AppText>
-                </View>
-                <Menu
-                  visible={settingsMenuVisible}
-                  onDismiss={() => setSettingsMenuVisible(false)}
-                  anchor={
-                    <AppButton
-                      iconName="dots-vertical"
-                      onPress={() => setSettingsMenuVisible(true)}
-                    />
-                  }
-                >
-                  {/* <Menu.Item
+              </GestureRecognizer>
+              <DayProgressionBar hour={currentItemViewed.hour} />
+              <Menu
+                visible={settingsMenuVisible}
+                onDismiss={() => setSettingsMenuVisible(false)}
+                anchor={
+                  <AppButton
+                    iconName="dots-vertical"
+                    onPress={() => setSettingsMenuVisible(true)}
+                  />
+                }
+              >
+                {/* <Menu.Item
                       icon="delete"
                       title="Reset day"
                       onPress={() => {
@@ -202,7 +197,7 @@ export default function Navigator({
                         setSettingsMenuVisible(false);
                       }}
                     /> */}
-                  <Menu.Item
+                {/* <Menu.Item
                     icon={
                       darkTheme
                         ? require("../assets/Icons/darkTheme.png")
@@ -210,61 +205,79 @@ export default function Navigator({
                     }
                     onPress={() => setDarkTheme(!darkTheme)}
                     title={darkTheme ? "Dark Theme" : "Light theme"}
-                  />
-                  <Menu.Item
-                    icon={preciseScroll ? "speedometer-slow" : "speedometer"}
-                    onPress={() => setPreciseScroll(!preciseScroll)}
-                    title="Precise Scroll"
-                  />
+                  /> */}
+                <Menu.Item
+                  icon={preciseScroll ? "speedometer-slow" : "speedometer"}
+                  onPress={() => setPreciseScroll(!preciseScroll)}
+                  title="Precise Scroll"
+                />
 
-                  <Menu.Item
-                    icon="delete"
-                    title="Reset Day"
-                    onPress={() => {
-                      Alert.alert(
-                        "Attention !",
-                        // "Cette action supprimera définitivement tout ce que vous avez fait sur l'application. Pas de retour en arrière !",
-                        "Cette action remettra à 0 votre journée. Pas de retour en arrière !",
-                        [
-                          {
-                            text: "Réinitialiser",
-                            onPress: () => {
-                              setDailyData(deeplyClone(resetDayDataPomos));
-                              setStorage(dailyPomosSK, resetDayDataPomos);
-                              setSettingsMenuVisible(false);
-                              setResetDay(true);
-                              setTimeout(() => setResetDay(false), 20);
-                            },
-                            // () => {
-                            //   // resetDailyPomosStorage();
-                            //   // setTimeout(() => whatIsTheCurrentPomo(), 200);
-                            //   // resetPomoTypesStorage();
-                            //   // resetIconsStorage();
-                            //   setSettingsMenuVisible(false);
-                            // },
-                            style: "destructive",
+                <Menu.Item
+                  icon="delete"
+                  title="Reset Day"
+                  onPress={() => {
+                    Alert.alert(
+                      "Attention !",
+                      // "Cette action supprimera définitivement tout ce que vous avez fait sur l'application. Pas de retour en arrière !",
+                      "Cette action remettra à 0 votre journée. Pas de retour en arrière !",
+                      [
+                        {
+                          text: "Réinitialiser",
+                          onPress: () => {
+                            setDailyData(deeplyClone(resetDayDataPomos));
+                            setStorage(dailyPomosSK, resetDayDataPomos);
+                            setSettingsMenuVisible(false);
+                            setResetDay(true);
+                            setTimeout(() => setResetDay(false), 20);
                           },
-                          { text: "Annuler" },
-                        ],
-                        { cancelable: false }
-                      );
-                    }}
-                  />
-                  <Divider />
-                  <Menu.Item
-                    icon="piggy-bank"
-                    onPress={() => {
-                      setCompteur(compteur ** 2);
-                      Alert.alert("Tu me dois " + compteur + "€.");
-                    }}
-                    title="Donate !"
-                  />
-                </Menu>
-              </View>
-            </GestureRecognizer>
-            <View style={{ paddingHorizontal: 10 }}>
-              <PomoHour hour={currentItemViewed.hour} />
+                          // () => {
+                          //   // resetDailyPomosStorage();
+                          //   // setTimeout(() => whatIsTheCurrentPomo(), 200);
+                          //   // resetPomoTypesStorage();
+                          //   // resetIconsStorage();
+                          //   setSettingsMenuVisible(false);
+                          // },
+                          style: "destructive",
+                        },
+                        { text: "Annuler" },
+                      ],
+                      { cancelable: false }
+                    );
+                  }}
+                />
+                <Menu.Item
+                  icon="export"
+                  onPress={() => {
+                    console.log("n'abandonne pas tes rêves");
+                    // // create a path you want to write to
+                    // // :warning: on iOS, you cannot write into `RNFS.MainBundlePath`,
+                    // // but `RNFS.DocumentDirectoryPath` exists on both platforms and is writable
+                    // var path = RNFS.ExternalDirectoryPath + "/test.txt";
+
+                    // // write the file
+                    // RNFS.writeFile(path, "Lorem ipsum dolor sit amet", "utf8")
+                    //   .then(success => {
+                    //     console.log("FILE WRITTEN!");
+                    //   })
+                    //   .catch(err => {
+                    //     console.log(err.message);
+                    //   });
+                  }}
+                  title="Export Data"
+                />
+                <Divider />
+                <Menu.Item
+                  icon="piggy-bank"
+                  onPress={() => {
+                    setCompteur(compteur ** 2);
+                    Alert.alert("Tu me dois " + compteur + "€.");
+                  }}
+                  title="Donate !"
+                />
+              </Menu>
             </View>
+
+            <PomoHour hour={currentItemViewed.hour} />
           </View>
           <Home
             preciseScroll={preciseScroll}
