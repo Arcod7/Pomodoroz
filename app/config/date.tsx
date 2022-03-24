@@ -86,18 +86,6 @@ const isItTheCurrentPomo = hour => {
   return renderLeftHour(hour) == currentCompareHour();
 };
 
-function getWidthFromHours(pomoHour: string) {
-  // console.log("getWidthUpdate", pomoHour, currentHour());
-  let minutes = parseInt(currentHour().slice(-2));
-  if (parseInt(pomoHour.slice(-2)) != 0) {
-    minutes -= 30;
-  }
-  const width = (minutes / 25) * 100;
-  // console.log(width);
-  const newBarColor = width > 100 || width < 0 ? colors.green : colors.primary;
-  const newBarWidth = width == 0 ? "1%" : width > 100 ? "100%" : width + "%";
-  return { newBarWidth, newBarColor };
-}
 export {
   today,
   now,
@@ -107,6 +95,5 @@ export {
   addMinutes,
   renderLeftHour,
   renderRightHour,
-  getWidthFromHours,
   isItTheCurrentPomo,
 };
