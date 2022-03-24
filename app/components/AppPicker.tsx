@@ -5,6 +5,7 @@ import {
   TouchableNativeFeedback,
   View,
   Keyboard,
+  Dimensions,
 } from "react-native";
 import { TextInput } from "react-native-paper";
 import colors from "../config/colors";
@@ -24,6 +25,12 @@ import { readStorage, setStorage } from "../config/storageAPI";
 import pSBC from "shade-blend-color";
 import ModalContainer from "./ModalContainer";
 import { iconsStoredSK, pomoTypesSK } from "../config/data/storageKeys";
+import { AutoDragSortableView } from "react-native-drag-sort";
+
+const { width } = Dimensions.get("window");
+const parentWidth = width;
+const childrenWidth = width / 3 - 25;
+const childrenHeight = 170;
 
 export default function AppPicker({
   pomo,
@@ -127,20 +134,37 @@ export default function AppPicker({
             setSelectPomoVisible(false);
           }}
         >
-          <FlatList
-            data={stateDataPomoTypes}
-            numColumns={3}
-            keyExtractor={item => item.id.toString()}
-            columnWrapperStyle={{
-              justifyContent: "center",
-            }}
-            renderItem={({ item }) => (
-              <>
+          <View style={{ flex: 1 }}>
+            <AutoDragSortableView
+              dataSource={stateDataPomoTypes}
+              parentWidth={parentWidth}
+              childrenWidth={childrenWidth}
+              childrenHeight={childrenHeight}
+              sortable={deletePomoMode}
+              keyExtractor={item => item.id.toString()}
+              marginChildrenRight={6}
+              marginChildrenLeft={6}
+              renderHeaderView={<View style={{ height: 10 }} />}
+              renderBottomView={<View style={{ height: 100 }} />}
+              delayLongPress={150}
+              onDataChange={newData => {
+                setStateDataPomoTypes(newData);
+                setStorage(pomoTypesSK, newData);
+              }}
+              renderItem={item => (
                 <PomodoroModal
                   deleteMode={deletePomoMode}
                   handleDelete={() => {
                     setShouldBeDeleted([...shouldBeDeleted, item.id]);
                     setSomethingDeleted(true);
+                  }}
+                  handleCancelDelete={() => {
+                    setShouldBeDeleted(
+                      shouldBeDeleted.filter(i => i != item.id)
+                    );
+                    if (shouldBeDeleted.length == 0) {
+                      setSomethingDeleted(false);
+                    }
                   }}
                   onLongPress={() => setDeletePomoMode(true)}
                   item={item}
@@ -150,13 +174,41 @@ export default function AppPicker({
                     setTimeout(() => setSelectPomoVisible(false), 1);
                   }}
                   shouldBeDeleted={shouldBeDeleted.includes(item.id)}
+                  width={childrenWidth}
                 />
-              </>
-            )}
-            ListHeaderComponent={() => <View style={{ height: 4 }} />}
-            ListFooterComponent={() => <View />}
-            ListFooterComponentStyle={{ height: 100 }}
-          />
+              )}
+            />
+          </View>
+          {/* // <FlatList
+          //   data={stateDataPomoTypes}
+          //   numColumns={3}
+          //   keyExtractor={item => item.id.toString()}
+          //   columnWrapperStyle={{
+          //     justifyContent: "center",
+          //   }}
+          //   renderItem={({ item }) => (
+          //     <>
+          //       <PomodoroModal
+          //         deleteMode={deletePomoMode}
+          //         handleDelete={() => {
+          //           setShouldBeDeleted([...shouldBeDeleted, item.id]);
+          //           setSomethingDeleted(true);
+          //         }}
+          //         onLongPress={() => setDeletePomoMode(true)}
+          //         item={item}
+          //         onPress={() => {
+          //           onSelectItem(item);
+          //           onSelectedPomo(item);
+          //           setTimeout(() => setSelectPomoVisible(false), 1);
+          //         }}
+          //         shouldBeDeleted={shouldBeDeleted.includes(item.id)}
+          //       />
+          //     </>
+          //   )}
+          //   ListHeaderComponent={() => <View style={{ height: 4 }} />}
+          //   ListFooterComponent={() => <View />}
+          //   ListFooterComponentStyle={{ height: 100 }}
+          // /> */}
           {deletePomoMode ? (
             <AppTextButton
               style={[
@@ -275,6 +327,7 @@ export default function AppPicker({
                     aspectRatio: 1 / 1,
                   }}
                   initialSelectedItem={selectedIcon}
+                  deletableItems
                   handleDelete={id => {
                     const newData = createPomoDataIconsState.filter(
                       i => i.id != id
@@ -284,37 +337,22 @@ export default function AppPicker({
                   }}
                 />
                 {!keyboardVisible && (
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      justifyContent: "space-around",
-                      backgroundColor: colors.transp,
-                      position: "absolute",
-                      // bottom: 15,
-                      top: "83%",
-                      alignSelf: "center",
-                      width: "100%",
+                  <AppTextButton
+                    style={[
+                      styles.importIconButton,
+                      {
+                        position: "absolute",
+                        bottom: 8,
+                        right: 8,
+                      },
+                    ]}
+                    iconName="file-outline"
+                    onPress={() => {
+                      setSelectIconVisible(true);
                     }}
                   >
-                    <AppTextButton
-                      style={[styles.importIconButton, { opacity: 0.3 }]}
-                      iconName="file-outline"
-                      onPress={() => {
-                        console.log("import from gallery");
-                      }}
-                    >
-                      Gallery
-                    </AppTextButton>
-                    <AppTextButton
-                      style={styles.importIconButton}
-                      iconName="file-outline"
-                      onPress={() => {
-                        setSelectIconVisible(true);
-                      }}
-                    >
-                      More
-                    </AppTextButton>
-                  </View>
+                    More
+                  </AppTextButton>
                 )}
               </View>
               <View
