@@ -39,17 +39,26 @@ function PomodoroDrawer({
               borderColor: colors.primary, //? item.pomoType.icon.backgroundColor + "C5",
             }
           : {
-              borderWidth: viewed ? 3 : 0,
-              borderColor: item.pomoType.icon.backgroundColor,
+              // borderWidth: viewed ? 3 : 0,
+              // borderColor: item.pomoType.icon.backgroundColor,
             },
         {
-          backgroundColor: viewed
-            ? pSBC(0.2, item.pomoType.icon.backgroundColor)
-            : pSBC(0.4, item.pomoType.icon.backgroundColor),
+          backgroundColor: pSBC(0.4, item.pomoType.icon.backgroundColor),
+          // backgroundColor: viewed
+          //   ? pSBC(0.2, item.pomoType.icon.backgroundColor)
+          //   : pSBC(0.4, item.pomoType.icon.backgroundColor),
         },
       ]}
       onPress={() => onPress()}
     >
+      {viewed && (
+        <Icon
+          name="eye"
+          color={colors.grey}
+          style={{ position: "absolute", left: 4, top: 0 }}
+          size={35}
+        />
+      )}
       <PomoIcon name={item.pomoType.icon.name} size={60} />
       <View style={{ width: "80%", alignItems: "center" }}>
         <AppText style={[styles.homeTitle, styles.text]}>
@@ -80,57 +89,90 @@ function PomodoroEdit({ iconName, backgroundColor }) {
 
 function PomodoroModal({
   item,
-  onPress = () => null,
+  onPress = () => console.log("handle onPress"),
   deleteMode = false,
   handleDelete = () => console.log("handle delete"),
-  onLongPress = () => null,
+  handleCancelDelete = () => console.log("handle CancelDelete"),
+  onLongPress = () => console.log("handle onLongPress"),
   shouldBeDeleted = false,
+  width = 100,
 }) {
   return (
-    <View style={styles.modalContainer}>
-      <TouchableOpacity
-        style={[
-          styles.modalTouchableContainer,
-          shadow,
-          {
-            backgroundColor: shouldBeDeleted
-              ? pSBC(0.9, pSBC(-0.2, item.icon.backgroundColor))
-              : item.icon.backgroundColor,
-          },
-        ]}
-        onPress={!deleteMode ? onPress : () => null}
-        onLongPress={onLongPress}
-        activeOpacity={deleteMode ? 1 : 0.4}
+    <TouchableOpacity
+      style={[
+        styles.modalTouchableContainer,
+        shadow,
+        {
+          backgroundColor: shouldBeDeleted
+            ? pSBC(0.9, pSBC(-0.2, item.icon.backgroundColor))
+            : item.icon.backgroundColor,
+          width,
+        },
+      ]}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      activeOpacity={deleteMode ? 1 : 0.4}
+      disabled={deleteMode}
+    >
+      <PomoIcon name={item.icon.name} size={90} />
+      <View
+        style={{ justifyContent: "center", height: 40, marginHorizontal: 10 }}
       >
-        <PomoIcon name={item.icon.name} size={90} />
-        <View style={{ justifyContent: "center", flex: 1 }}>
-          <AppText style={styles.modalName} numberOfLines={2}>
-            {item.name}
-          </AppText>
-        </View>
-      </TouchableOpacity>
-      {deleteMode && !shouldBeDeleted && item.id != 0 && (
-        <AppButton
-          onPress={handleDelete}
-          style={styles.deleteButton}
-          iconName="close"
-          iconColor={colors.white}
-          iconBackgroundColor={colors.grey}
-          iconStyle={shadow}
-          iconSize={32}
-          roundFeedback
-        />
-      )}
-    </View>
+        <AppText style={styles.modalName} numberOfLines={2}>
+          {item.name}
+        </AppText>
+      </View>
+      {deleteMode &&
+        (!shouldBeDeleted && item.id != 0 ? (
+          <>
+            <AppButton
+              onPress={handleDelete}
+              style={styles.deleteButton}
+              iconName="close"
+              iconColor={colors.white}
+              iconBackgroundColor={colors.grey}
+              iconStyle={shadow}
+              iconSize={32}
+              roundFeedback
+            />
+            <AppButton
+              onPress={() => console.log("edit this")}
+              style={styles.editButton}
+              iconName="pencil"
+              iconColor={colors.darkGrey}
+              iconSize={30}
+            />
+          </>
+        ) : (
+          <AppButton
+            onPress={handleCancelDelete}
+            style={styles.deleteButton}
+            iconName="keyboard-backspace"
+            iconColor={colors.white}
+            iconBackgroundColor={colors.grey}
+            iconStyle={shadow}
+            iconSize={32}
+            roundFeedback
+          />
+        ))}
+    </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
+  editButton: {
+    position: "absolute",
+    zIndex: 100,
+    alignSelf: "center",
+    top: 5,
+    left: 5,
+    elevation: 10,
+  },
   deleteButton: {
     position: "absolute",
     zIndex: 100,
     top: -7,
-    left: -7,
+    right: -7,
     elevation: 10,
   },
   text: {
@@ -139,20 +181,15 @@ const styles = StyleSheet.create({
   homeTitle: {
     fontSize: 14,
   },
-  modalContainer: {
-    width: "30%",
-    margin: 4,
-  },
   modalTouchableContainer: {
     flex: 1,
-    padding: 10,
-    paddingVertical: 18,
+    // padding: 10,
+    paddingVertical: 10,
     alignItems: "center",
     borderRadius: 15,
     zIndex: 1,
   },
   modalName: {
-    marginTop: 5,
     color: colors.lightGrey,
     textAlign: "center",
     fontSize: 15,
