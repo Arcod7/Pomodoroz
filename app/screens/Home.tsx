@@ -23,9 +23,10 @@ import {
 import { readStorage, setStorage } from "../config/storageAPI";
 import { getActiveItem, getSyncDailyData } from "../config/data/data";
 import AppTask from "../components/AppTask";
-import PomoHour from "../components/PomoHour";
+// import PomoHour from "../components/PomoHour";
 import Icon from "../components/Icon";
 import { dailyPomosSK, pomoTypesSK } from "../config/data/storageKeys";
+import DraggableFlatList from "react-native-draggable-flatlist";
 
 const separatorWidth = 0;
 const itemWidth = screenWidth + separatorWidth;
@@ -50,7 +51,7 @@ export default function Home({
       setTimeout(() => {
         setTasksRefreshing(false);
       }, 1),
-        10;
+        1;
     });
   }
 
@@ -178,8 +179,9 @@ export default function Home({
                       newPomo.pomoTypeId = newPomoType.id;
 
                       dailyData[newPomo.id] = newPomo;
-                      resyncDailyData();
+
                       setCurrentItemViewed(newPomo);
+                      setTimeout(resyncDailyData, 1500);
                     }}
                     storedPomoTypes={storedPomoTypes}
                     storedIcons={storedIcons}
