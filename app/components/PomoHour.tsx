@@ -1,83 +1,94 @@
 import React, { useEffect, useState } from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import colors from "../config/colors";
 import {
-  getWidthFromHours,
+  currentHour,
   isItTheCurrentPomo,
   renderLeftHour,
   renderRightHour,
 } from "../config/date";
 import AppText from "./AppText";
 
-export default function PomoHour({ hour = "", onPress = () => null }) {
-  const [barWidth, setBarWidth] = useState("100%");
-  const [barColor, setBarColor] = useState(colors.primary);
+const getWidthFromHours = (pomoHour: string) => {
+  let minutes = parseInt(currentHour().slice(-2));
+  if (parseInt(pomoHour.slice(-2)) != 0) {
+    minutes -= 30;
+  }
+  const width = (minutes / 25) * 100;
+  // console.log(width);
+  const newBar = {
+    width: width == 0 ? "1%" : width > 100 ? "100%" : width + "%",
+    color: width > 100 || width < 0 ? colors.green : colors.primary,
+  };
+  return newBar;
+};
 
-  const active = isItTheCurrentPomo(hour);
+export default function PomoHour({ hour = "" }) {
+  const [bar, setBar] = useState({ width: "100%", color: colors.primary });
+  const [active, setActive] = useState(false);
 
   useEffect(() => {
     if (active) {
       const interval = setInterval(() => {
-        const { newBarWidth, newBarColor } = getWidthFromHours(
-          renderLeftHour(hour)
-        );
-        setBarWidth(newBarWidth);
-        setBarColor(newBarColor);
-      }, 5000);
+        var previousTime = "";
+        if (previousTime != currentHour()) {
+          setBar(getWidthFromHours(renderLeftHour(hour)));
+        }
+        previousTime = currentHour();
+      }, 1000);
       return () => {
         clearInterval(interval);
       };
     }
   }, [active]);
-  useEffect(() => {
-    if (active) {
-      setBarWidth(getWidthFromHours(renderLeftHour(hour)).newBarWidth);
-    }
-  }, [active]);
 
   useEffect(() => {
-    // console.log(hour);
+    if (isItTheCurrentPomo(hour)) {
+      setActive(true);
+      setBar(getWidthFromHours(renderLeftHour(hour)));
+    } else {
+      setActive(false);
+    }
+
     //? we can animate when the currentItemViwed changes !
   }, [hour]);
 
   return (
-    <TouchableOpacity style={styles.container} onPress={onPress}>
+    <View style={styles.container}>
+      <AppText style={styles.text}>{renderLeftHour(hour)}</AppText>
       <View
         style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
+          backgroundColor: colors.secondarySoft,
+          height: 10,
+          width: active ? "100%" : 10,
+          borderRadius: 3,
+          marginHorizontal: 15,
         }}
       >
-        <AppText style={styles.text}>{renderLeftHour(hour)}</AppText>
-        <View
-          style={{
-            backgroundColor: colors.secondarySoft,
-            height: 10,
-            width: "60%",
-            borderRadius: 3,
-          }}
-        >
-          {active && (
-            <View
-              style={{
-                backgroundColor: barColor,
-                height: "100%",
-                width: barWidth,
-                borderRadius: 3,
-              }}
-            />
-          )}
-        </View>
-        <AppText style={styles.text}>{renderRightHour(hour)}</AppText>
+        {active && (
+          <View
+            style={{
+              backgroundColor: bar.color,
+              height: "100%",
+              width: bar.width,
+              borderRadius: 3,
+            }}
+          />
+        )}
       </View>
-    </TouchableOpacity>
+      <AppText style={styles.text}>{renderRightHour(hour)}</AppText>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     marginBottom: 10,
+    paddingHorizontal: 85,
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
   },
   text: {
     color: colors.secondary,
