@@ -1,6 +1,12 @@
 import React, { useRef, useState } from "react";
-import { TextInput, TouchableWithoutFeedback, View } from "react-native";
-import { Button, Checkbox, Dialog, Portal, Snackbar } from "react-native-paper";
+import {
+  TextInput,
+  Touchable,
+  TouchableNativeFeedback,
+  TouchableWithoutFeedback,
+  View,
+} from "react-native";
+import { Button, Dialog, Portal, Snackbar } from "react-native-paper";
 import colors from "../config/colors";
 import AppButton from "./AppButton";
 import AppText from "./AppText";
@@ -47,15 +53,28 @@ export default function AppTask({
         onPress={handleButton}
         iconStyle={{ opacity: done ? 0.4 : 0.9 }}
       />
-      <TouchableWithoutFeedback
-        onLongPress={() => {
+      <TouchableNativeFeedback
+        onPress={() => {
           setTextInput(text);
           setModifyVisible(true);
         }}
       >
-        <View style={{ paddingVertical: 5, padding: 3, width: "77%" }}>
-          <AppText style={{ fontSize: 16, opacity: done ? 0.4 : 0.9 }}>
-            {/* {id}{" "} */}
+        <View
+          style={{
+            paddingVertical: 8,
+            padding: 3,
+            height: "100%",
+            width: "77%",
+          }}
+        >
+          <AppText
+            style={{
+              fontSize: 16,
+              opacity: done ? 0.4 : 0.9,
+              // textAlignVertical: "center",
+            }}
+          >
+            {/* {id}  */}
             {text}
           </AppText>
           <Portal>
@@ -76,7 +95,13 @@ export default function AppTask({
               <Dialog.Actions>
                 <Button
                   color={colors.secondary}
-                  disabled={!!!textInput}
+                  onPress={() => setModifyVisible(false)}
+                >
+                  Annuler
+                </Button>
+                <Button
+                  color={colors.secondary}
+                  disabled={!!!textInput || textInput == text}
                   onPress={() => {
                     setModifyVisible(false);
                     onChangeText(textInput);
@@ -88,7 +113,7 @@ export default function AppTask({
             </Dialog>
           </Portal>
         </View>
-      </TouchableWithoutFeedback>
+      </TouchableNativeFeedback>
       <AppButton
         iconName="close"
         iconSize={40}
