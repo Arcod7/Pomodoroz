@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { TextInput } from "react-native-paper";
 import colors from "../config/colors";
+import AppText from "./AppText";
 import Icon from "./Icon";
 
 export default function SelectableItemList({
@@ -18,6 +19,7 @@ export default function SelectableItemList({
   isColors = false,
   iconSelection = false,
   handleDelete = () => null,
+  deletableItems = false,
   setState = () => null,
   selectedColor = colors.secondaryLight,
   initialSelectedItem = { id: 0, content: "dumbell", selected: false },
@@ -26,8 +28,8 @@ export default function SelectableItemList({
   const [dataToRender, setDataToRender] = useState(
     iconSelection ? data.slice(0, initialTotalItems) : data
   );
+  const [renderingNewData, setRenderingNewData] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [totalItems, setTotalItems] = useState(initialTotalItems);
   const [query, setQuery] = useState(""); //? hold the search text
   function refreshList() {
     setRefreshing(true);
@@ -55,9 +57,11 @@ export default function SelectableItemList({
     setQuery(text);
   };
   useEffect(() => {
-    setTimeout(() => {
-      selectItem(initialSelectedItem);
-    }, 10);
+    setTimeout(() => selectItem(initialSelectedItem), 10);
+    if (iconSelection) {
+      setRenderingNewData(true);
+      setTimeout(() => setRenderingNewData(false), 2000);
+    }
   }, []);
 
   useEffect(() => {
@@ -127,16 +131,22 @@ export default function SelectableItemList({
               },
             ]}
             onPress={() => selectItem(item)}
-            onLongPress={() =>
-              Alert.alert("Voulez-vous vraiment supprimer cette icône ?", "", [
-                {
-                  text: "Supprimer",
-                  onPress: () => handleDelete(item.id),
-                  style: "destructive",
-                },
-                { text: "Annuler" },
-              ])
-            }
+            onLongPress={() => {
+              if (deletableItems) {
+                Alert.alert(
+                  "Voulez-vous vraiment supprimer cette icône ?",
+                  "",
+                  [
+                    {
+                      text: "Supprimer",
+                      onPress: () => handleDelete(item.id),
+                      style: "destructive",
+                    },
+                    { text: "Annuler" },
+                  ]
+                );
+              }
+            }}
           >
             {isIcons && (
               <Icon name={item.content} size={50} color={colors.black} />
@@ -157,14 +167,31 @@ export default function SelectableItemList({
         showsHorizontalScrollIndicator={!isColors}
         onEndReached={() => {
           if (iconSelection && !!!query) {
+            setRenderingNewData(true);
             let newItemsNumber = 100;
-            setDataToRender(data.slice(0, totalItems + newItemsNumber));
-            setTotalItems(totalItems + newItemsNumber);
+            setDataToRender(
+              data.slice(0, dataToRender.length + newItemsNumber)
+            );
+            setTimeout(() => setRenderingNewData(false), 10);
           }
         }}
         onEndReachedThreshold={0.5}
         ListFooterComponent={() => (
-          <View style={isIcons ? { width: "100%", height: 70 } : {}} />
+          <>
+            {renderingNewData && (
+              <View
+                style={{
+                  height: 100,
+                  width: "100%",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
+                <Icon name="loading" size={70} color={colors.black} />
+              </View>
+            )}
+            {isIcons && <View style={{ width: "100%", height: 70 }} />}
+          </>
         )}
       />
     </View>
