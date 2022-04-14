@@ -36,17 +36,17 @@ function PomodoroDrawer({
         active
           ? {
               borderWidth: 3,
-              borderColor: colors.primary, //? item.pomoType.icon.backgroundColor + "C5",
+              borderColor: colors.primary, //? item.pomoType.backgroundColor + "C5",
             }
           : {
               // borderWidth: viewed ? 3 : 0,
-              // borderColor: item.pomoType.icon.backgroundColor,
+              // borderColor: item.pomoType.backgroundColor,
             },
         {
-          backgroundColor: pSBC(0.4, item.pomoType.icon.backgroundColor),
+          backgroundColor: pSBC(0.4, item.pomoType.backgroundColor),
           // backgroundColor: viewed
-          //   ? pSBC(0.2, item.pomoType.icon.backgroundColor)
-          //   : pSBC(0.4, item.pomoType.icon.backgroundColor),
+          //   ? pSBC(0.2, item.pomoType.backgroundColor)
+          //   : pSBC(0.4, item.pomoType.backgroundColor),
         },
       ]}
       onPress={() => onPress()}
@@ -59,7 +59,7 @@ function PomodoroDrawer({
           size={35}
         />
       )}
-      <PomoIcon name={item.pomoType.icon.name} size={60} />
+      <PomoIcon name={item.pomoType.iconName} size={60} />
       <View style={{ width: "80%", alignItems: "center" }}>
         <AppText style={[styles.homeTitle, styles.text]}>
           {item.pomoType.name}
@@ -105,8 +105,8 @@ function PomodoroModal({
         shadow,
         {
           backgroundColor: shouldBeDeleted
-            ? pSBC(0.9, pSBC(-0.2, item.icon.backgroundColor))
-            : item.icon.backgroundColor,
+            ? pSBC(0.9, pSBC(-0.2, item.backgroundColor))
+            : item.backgroundColor,
           width,
         },
       ]}
@@ -115,7 +115,7 @@ function PomodoroModal({
       activeOpacity={deleteMode ? 1 : 0.4}
       disabled={deleteMode}
     >
-      <PomoIcon name={item.icon.name} size={90} />
+      <PomoIcon name={item.iconName} size={90} />
       <View
         style={{ justifyContent: "center", height: 40, marginHorizontal: 10 }}
       >

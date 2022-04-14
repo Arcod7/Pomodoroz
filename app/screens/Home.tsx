@@ -198,7 +198,7 @@ export default function Home({
                 <View
                   style={{
                     flex: 1,
-                    backgroundColor: item.pomoType.icon.backgroundColor + "28",
+                    backgroundColor: item.pomoType.backgroundColor + "28",
                   }}
                 >
                   <FlatList
@@ -243,7 +243,7 @@ export default function Home({
                       }
                       style={{
                         backgroundColor:
-                          bigItem.pomoType.icon.backgroundColor + "90",
+                          bigItem.pomoType.backgroundColor + "90",
                       }}
                       titleStyle={{
                         color: colors.black,
@@ -313,7 +313,7 @@ export default function Home({
               show={dailyData.find(i => i.id === currentItemViewed.id - 1)}
               iconName={
                 dailyData.find(i => i.id === currentItemViewed.id - 1)?.pomoType
-                  .icon.name
+                  .iconName
               }
             />
             <FAB
@@ -333,7 +333,7 @@ export default function Home({
               show={dailyData.find(i => i.id === currentItemViewed.id + 1)}
               iconName={
                 dailyData.find(i => i.id === currentItemViewed.id + 1)?.pomoType
-                  .icon.name
+                  .iconName
               }
             />
           </View>

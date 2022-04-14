@@ -6,7 +6,8 @@ import iconNames from "../iconNames";
 
 type pomoType = {
   id: number;
-  icon: { name: string; backgroundColor: string };
+  iconName: string;
+  backgroundColor: string;
   name: string;
   tasks: [{ done: boolean; id: number; text: string }];
   doneTaskNumber: number;
@@ -30,53 +31,54 @@ type resetDataPomos = [
 const NothingToDoPomo: Object = {
   id: 0,
   name: "Nothing",
-  icon: { backgroundColor: colors.grey, name: "timer-sand-empty" },
+  iconName: "timer-sand-empty",
+  backgroundColor: colors.grey,
   tasks: [],
   doneTaskNumber: 0,
 };
 
-const initialExempleDataPomoTypes = [
-  {
-    name: "Sport",
-    icon: { backgroundColor: colors.red, name: "dumbbell" },
-  },
-  {
-    name: "Douche",
-    icon: { backgroundColor: colors.purple, name: "shower-head" },
-  },
-  {
-    name: "Piano",
-    icon: { backgroundColor: colors.blue, name: "piano" },
-  },
-  {
-    name: "Minecraft",
-    icon: { backgroundColor: colors.green, name: "cube-outline" },
-  },
-  {
-    name: "Programmation",
-    icon: {
-      backgroundColor: colors.orange,
-      name: "desktop-mac-dashboard",
-    },
-  },
-  {
-    name: "Minecraft",
-    icon: { backgroundColor: colors.green, name: "cube-outline" },
-  },
-];
+// const initialExempleDataPomoTypes = [
+//   {
+//     name: "Sport",
+//     icon: { backgroundColor: colors.red, name: "dumbbell" },
+//   },
+//   {
+//     name: "Douche",
+//     icon: { backgroundColor: colors.purple, name: "shower-head" },
+//   },
+//   {
+//     name: "Piano",
+//     icon: { backgroundColor: colors.blue, name: "piano" },
+//   },
+//   {
+//     name: "Minecraft",
+//     icon: { backgroundColor: colors.green, name: "cube-outline" },
+//   },
+//   {
+//     name: "Programmation",
+//     icon: {
+//       backgroundColor: colors.orange,
+//       name: "desktop-mac-dashboard",
+//     },
+//   },
+//   {
+//     name: "Minecraft",
+//     icon: { backgroundColor: colors.green, name: "cube-outline" },
+//   },
+// ];
 
-const exempleDataPomoTypes = new Array(NothingToDoPomo);
-initialExempleDataPomoTypes
-  // .slice(0, 15)
-  .forEach((content, id) =>
-    exempleDataPomoTypes.push({
-      id: id + 1,
-      icon: content.icon,
-      name: content.name,
-      tasks: [],
-      doneTaskNumber: 0,
-    })
-  );
+// const exempleDataPomoTypes = new Array(NothingToDoPomo);
+// initialExempleDataPomoTypes
+//   // .slice(0, 15)
+//   .forEach((content, id) =>
+//     exempleDataPomoTypes.push({
+//       id: id + 1,
+//       icon: content.icon,
+//       name: content.name,
+//       tasks: [],
+//       doneTaskNumber: 0,
+//     })
+//   );
 
 const resetPomoTypes = new Array(NothingToDoPomo);
 
@@ -187,7 +189,7 @@ const getSyncDailyData = (dailyData, pomoTypes) =>
   }));
 
 export {
-  exempleDataPomoTypes,
+  // exempleDataPomoTypes,
   resetPomoTypes,
   resetDayDataPomos,
   resetDataPomos,

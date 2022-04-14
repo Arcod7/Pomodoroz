@@ -8,7 +8,6 @@ import {
 } from "react-native";
 import { TextInput } from "react-native-paper";
 import colors from "../config/colors";
-import AppText from "./AppText";
 import Icon from "./Icon";
 
 export default function SelectableItemList({
