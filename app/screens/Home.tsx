@@ -181,7 +181,7 @@ export default function Home({
                       dailyData[newPomo.id] = newPomo;
 
                       setCurrentItemViewed(newPomo);
-                      setTimeout(resyncDailyData, 1500);
+                      setTimeout(resyncDailyData, 300);
                     }}
                     storedPomoTypes={storedPomoTypes}
                     storedIcons={storedIcons}
