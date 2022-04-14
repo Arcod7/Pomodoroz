@@ -93,6 +93,7 @@ function PomodoroModal({
   deleteMode = false,
   handleDelete = () => console.log("handle delete"),
   handleCancelDelete = () => console.log("handle CancelDelete"),
+  handleEdit = () => console.log("edit this"),
   onLongPress = () => console.log("handle onLongPress"),
   shouldBeDeleted = false,
   width = 100,
@@ -123,7 +124,8 @@ function PomodoroModal({
         </AppText>
       </View>
       {deleteMode &&
-        (!shouldBeDeleted && item.id != 0 ? (
+        item.id != 0 &&
+        (!shouldBeDeleted ? (
           <>
             <AppButton
               onPress={handleDelete}
@@ -135,13 +137,9 @@ function PomodoroModal({
               iconSize={32}
               roundFeedback
             />
-            <AppButton
-              onPress={() => console.log("edit this")}
-              style={styles.editButton}
-              iconName="pencil"
-              iconColor={colors.darkGrey}
-              iconSize={30}
-            />
+            <TouchableOpacity onPress={handleEdit} style={styles.editButton}>
+              <Icon name="pencil" color={colors.darkGrey} size={30} />
+            </TouchableOpacity>
           </>
         ) : (
           <AppButton

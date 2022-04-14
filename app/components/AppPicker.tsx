@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-  FlatList,
   StyleSheet,
   TouchableNativeFeedback,
   View,
@@ -26,6 +25,7 @@ import pSBC from "shade-blend-color";
 import ModalContainer from "./ModalContainer";
 import { iconsStoredSK, pomoTypesSK } from "../config/data/storageKeys";
 import { AutoDragSortableView } from "react-native-drag-sort";
+import { renderRightHour } from "../config/date";
 
 const { width } = Dimensions.get("window");
 const parentWidth = width;
@@ -42,8 +42,12 @@ export default function AppPicker({
   resyncDailyData,
 }) {
   const [selectPomoVisible, setSelectPomoVisible] = useState(false);
-  const [createPomoVisible, setCreatePomoVisible] = useState(false);
+  const [createOrModifyPomoVisible, setCreateOrModifyPomoVisible] =
+    useState(false);
+  const [modify, setModify] = useState(false);
   const [selectIconVisible, setSelectIconVisible] = useState(false);
+
+  const [idItemModified, setIdItemModified] = useState(0);
 
   const [selectedItem, onSelectItem] = useState(pomo.pomoType);
   const [text, setText] = React.useState("");
@@ -128,22 +132,24 @@ export default function AppPicker({
 
       <Modal isVisible={selectPomoVisible} animationOutTiming={500}>
         <ModalContainer
-          title="Select a Pomo"
+          title={
+            "Select Pomo " + pomo.hour + " - " + renderRightHour(pomo.hour)
+          }
           onClosePress={() => {
             setDeletePomoMode(false);
             setSelectPomoVisible(false);
           }}
         >
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, padding: 5 }}>
             <AutoDragSortableView
               dataSource={stateDataPomoTypes}
               parentWidth={parentWidth}
-              childrenWidth={childrenWidth}
+              childrenWidth={childrenWidth - 1}
               childrenHeight={childrenHeight}
               sortable={deletePomoMode}
               keyExtractor={item => item.id.toString()}
-              marginChildrenRight={6}
-              marginChildrenLeft={6}
+              marginChildrenRight={5}
+              marginChildrenLeft={5}
               renderHeaderView={<View style={{ height: 10 }} />}
               renderBottomView={<View style={{ height: 100 }} />}
               delayLongPress={150}
@@ -166,6 +172,26 @@ export default function AppPicker({
                       setSomethingDeleted(false);
                     }
                   }}
+                  handleEdit={() => {
+                    readStorage(iconsStoredSK).then(dataStored => {
+                      setCreatePomoDataIconsState(dataStored);
+                      setSelectedIcon(
+                        dataStored.find(icon => icon.content == item.icon.name)
+                      );
+                    });
+                    setSelectedColor(
+                      createPomoDataColors.find(
+                        itemColor =>
+                          itemColor.content == item.icon.backgroundColor
+                      )
+                    );
+                    setText(item.name);
+                    setTimeout(() => {
+                      setCreateOrModifyPomoVisible(true);
+                      setModify(true);
+                      setIdItemModified(item.id);
+                    }, 5);
+                  }}
                   onLongPress={() => setDeletePomoMode(true)}
                   item={item}
                   onPress={() => {
@@ -179,36 +205,6 @@ export default function AppPicker({
               )}
             />
           </View>
-          {/* // <FlatList
-          //   data={stateDataPomoTypes}
-          //   numColumns={3}
-          //   keyExtractor={item => item.id.toString()}
-          //   columnWrapperStyle={{
-          //     justifyContent: "center",
-          //   }}
-          //   renderItem={({ item }) => (
-          //     <>
-          //       <PomodoroModal
-          //         deleteMode={deletePomoMode}
-          //         handleDelete={() => {
-          //           setShouldBeDeleted([...shouldBeDeleted, item.id]);
-          //           setSomethingDeleted(true);
-          //         }}
-          //         onLongPress={() => setDeletePomoMode(true)}
-          //         item={item}
-          //         onPress={() => {
-          //           onSelectItem(item);
-          //           onSelectedPomo(item);
-          //           setTimeout(() => setSelectPomoVisible(false), 1);
-          //         }}
-          //         shouldBeDeleted={shouldBeDeleted.includes(item.id)}
-          //       />
-          //     </>
-          //   )}
-          //   ListHeaderComponent={() => <View style={{ height: 4 }} />}
-          //   ListFooterComponent={() => <View />}
-          //   ListFooterComponentStyle={{ height: 100 }}
-          // /> */}
           {deletePomoMode ? (
             <AppTextButton
               style={[
@@ -241,7 +237,7 @@ export default function AppPicker({
                   setSelectedIcon(dataStored[0]);
                 });
                 setText("");
-                setTimeout(() => setCreatePomoVisible(true), 5);
+                setTimeout(() => setCreateOrModifyPomoVisible(true), 5);
               }}
               iconName="plus"
             >
@@ -250,7 +246,7 @@ export default function AppPicker({
           )}
         </ModalContainer>
         <Modal
-          isVisible={createPomoVisible}
+          isVisible={createOrModifyPomoVisible}
           backdropColor={selectedColor.content}
           backdropOpacity={0.6}
           animationIn="zoomInDown"
@@ -261,8 +257,8 @@ export default function AppPicker({
           backdropTransitionOutTiming={600}
         >
           <ModalContainer
-            title="Create a Pomo"
-            onClosePress={() => setCreatePomoVisible(false)}
+            title={modify ? "Modify this Pomo" : "Create a Pomo"}
+            onClosePress={() => setCreateOrModifyPomoVisible(false)}
           >
             <View style={styles.containerCreatePomo}>
               <TextInput
@@ -305,7 +301,6 @@ export default function AppPicker({
                   />
                 }
               />
-
               <View
                 style={[styles.containerSelectIcon, styles.containerSelect]}
               >
@@ -367,7 +362,6 @@ export default function AppPicker({
                   data={createPomoDataColors}
                   itemStyle={{
                     borderRadius: 10,
-                    alignItems: "center",
                     margin: 3,
                     justifyContent: "center",
                     alignItems: "center",
@@ -377,39 +371,58 @@ export default function AppPicker({
                   initialSelectedItem={selectedColor}
                 />
               </View>
-            </View>
-
-            <AppTextButton
-              style={[
-                styles.addButton,
-                {
-                  position: "relative",
-                  bottom: 5,
-                  marginBottom: 10,
-                },
-              ]}
-              textStyle={styles.addButtonText}
-              onPress={() => {
-                const newData = [
-                  ...stateDataPomoTypes,
-                  {
-                    id: getNewId(stateDataPomoTypes),
-                    icon: {
-                      backgroundColor: selectedColor.content,
-                      name: selectedIcon.content,
+              {!keyboardVisible && (
+                <AppTextButton
+                  style={[
+                    styles.addButton,
+                    {
+                      position: "relative",
+                      bottom: 0,
+                      marginBottom: 5,
                     },
-                    name: text,
-                    tasks: [],
-                  },
-                ];
-                setStateDataPomoTypes(newData);
-                setStorage(pomoTypesSK, newData);
-                setCreatePomoVisible(false);
-              }}
-              iconName="plus"
-            >
-              Create this Pomo
-            </AppTextButton>
+                  ]}
+                  textStyle={styles.addButtonText}
+                  onPress={() => {
+                    var newData = stateDataPomoTypes;
+                    if (modify) {
+                      newData = newData.map(item =>
+                        item.id == idItemModified
+                          ? {
+                              ...item,
+                              icon: {
+                                backgroundColor: selectedColor.content,
+                                name: selectedIcon.content,
+                              },
+                              name: text,
+                            }
+                          : item
+                      );
+                      setModify(false);
+                      setTimeout(() => resyncDailyData(), 200);
+                    } else {
+                      newData = [
+                        ...newData,
+                        {
+                          id: getNewId(stateDataPomoTypes),
+                          icon: {
+                            backgroundColor: selectedColor.content,
+                            name: selectedIcon.content,
+                          },
+                          name: text,
+                          tasks: [],
+                        },
+                      ];
+                    }
+                    setStateDataPomoTypes(newData);
+                    setStorage(pomoTypesSK, newData);
+                    setCreateOrModifyPomoVisible(false);
+                  }}
+                  iconName={modify ? "pencil" : "plus"}
+                >
+                  {modify ? "Modify" : "Create this Pomo"}
+                </AppTextButton>
+              )}
+            </View>
           </ModalContainer>
           <Modal isVisible={selectIconVisible}>
             <ModalContainer
