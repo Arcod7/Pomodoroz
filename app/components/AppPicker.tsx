@@ -113,15 +113,15 @@ export default function AppPicker({
             styles.container,
             shadow,
             {
-              backgroundColor: pSBC(0.65, pomo.pomoType.icon.backgroundColor),
+              backgroundColor: pSBC(0.65, pomo.pomoType.backgroundColor),
               borderWidth: active ? 3 : 0,
               borderColor: colors.primary,
             },
           ]}
         >
           <PomodoroEdit
-            iconName={selectedItem.icon.name}
-            backgroundColor={selectedItem.icon.backgroundColor}
+            iconName={selectedItem.iconName}
+            backgroundColor={selectedItem.backgroundColor}
           />
           <AppText style={styles.text} adjustsFontSizeToFit>
             {selectedItem.name}
@@ -130,7 +130,14 @@ export default function AppPicker({
         </View>
       </TouchableNativeFeedback>
 
-      <Modal isVisible={selectPomoVisible} animationOutTiming={500}>
+      <Modal
+        isVisible={selectPomoVisible}
+        animationOutTiming={500}
+        onRequestClose={() => {
+          setDeletePomoMode(false);
+          setSelectPomoVisible(false);
+        }}
+      >
         <ModalContainer
           title={
             "Select Pomo " + pomo.hour + " - " + renderRightHour(pomo.hour)
@@ -176,13 +183,12 @@ export default function AppPicker({
                     readStorage(iconsStoredSK).then(dataStored => {
                       setCreatePomoDataIconsState(dataStored);
                       setSelectedIcon(
-                        dataStored.find(icon => icon.content == item.icon.name)
+                        dataStored.find(icon => icon.content == item.iconName)
                       );
                     });
                     setSelectedColor(
                       createPomoDataColors.find(
-                        itemColor =>
-                          itemColor.content == item.icon.backgroundColor
+                        itemColor => itemColor.content == item.backgroundColor
                       )
                     );
                     setText(item.name);
@@ -255,6 +261,9 @@ export default function AppPicker({
           animationOutTiming={600}
           backdropTransitionInTiming={600}
           backdropTransitionOutTiming={600}
+          onRequestClose={() => {
+            setCreateOrModifyPomoVisible(false);
+          }}
         >
           <ModalContainer
             title={modify ? "Modify this Pomo" : "Create a Pomo"}
@@ -389,10 +398,8 @@ export default function AppPicker({
                         item.id == idItemModified
                           ? {
                               ...item,
-                              icon: {
-                                backgroundColor: selectedColor.content,
-                                name: selectedIcon.content,
-                              },
+                              iconName: selectedIcon.content,
+                              backgroundColor: selectedColor.content,
                               name: text,
                             }
                           : item
@@ -404,10 +411,8 @@ export default function AppPicker({
                         ...newData,
                         {
                           id: getNewId(stateDataPomoTypes),
-                          icon: {
-                            backgroundColor: selectedColor.content,
-                            name: selectedIcon.content,
-                          },
+                          iconName: selectedIcon.content,
+                          backgroundColor: selectedColor.content,
                           name: text,
                           tasks: [],
                         },
@@ -424,7 +429,12 @@ export default function AppPicker({
               )}
             </View>
           </ModalContainer>
-          <Modal isVisible={selectIconVisible}>
+          <Modal
+            isVisible={selectIconVisible}
+            onRequestClose={() => {
+              setSelectIconVisible(false);
+            }}
+          >
             <ModalContainer
               title="Select an Icon"
               onClosePress={() => setSelectIconVisible(false)}
