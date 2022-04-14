@@ -1,20 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Alert, AppState, View } from "react-native";
-import { getActiveItem, resetDayDataPomos } from "../config/data/data";
-import { readStorage, setStorage } from "../config/storageAPI";
-import { dailyPomosSK } from "../config/data/storageKeys";
 import {
-  currentCompareHour,
-  currentHour,
-  isItTheCurrentPomo,
-} from "../config/date";
+  getActiveItem,
+  resetDayDataPomos,
+  resetPomoTypes,
+} from "../config/data/data";
+import { readStorage, setStorage } from "../config/storageAPI";
+import { dailyPomosSK, pomoTypesSK } from "../config/data/storageKeys";
+import { currentCompareHour, isItTheCurrentPomo } from "../config/date";
 import { Divider, Menu, Provider } from "react-native-paper";
 import ShowDay from "./ShowDay";
 import colors from "../config/colors";
 import Home from "./Home";
 import AppButton from "../components/AppButton";
 import Drawer from "react-native-drawer";
-import AppText from "../components/AppText";
 import GestureRecognizer from "react-native-swipe-gestures";
 import { deeplyClone } from "../config/utils";
 import PomoHour from "../components/PomoHour";
@@ -22,7 +21,6 @@ import DayProgressionBar from "../components/DayProgressionBar";
 
 //? https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/MaterialCommunityIcons.json
 
-// const resetIconsData = deeplyClone(createPomoDataIcons);
 console.log("\nRefresh");
 
 export default function Navigator({
@@ -41,14 +39,6 @@ export default function Navigator({
   const [compteur, setCompteur] = useState(5);
 
   function whatIsTheCurrentPomo() {
-    // const newData = dailyData;
-    // newData.forEach(item => {
-    //   if (isItTheCurrentPomo(item.hour)) {
-    //     item.active = true;
-    //   } else {
-    //     item.active = false;
-    //   }
-    // });
     setDailyData(
       dailyData.map(item =>
         isItTheCurrentPomo(item.hour)
@@ -65,7 +55,6 @@ export default function Navigator({
       if (previousTime != currentCompareHour()) {
         whatIsTheCurrentPomo();
       }
-      // console.log(previousTime != currentCompareHour());
       previousTime = currentCompareHour();
     }, 1000);
     return () => clearInterval(interval); // This represents the unmount function, in which you need to clear your interval to prevent memory leaks.
@@ -93,7 +82,6 @@ export default function Navigator({
       // console.log("App has come to the foreground!");
     }
     appState.current = nextAppState;
-    // console.log("AppState", appState.current);
   };
   useEffect(() => {
     AppState.addEventListener("change", _handleAppStateChange);
@@ -173,31 +161,6 @@ export default function Navigator({
                 }
               >
                 {/* <Menu.Item
-                      icon="delete"
-                      title="Reset day"
-                      onPress={() => {
-                        resetDailyPomosStorage();
-                        setTimeout(() => whatIsTheCurrentPomo(), 100);
-                        setSettingsMenuVisible(false);
-                      }}
-                    />
-                    <Menu.Item
-                      icon="delete"
-                      title="Reset pomos"
-                      onPress={() => {
-                        resetPomoTypesStorage();
-                        setSettingsMenuVisible(false);
-                      }}
-                    />
-                    <Menu.Item
-                      icon="delete"
-                      title="Reset icons"
-                      onPress={() => {
-                        resetIconsStorage();
-                        setSettingsMenuVisible(false);
-                      }}
-                    /> */}
-                {/* <Menu.Item
                     icon={
                       darkTheme
                         ? require("../assets/Icons/darkTheme.png")
@@ -218,7 +181,6 @@ export default function Navigator({
                   onPress={() => {
                     Alert.alert(
                       "Attention !",
-                      // "Cette action supprimera définitivement tout ce que vous avez fait sur l'application. Pas de retour en arrière !",
                       "Cette action remettra à 0 votre journée. Pas de retour en arrière !",
                       [
                         {
@@ -230,13 +192,28 @@ export default function Navigator({
                             setResetDay(true);
                             setTimeout(() => setResetDay(false), 20);
                           },
-                          // () => {
-                          //   // resetDailyPomosStorage();
-                          //   // setTimeout(() => whatIsTheCurrentPomo(), 200);
-                          //   // resetPomoTypesStorage();
-                          //   // resetIconsStorage();
-                          //   setSettingsMenuVisible(false);
-                          // },
+                          style: "destructive",
+                        },
+                        { text: "Annuler" },
+                      ],
+                      { cancelable: false }
+                    );
+                  }}
+                />
+                <Menu.Item
+                  icon="delete"
+                  title="Reset Pomos"
+                  onPress={() => {
+                    Alert.alert(
+                      "Attention !",
+                      "Vous allez effacez tous vos Pomos. Pas de retour en arrière !",
+                      [
+                        {
+                          text: "Réinitialiser",
+                          onPress: () => {
+                            setStorage(pomoTypesSK, resetPomoTypes);
+                            setSettingsMenuVisible(false);
+                          },
                           style: "destructive",
                         },
                         { text: "Annuler" },
@@ -249,19 +226,6 @@ export default function Navigator({
                   icon="export"
                   onPress={() => {
                     console.log("n'abandonne pas tes rêves");
-                    // // create a path you want to write to
-                    // // :warning: on iOS, you cannot write into `RNFS.MainBundlePath`,
-                    // // but `RNFS.DocumentDirectoryPath` exists on both platforms and is writable
-                    // var path = RNFS.ExternalDirectoryPath + "/test.txt";
-
-                    // // write the file
-                    // RNFS.writeFile(path, "Lorem ipsum dolor sit amet", "utf8")
-                    //   .then(success => {
-                    //     console.log("FILE WRITTEN!");
-                    //   })
-                    //   .catch(err => {
-                    //     console.log(err.message);
-                    //   });
                   }}
                   title="Export Data"
                 />
