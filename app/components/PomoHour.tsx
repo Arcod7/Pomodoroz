@@ -29,8 +29,8 @@ export default function PomoHour({ hour = "" }) {
 
   useEffect(() => {
     if (active) {
+      var previousTime = "";
       const interval = setInterval(() => {
-        var previousTime = "";
         if (previousTime != currentHour()) {
           setBar(getWidthFromHours(renderLeftHour(hour)));
         }
