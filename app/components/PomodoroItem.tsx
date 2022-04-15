@@ -157,6 +157,53 @@ function PomodoroModal({
   );
 }
 
+function PomodoroImport({
+  item,
+  onPress = () => console.log("handle onPress"),
+  selected = false,
+}) {
+  return (
+    <TouchableOpacity
+      style={[
+        styles.modalTouchableContainer,
+        shadow,
+        {
+          backgroundColor: selected
+            ? item.backgroundColor
+            : pSBC(0.9, pSBC(-0.2, item.backgroundColor)),
+          width: "25%",
+          flex: 0,
+        },
+      ]}
+      onPress={onPress}
+    >
+      <PomoIcon name={item.iconName} size={60} />
+      <View
+        style={{ justifyContent: "center", height: 40, marginHorizontal: 10 }}
+      >
+        <AppText
+          style={[
+            styles.modalName,
+            { color: selected ? colors.lightGrey : colors.darkGrey },
+          ]}
+          numberOfLines={2}
+        >
+          {item.title}
+        </AppText>
+      </View>
+      {/* <AppButton
+        onPress={onPress}
+        style={[styles.editButton, { left: -2, top: -2 }]}
+        iconName={
+          selected ? "checkbox-blank-circle" : "checkbox-blank-circle-outline"
+        }
+        iconSize={30}
+        roundFeedback
+      /> */}
+    </TouchableOpacity>
+  );
+}
+
 const styles = StyleSheet.create({
   editButton: {
     position: "absolute",
@@ -194,4 +241,10 @@ const styles = StyleSheet.create({
   },
 });
 
-export { PomoIcon, PomodoroDrawer, PomodoroEdit, PomodoroModal };
+export {
+  PomoIcon,
+  PomodoroDrawer,
+  PomodoroEdit,
+  PomodoroModal,
+  PomodoroImport,
+};
