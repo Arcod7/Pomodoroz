@@ -6,11 +6,7 @@ import {
   resetPomoTypes,
   resetIconsData,
 } from "../config/data/data";
-import {
-  dailyPomosSK,
-  iconsStoredSK,
-  pomoTypesSK,
-} from "../config/data/storageKeys";
+import SK from "../config/data/storageKeys";
 import { readStorage, setStorage } from "../config/storageAPI";
 import { deeplyClone } from "../config/utils";
 import Navigator from "./Navigator";
@@ -28,19 +24,19 @@ export default function LoadingScreen() {
   const iconsStoredLoad = useRef([]);
 
   function initReadStorage() {
-    readStorage(dailyPomosSK).then(dailyDataStored => {
-      readStorage(pomoTypesSK).then(pomoTypesDataStored => {
-        readStorage(iconsStoredSK).then(iconsDataStored => {
+    readStorage(SK.dailyPomos).then(dailyDataStored => {
+      readStorage(SK.pomoTypes).then(pomoTypesDataStored => {
+        readStorage(SK.iconsStored).then(iconsDataStored => {
           if (pomoTypesDataStored.length == 0) {
             pomoTypesLoad.current = deeplyClone(resetPomoTypes);
-            setStorage(pomoTypesSK, pomoTypesLoad.current);
+            setStorage(SK.pomoTypes, pomoTypesLoad.current);
           } else {
             pomoTypesLoad.current = pomoTypesDataStored;
           }
 
           if (dailyDataStored.length == 0) {
             dailyDataStored = deeplyClone(resetDayDataPomos);
-            setStorage(dailyPomosSK, dailyDataStored);
+            setStorage(SK.dailyPomos, dailyDataStored);
           }
           var newDailyData = dailyDataStored.map(item => ({
             ...item,
@@ -51,7 +47,7 @@ export default function LoadingScreen() {
 
           if (iconsDataStored.length == 0) {
             iconsStoredLoad.current = deeplyClone(resetIconsData);
-            setStorage(iconsStoredSK, iconsStoredLoad.current);
+            setStorage(SK.iconsStored, iconsStoredLoad.current);
           } else {
             iconsStoredLoad.current = iconsDataStored;
           }

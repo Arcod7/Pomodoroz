@@ -1,6 +1,8 @@
 //? SK = Storage Key
-const dailyPomosSK = "@dailyPomos";
-const pomoTypesSK = "@pomoTypes";
-const iconsStoredSK = "@iconsStored";
-
-export { dailyPomosSK, pomoTypesSK, iconsStoredSK };
+const SK = {
+  dailyPomos: "@dailyPomos",
+  pomoTypes: "@pomoTypes",
+  iconsStored: "@iconsStored",
+  userName: "@userName",
+};
+export default SK;

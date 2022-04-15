@@ -2,16 +2,12 @@ import React from "react";
 import { View } from "react-native";
 import { Button } from "react-native-paper";
 import { setStorage } from "../config/storageAPI";
-import {
-  dailyPomosSK,
-  iconsStoredSK,
-  pomoTypesSK,
-} from "../config/data/storageKeys";
+import SK from "../config/data/storageKeys";
 
 const resetStorage = () => {
-  setStorage(dailyPomosSK, []).then(() =>
-    setStorage(pomoTypesSK, []).then(() =>
-      setStorage(iconsStoredSK, []).then(() => console.log("reset storage"))
+  setStorage(SK.dailyPomos, []).then(() =>
+    setStorage(SK.pomoTypes, []).then(() =>
+      setStorage(SK.iconsStored, []).then(() => console.log("reset storage"))
     )
   );
 };

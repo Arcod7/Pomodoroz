@@ -23,7 +23,7 @@ import SelectableItemList from "./SelectableItemList";
 import { readStorage, setStorage } from "../config/storageAPI";
 import pSBC from "shade-blend-color";
 import ModalContainer from "./ModalContainer";
-import { iconsStoredSK, pomoTypesSK } from "../config/data/storageKeys";
+import SK from "../config/data/storageKeys";
 import { AutoDragSortableView } from "react-native-drag-sort";
 import { renderRightHour } from "../config/date";
 
@@ -101,7 +101,7 @@ export default function AppPicker({
     <>
       <TouchableNativeFeedback
         onPress={() => {
-          readStorage(pomoTypesSK).then(dataStored => {
+          readStorage(SK.pomoTypes).then(dataStored => {
             setStateDataPomoTypes(dataStored);
           });
           setShouldBeDeleted([]);
@@ -162,7 +162,7 @@ export default function AppPicker({
               delayLongPress={150}
               onDataChange={newData => {
                 setStateDataPomoTypes(newData);
-                setStorage(pomoTypesSK, newData);
+                setStorage(SK.pomoTypes, newData);
               }}
               renderItem={item => (
                 <PomodoroModal
@@ -180,7 +180,7 @@ export default function AppPicker({
                     }
                   }}
                   handleEdit={() => {
-                    readStorage(iconsStoredSK).then(dataStored => {
+                    readStorage(SK.iconsStored).then(dataStored => {
                       setCreatePomoDataIconsState(dataStored);
                       setSelectedIcon(
                         dataStored.find(icon => icon.content == item.iconName)
@@ -225,7 +225,7 @@ export default function AppPicker({
                     i => !shouldBeDeleted.includes(i.id)
                   );
                   setStateDataPomoTypes(newData);
-                  setStorage(pomoTypesSK, newData).then(resyncDailyData());
+                  setStorage(SK.pomoTypes, newData).then(resyncDailyData());
                   setShouldBeDeleted([]);
                   setSomethingDeleted(false);
                 }
@@ -238,7 +238,7 @@ export default function AppPicker({
               style={styles.addButton}
               textStyle={styles.addButtonText}
               onPress={() => {
-                readStorage(iconsStoredSK).then(dataStored => {
+                readStorage(SK.iconsStored).then(dataStored => {
                   setCreatePomoDataIconsState(dataStored);
                   setSelectedIcon(dataStored[0]);
                 });
@@ -337,7 +337,7 @@ export default function AppPicker({
                       i => i.id != id
                     );
                     setCreatePomoDataIconsState(newData);
-                    setStorage(iconsStoredSK, newData);
+                    setStorage(SK.iconsStored, newData);
                   }}
                 />
                 {!keyboardVisible && (
@@ -419,7 +419,7 @@ export default function AppPicker({
                       ];
                     }
                     setStateDataPomoTypes(newData);
-                    setStorage(pomoTypesSK, newData);
+                    setStorage(SK.pomoTypes, newData);
                     setCreateOrModifyPomoVisible(false);
                   }}
                   iconName={modify ? "pencil" : "plus"}
@@ -479,7 +479,7 @@ export default function AppPicker({
                     const newData = [newItem, ...dataWithNewIds];
 
                     setCreatePomoDataIconsState(newData);
-                    setStorage(iconsStoredSK, newData);
+                    setStorage(SK.iconsStored, newData);
                     setSelectedIcon(newItem);
                     setSelectIconVisible(false);
                   }}

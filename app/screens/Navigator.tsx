@@ -6,7 +6,7 @@ import {
   resetPomoTypes,
 } from "../config/data/data";
 import { readStorage, setStorage } from "../config/storageAPI";
-import { dailyPomosSK, pomoTypesSK } from "../config/data/storageKeys";
+import SK from "../config/data/storageKeys";
 import { currentCompareHour, isItTheCurrentPomo } from "../config/date";
 import { Divider, Menu, Provider } from "react-native-paper";
 import ShowDay from "./ShowDay";
@@ -77,7 +77,7 @@ export default function Navigator({
       appState.current.match(/inactive|background/) &&
       nextAppState === "active"
     ) {
-      readStorage(dailyPomosSK).then(dataStored => setDailyData(dataStored));
+      readStorage(SK.dailyPomos).then(dataStored => setDailyData(dataStored));
       whatIsTheCurrentPomo();
       // console.log("App has come to the foreground!");
     }
@@ -187,7 +187,7 @@ export default function Navigator({
                           text: "Réinitialiser",
                           onPress: () => {
                             setDailyData(deeplyClone(resetDayDataPomos));
-                            setStorage(dailyPomosSK, resetDayDataPomos);
+                            setStorage(SK.dailyPomos, resetDayDataPomos);
                             setSettingsMenuVisible(false);
                             setResetDay(true);
                             setTimeout(() => setResetDay(false), 20);
@@ -211,7 +211,7 @@ export default function Navigator({
                         {
                           text: "Réinitialiser",
                           onPress: () => {
-                            setStorage(pomoTypesSK, resetPomoTypes);
+                            setStorage(SK.pomoTypes, resetPomoTypes);
                             setSettingsMenuVisible(false);
                           },
                           style: "destructive",

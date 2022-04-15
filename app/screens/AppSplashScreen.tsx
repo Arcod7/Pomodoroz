@@ -3,11 +3,7 @@ import { LogBox } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import Navigator from "./Navigator";
 import { readStorage, setStorage } from "../config/storageAPI";
-import {
-  dailyPomosSK,
-  iconsStoredSK,
-  pomoTypesSK,
-} from "../config/data/storageKeys";
+import SK from "../config/data/storageKeys";
 import { deeplyClone } from "../config/utils";
 import {
   getSyncDailyData,
@@ -43,19 +39,19 @@ export default function AppSplashScreen({ version = "0.0.0" }) {
         // Artificially delay for two seconds to simulate a slow loading
         // experience. Please remove this if you copy and paste the code!
         await new Promise(resolve => {
-          readStorage(dailyPomosSK).then(dailyDataStored => {
-            readStorage(pomoTypesSK).then(pomoTypesDataStored => {
-              readStorage(iconsStoredSK).then(iconsDataStored => {
+          readStorage(SK.dailyPomos).then(dailyDataStored => {
+            readStorage(SK.pomoTypes).then(pomoTypesDataStored => {
+              readStorage(SK.iconsStored).then(iconsDataStored => {
                 if (pomoTypesDataStored.length == 0) {
                   pomoTypesLoad.current = deeplyClone(resetPomoTypes);
-                  setStorage(pomoTypesSK, pomoTypesLoad.current);
+                  setStorage(SK.pomoTypes, pomoTypesLoad.current);
                 } else {
                   pomoTypesLoad.current = pomoTypesDataStored;
                 }
 
                 if (dailyDataStored.length == 0) {
                   dailyDataStored = deeplyClone(resetDayDataPomos);
-                  setStorage(dailyPomosSK, dailyDataStored);
+                  setStorage(SK.dailyPomos, dailyDataStored);
                 }
                 var newDailyData = getSyncDailyData(
                   dailyDataStored,
@@ -66,7 +62,7 @@ export default function AppSplashScreen({ version = "0.0.0" }) {
 
                 if (iconsDataStored.length == 0) {
                   iconsStoredLoad.current = deeplyClone(resetIconsData);
-                  setStorage(iconsStoredSK, iconsStoredLoad.current);
+                  setStorage(SK.iconsStored, iconsStoredLoad.current);
                 } else {
                   iconsStoredLoad.current = iconsDataStored;
                 }

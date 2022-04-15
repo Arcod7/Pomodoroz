@@ -25,7 +25,7 @@ import { getActiveItem, getSyncDailyData } from "../config/data/data";
 import AppTask from "../components/AppTask";
 // import PomoHour from "../components/PomoHour";
 import Icon from "../components/Icon";
-import { dailyPomosSK, pomoTypesSK } from "../config/data/storageKeys";
+import SK from "../config/data/storageKeys";
 import DraggableFlatList from "react-native-draggable-flatlist";
 
 const separatorWidth = 0;
@@ -70,11 +70,11 @@ export default function Home({
   const scrollTo = index => flatListRef.current.scrollToIndex({ index });
 
   function modifyAPomoStorage(newPomo) {
-    readStorage(pomoTypesSK).then(dataStored => {
+    readStorage(SK.pomoTypes).then(dataStored => {
       var newPomoTypes = dataStored.map(item =>
         item.id == newPomo.id ? newPomo : item
       );
-      setStorage(pomoTypesSK, newPomoTypes);
+      setStorage(SK.pomoTypes, newPomoTypes);
     });
   }
 
@@ -93,7 +93,7 @@ export default function Home({
     );
     modifyAPomoStorage(newPomo);
 
-    setStorage(dailyPomosSK, newDailyData);
+    setStorage(SK.dailyPomos, newDailyData);
     setDailyData(newDailyData);
     setTaskVisible(false);
   };
@@ -104,10 +104,10 @@ export default function Home({
   }, [drawerScroll]);
 
   function resyncDailyData() {
-    readStorage(pomoTypesSK).then(pomoTypesDataStored => {
+    readStorage(SK.pomoTypes).then(pomoTypesDataStored => {
       var newDailyData = getSyncDailyData(dailyData, pomoTypesDataStored);
       setDailyData(newDailyData);
-      setStorage(dailyPomosSK, newDailyData);
+      setStorage(SK.dailyPomos, newDailyData);
     });
   }
 
@@ -166,7 +166,7 @@ export default function Home({
                       };
                       currentItemViewed.pomoType.tasks.push(newTask);
                       TasksRefresh();
-                      setStorage(dailyPomosSK, dailyData);
+                      setStorage(SK.dailyPomos, dailyData);
                     }}
                   /> */}
                   <AppPicker
@@ -228,7 +228,7 @@ export default function Home({
                               onChangeText={text => {
                                 item.text = text;
                                 TasksRefresh();
-                                setStorage(dailyPomosSK, dailyData);
+                                setStorage(SK.dailyPomos, dailyData);
                               }}
                             />
                           )}
