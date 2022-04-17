@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { FlatList, View } from "react-native";
+import { Alert, FlatList, View } from "react-native";
 import { TextInput } from "react-native-paper";
 import AppText from "../components/AppText";
 import AppTextButton from "../components/AppTextButton";
@@ -10,12 +10,17 @@ import { readStorage, setStorage } from "../config/storageAPI";
 import SK from "../config/data/storageKeys";
 import AppButton from "../components/AppButton";
 import { PomodoroImport } from "../components/PomodoroItem";
-import { arrayEquals, screenWidth } from "../config/utils";
+import { getNewId, screenWidth } from "../config/utils";
 
 // const userName = "Antoine";
+// const url = "http://192.168.43.213:8001/";
 const url = "http://192.168.1.140:8001/";
 
-export default function CustomModal({ modalVisible, closeModal }) {
+export default function ExportImportModal({
+  modalVisible,
+  closeModal,
+  closeSettings,
+}) {
   const [isLoading, setLoading] = useState(true);
   const [data, setData] = useState([]);
   const [userName, setUserName] = useState("");
@@ -57,11 +62,23 @@ export default function CustomModal({ modalVisible, closeModal }) {
           "Content-Type": "application/x-www-form-urlencoded", // <-- Specifying the Content-Type
         }),
         body: "userName=" + userName,
-      })
-        .then(response => response.text())
-        .then(responseText => {
-          alert(responseText);
-        });
+      });
+      // .then(response => response.text())
+      // .then(responseText => {
+      //   alert(responseText);
+      // });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const isUserInDatabase = async userName => {
+    try {
+      const response = await fetch(
+        url + "isUserInDatabase.php?userName=" + userName
+      );
+      const json = await response.json();
+      return json.data;
     } catch (error) {
       console.error(error);
     }
@@ -69,7 +86,7 @@ export default function CustomModal({ modalVisible, closeModal }) {
 
   const createPomo = async ({ userName, title, iconName, backgroundColor }) => {
     try {
-      const response = await fetch(url + "insertPomos.php", {
+      const response = await fetch(url + "insertPomo.php", {
         method: "POST",
         headers: new Headers({
           "Content-Type": "application/x-www-form-urlencoded", // <-- Specifying the Content-Type
@@ -83,11 +100,29 @@ export default function CustomModal({ modalVisible, closeModal }) {
           iconName +
           "&backgroundColor=" +
           backgroundColor,
-      })
-        .then(response => response.text())
-        .then(responseText => {
-          alert(responseText);
-        });
+      });
+      // .then(response => response.text())
+      // .then(responseText => {
+      //   alert(responseText);
+      // });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const deletePomo = async ({ id, userName }) => {
+    try {
+      const response = await fetch(url + "deletePomo.php", {
+        method: "POST",
+        headers: new Headers({
+          "Content-Type": "application/x-www-form-urlencoded", // <-- Specifying the Content-Type
+        }),
+        body: "id=" + id + "&userName=" + userName,
+      });
+      // .then(response => response.text())
+      // .then(responseText => {
+      //   alert(responseText);
+      // });
     } catch (error) {
       console.error(error);
     }
@@ -135,14 +170,42 @@ export default function CustomModal({ modalVisible, closeModal }) {
             setUserName(text);
             setStorage(SK.userName, text);
           }}
+          style={{ width: "80%", alignSelf: "center" }}
         />
-        <AppTextButton
-          style={{ marginHorizontal: 40, marginVertical: 10 }}
+        <AppTextButton // export all of your pomodoroz ? /!\ It will duplicates the already existing ones
           onPress={() => {
-            console.log("export");
+            Alert.alert(
+              "Attention !",
+              "You are about to export your pomoz, It will duplicates the already existing ones !",
+              [
+                {
+                  text: "Export",
+                  onPress: () => {
+                    isUserInDatabase(userName).then(exist => {
+                      if (!exist) {
+                        createUser(userName);
+                      }
+                      readStorage(SK.pomoTypes).then(dataStored => {
+                        dataStored.shift(); // Deletes the "Nothing do do" first pomo
+                        dataStored.forEach(element => {
+                          element.userName = userName;
+                          createPomo(element);
+                        });
+                        getPomos(userName);
+                      });
+                    });
+                  },
+                },
+                { text: "Annuler" },
+              ],
+              { cancelable: false }
+            );
           }}
+          iconName="export"
+          textStyle={{ color: colors.white }}
+          style={{ alignSelf: "flex-end", marginTop: 10, marginRight: 10 }}
         >
-          Export your Pomos
+          Export
         </AppTextButton>
 
         <View style={{ height: "50%", width: "100%" }}>
@@ -169,6 +232,7 @@ export default function CustomModal({ modalVisible, closeModal }) {
               <View
                 style={{
                   width: screenWidth - 50,
+                  height: 50,
                 }}
               >
                 {data.length != 0 && (
@@ -204,56 +268,78 @@ export default function CustomModal({ modalVisible, closeModal }) {
             bottom: 30,
             alignItems: "center",
             width: "100%",
+            flexDirection: "row",
+            justifyContent: "space-around",
           }}
         >
           <AppTextButton
-            style={{ width: "75%" }}
+            style={{ width: "40%" }}
             onPress={() => {
-              console.log("import");
+              if (selectedItems.length > 0) {
+                readStorage(SK.pomoTypes).then(dataStored => {
+                  let newData = dataStored;
+                  data
+                    .filter(i => selectedItems.includes(i.id))
+                    .forEach(obj => {
+                      newData = [
+                        ...newData,
+                        { ...obj, id: getNewId(newData), tasks: [] },
+                      ];
+                    });
+                  setStorage(SK.pomoTypes, newData);
+                  setSelectedItems([]);
+                  closeModal();
+                  closeSettings();
+                  Alert.alert(
+                    "Bravo !",
+                    "You just imported the selected Pomoz.",
+                    [{ text: "ok" }],
+                    { cancelable: true }
+                  );
+                });
+              } else {
+                Alert.alert(
+                  "Impossible !",
+                  "Please select at least one Pomo.",
+                  [{ text: "ok" }],
+                  { cancelable: true }
+                );
+              }
             }}
+            iconName="import"
+            textStyle={{ color: colors.white }}
           >
-            Import selected Pomos
+            Import selected
+          </AppTextButton>
+          <AppTextButton
+            style={{ width: "40%" }}
+            onPress={() => {
+              Alert.alert(
+                "Attention !",
+                "You are about to delete your pomoz stored in the cloud, no come back !",
+                [
+                  {
+                    text: "Delete",
+                    onPress: () => {
+                      selectedItems.forEach(item => {
+                        console.log(item);
+                        deletePomo({ userName, id: item });
+                      });
+                      getPomos(userName);
+                    },
+                    style: "destructive",
+                  },
+                  { text: "Annuler" },
+                ],
+                { cancelable: false }
+              );
+            }}
+            iconName="delete"
+            textStyle={{ color: colors.white }}
+          >
+            Delete selected
           </AppTextButton>
         </View>
-
-        {/* <View
-            style={{
-              flex: 1,
-              width: "90%",
-              padding: 15,
-              justifyContent: "space-between",
-            }}
-          >
-            <TextInput
-              label="title"
-              value={title}
-              onChangeText={text => setTitle(text)}
-            />
-            <TextInput
-              label="iconName"
-              value={iconName}
-              onChangeText={text => setIconName(text)}
-            />
-            <TextInput
-              label="backgroundColor"
-              value={backgroundColor}
-              onChangeText={text => setBackgroundColor(text)}
-            />
-            <AppTextButton
-              onPress={() => {
-                createPomo({ userName, title, iconName, backgroundColor });
-              }}
-            >
-              Create this Pomo
-            </AppTextButton>
-            <AppTextButton
-              onPress={() => {
-                getPomos(userName);
-              }}
-            >
-              Refresh the List
-            </AppTextButton>
-          </View> */}
       </ModalContainer>
     </Modal>
   );

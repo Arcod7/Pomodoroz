@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { View } from "react-native";
 import AppTextButton from "../components/AppTextButton";
-import CustomModal from "./CustomModal";
+import ExportImportModal from "./ExportImportModal";
 
 export default function Test() {
   const [modalVisible, setModalVisible] = useState(false);
@@ -18,7 +18,7 @@ export default function Test() {
       <AppTextButton onPress={() => setModalVisible(true)}>
         Show Modal
       </AppTextButton>
-      <CustomModal
+      <ExportImportModal
         modalVisible={modalVisible}
         closeModal={() => setModalVisible(false)}
       />

@@ -6,6 +6,6 @@ import Test from "./app/screens/Test";
 const version = "3.6.0";
 
 export default function App() {
-  // return <AppSplashScreen version={version} />;
-  return <Test />;
+  return <AppSplashScreen version={version} />;
+  // return <Test />;
 }

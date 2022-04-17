@@ -7,8 +7,8 @@ import AppText from "./AppText";
 import Icon from "./Icon";
 import pSBC from "shade-blend-color";
 
-function PomoIcon({ name, size }) {
-  return <Icon name={name} size={size} color={colors.darkGrey} />;
+function PomoIcon({ name, size, color = colors.darkGrey }) {
+  return <Icon name={name} size={size} color={color} />;
 }
 
 function PomodoroDrawer({
@@ -62,7 +62,7 @@ function PomodoroDrawer({
       <PomoIcon name={item.pomoType.iconName} size={60} />
       <View style={{ width: "80%", alignItems: "center" }}>
         <AppText style={[styles.homeTitle, styles.text]}>
-          {item.pomoType.name}
+          {item.pomoType.title}
         </AppText>
       </View>
     </TouchableOpacity>
@@ -120,7 +120,7 @@ function PomodoroModal({
         style={{ justifyContent: "center", height: 40, marginHorizontal: 10 }}
       >
         <AppText style={styles.modalName} numberOfLines={2}>
-          {item.name}
+          {item.title}
         </AppText>
       </View>
       {deleteMode &&
@@ -173,18 +173,23 @@ function PomodoroImport({
             : pSBC(0.9, pSBC(-0.2, item.backgroundColor)),
           width: "25%",
           flex: 0,
+          marginBottom: 20,
         },
       ]}
       onPress={onPress}
     >
-      <PomoIcon name={item.iconName} size={60} />
+      <PomoIcon
+        name={item.iconName}
+        size={60}
+        color={selected ? colors.darkGrey : colors.grey}
+      />
       <View
         style={{ justifyContent: "center", height: 40, marginHorizontal: 10 }}
       >
         <AppText
           style={[
             styles.modalName,
-            { color: selected ? colors.lightGrey : colors.darkGrey },
+            { color: selected ? colors.lightGrey : colors.grey },
           ]}
           numberOfLines={2}
         >

@@ -18,6 +18,7 @@ import GestureRecognizer from "react-native-swipe-gestures";
 import { deeplyClone } from "../config/utils";
 import PomoHour from "../components/PomoHour";
 import DayProgressionBar from "../components/DayProgressionBar";
+import ExportImportModal from "./ExportImportModal";
 
 //? https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/MaterialCommunityIcons.json
 
@@ -33,6 +34,7 @@ export default function Navigator({
   const [dailyData, setDailyData] = useState(storedDailyData);
 
   const [settingsMenuVisible, setSettingsMenuVisible] = useState(false);
+  const [exportImportVisible, setExportImportVisible] = useState(false);
 
   // const [darkTheme, setDarkTheme] = useState(false);
   const [preciseScroll, setPreciseScroll] = useState(false);
@@ -224,10 +226,8 @@ export default function Navigator({
                 />
                 <Menu.Item
                   icon="export"
-                  onPress={() => {
-                    console.log("n'abandonne pas tes rêves");
-                  }}
-                  title="Export Data"
+                  onPress={() => setExportImportVisible(true)}
+                  title="Export/Import"
                 />
                 <Divider />
                 <Menu.Item
@@ -256,6 +256,11 @@ export default function Navigator({
             resetDay={resetDay}
           />
         </Drawer>
+        <ExportImportModal
+          modalVisible={exportImportVisible}
+          closeModal={() => setExportImportVisible(false)}
+          closeSettings={() => setSettingsMenuVisible(false)}
+        />
       </Provider>
     </View>
   );
