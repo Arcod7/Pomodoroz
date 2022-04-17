@@ -8,7 +8,7 @@ type pomoType = {
   id: number;
   iconName: string;
   backgroundColor: string;
-  name: string;
+  title: string;
   tasks: [{ done: boolean; id: number; text: string }];
   doneTaskNumber: number;
 };
@@ -30,7 +30,7 @@ type resetDataPomos = [
 
 const NothingToDoPomo: Object = {
   id: 0,
-  name: "Nothing",
+  title: "Nothing",
   iconName: "timer-sand-empty",
   backgroundColor: colors.grey,
   tasks: [],
@@ -74,7 +74,7 @@ const NothingToDoPomo: Object = {
 //     exempleDataPomoTypes.push({
 //       id: id + 1,
 //       icon: content.icon,
-//       name: content.name,
+//       title: content.title,
 //       tasks: [],
 //       doneTaskNumber: 0,
 //     })

@@ -124,7 +124,7 @@ export default function AppPicker({
             backgroundColor={selectedItem.backgroundColor}
           />
           <AppText style={styles.text} adjustsFontSizeToFit>
-            {selectedItem.name}
+            {selectedItem.title}
           </AppText>
           <Icon name="chevron-down" size={40} color={colors.darkGrey} />
         </View>
@@ -191,7 +191,7 @@ export default function AppPicker({
                         itemColor => itemColor.content == item.backgroundColor
                       )
                     );
-                    setText(item.name);
+                    setText(item.title);
                     setTimeout(() => {
                       setCreateOrModifyPomoVisible(true);
                       setModify(true);
@@ -400,7 +400,7 @@ export default function AppPicker({
                               ...item,
                               iconName: selectedIcon.content,
                               backgroundColor: selectedColor.content,
-                              name: text,
+                              title: text,
                             }
                           : item
                       );
@@ -413,7 +413,7 @@ export default function AppPicker({
                           id: getNewId(stateDataPomoTypes),
                           iconName: selectedIcon.content,
                           backgroundColor: selectedColor.content,
-                          name: text,
+                          title: text,
                           tasks: [],
                         },
                       ];

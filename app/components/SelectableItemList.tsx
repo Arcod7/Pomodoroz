@@ -40,7 +40,7 @@ export default function SelectableItemList({
   function selectItem(selectedItem) {
     var newData = dataToRender.map(item =>
       item.id === selectedItem.id
-        ? { id: selectedItem.id, content: selectedItem.content, selected: true } // { ...d, name: typeof d.name + "s hihi" }
+        ? { id: selectedItem.id, content: selectedItem.content, selected: true }
         : { id: item.id, content: item.content, selected: false }
     );
     setState(selectedItem);
