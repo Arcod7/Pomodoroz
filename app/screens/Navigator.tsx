@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { Alert, AppState, View } from "react-native";
 import {
+  dayDataPomos,
   getActiveItem,
   resetDayDataPomos,
   resetPomoTypes,
@@ -15,10 +16,13 @@ import Home from "./Home";
 import AppButton from "../components/AppButton";
 import Drawer from "react-native-drawer";
 import GestureRecognizer from "react-native-swipe-gestures";
-import { deeplyClone } from "../config/utils";
+import { deepEqual, deeplyClone } from "../config/utils";
 import PomoHour from "../components/PomoHour";
 import DayProgressionBar from "../components/DayProgressionBar";
 import ExportImportModal from "./ExportImportModal";
+import Screen from "../components/Screen";
+import { ThemeContext } from "../../context-store/context";
+import { Restart } from "fiction-expo-restart";
 
 //? https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/MaterialCommunityIcons.json
 
@@ -30,24 +34,35 @@ export default function Navigator({
   storedPomoTypes,
   storedIcons,
   onLayout,
+}: {
+  version: string;
+  storedDailyData: dayDataPomos;
+  storedPomoTypes: [];
+  storedIcons: [];
+  onLayout: () => void;
 }) {
+  const { theme, setTheme } = useContext(ThemeContext);
+  const handleThemeChange = () => {
+    setStorage(SK.theme, theme === "light" ? "dark" : "light").then(() =>
+      setTheme(theme === "light" ? "dark" : "light")
+    );
+  };
+
   const [dailyData, setDailyData] = useState(storedDailyData);
 
   const [settingsMenuVisible, setSettingsMenuVisible] = useState(false);
   const [exportImportVisible, setExportImportVisible] = useState(false);
 
-  // const [darkTheme, setDarkTheme] = useState(false);
-  const [preciseScroll, setPreciseScroll] = useState(false);
+  // const [fr, setFr] = useState(true);
   const [compteur, setCompteur] = useState(5);
 
   function whatIsTheCurrentPomo() {
-    setDailyData(
-      dailyData.map(item =>
-        isItTheCurrentPomo(item.hour)
-          ? { ...item, active: true }
-          : { ...item, active: false }
-      )
+    const newData = dailyData.map(item =>
+      isItTheCurrentPomo(item.hour)
+        ? { ...item, active: true }
+        : { ...item, active: false }
     );
+    setTimeout(() => setDailyData(newData), 100);
   }
 
   useEffect(() => {
@@ -79,7 +94,28 @@ export default function Navigator({
       appState.current.match(/inactive|background/) &&
       nextAppState === "active"
     ) {
-      readStorage(SK.dailyPomos).then(dataStored => setDailyData(dataStored));
+      readStorage(SK.dailyPomos).then(dataStored => {
+        dataStored.forEach((element, index) => {
+          if (!deepEqual(element, dailyData[index])) {
+            console.log(
+              "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            );
+            console.log(
+              element.hour,
+              element.pomoTypeId,
+              element.pomoType.iconName
+            );
+            console.log(
+              "dailyData :",
+              dailyData[index].hour,
+              dailyData[index].pomoTypeId,
+              dailyData[index].pomoType.iconName
+            );
+
+            Restart();
+          }
+        });
+      });
       whatIsTheCurrentPomo();
       // console.log("App has come to the foreground!");
     }
@@ -92,8 +128,17 @@ export default function Navigator({
     };
   }, []);
 
+  const [preciseScroll, setPreciseScroll] = useState(false);
+  useEffect(() => {
+    readStorage(SK.preciseScroll).then(dataStored => {
+      if (dataStored) {
+        setPreciseScroll(dataStored);
+      }
+    });
+  }, []);
+
   return (
-    <View style={{ flex: 1 }} onLayout={onLayout}>
+    <Screen onLayout={onLayout}>
       <Provider>
         <Drawer
           ref={drawerRef}
@@ -106,7 +151,9 @@ export default function Navigator({
                 setScrollId(id);
                 setDrawerScroll(true);
                 setTimeout(() => setDrawerScroll(false), 20);
-                drawerRef.current.close();
+                setTimeout(() => {
+                  drawerRef.current.close();
+                }, 120);
               }}
               currentItemId={currentItemViewed.id}
             />
@@ -115,13 +162,15 @@ export default function Navigator({
           openDrawerOffset={0.12}
           panCloseMask={0.15}
           styles={{
-            mainOverlay: { backgroundColor: "black", opacity: 0 },
+            mainOverlay: {
+              backgroundColor: colors(theme).black,
+              opacity: 0,
+              elevation: 4,
+            },
             drawer: {
-              backgroundColor: colors.secondaryReallySoft,
               width: "88%",
-              borderTopRightRadius: 20,
-              borderBottomRightRadius: 20,
               position: "absolute",
+              elevation: 16,
             },
           }}
           tweenDuration={220}
@@ -136,6 +185,11 @@ export default function Navigator({
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
+                alignItems: "center",
+                paddingHorizontal: 5,
+                height: 60,
+                backgroundColor: colors(theme).surface(4),
+                elevation: 4,
               }}
             >
               <GestureRecognizer
@@ -149,6 +203,7 @@ export default function Navigator({
                 <AppButton
                   iconName="menu"
                   onPress={() => drawerRef.current.open()}
+                  iconColor={colors(theme).onSurface}
                 />
               </GestureRecognizer>
               <DayProgressionBar hour={currentItemViewed.hour} />
@@ -159,27 +214,27 @@ export default function Navigator({
                   <AppButton
                     iconName="dots-vertical"
                     onPress={() => setSettingsMenuVisible(true)}
+                    iconColor={colors(theme).onSurface}
                   />
                 }
+                // contentStyle={{
+                //   backgroundColor: colors(theme).surface(8),
+                //   elevation: 8,
+                // }}
               >
-                {/* <Menu.Item
-                    icon={
-                      darkTheme
-                        ? require("../assets/Icons/darkTheme.png")
-                        : require("../assets/Icons/lightTheme.png")
-                    }
-                    onPress={() => setDarkTheme(!darkTheme)}
-                    title={darkTheme ? "Dark Theme" : "Light theme"}
-                  /> */}
                 <Menu.Item
-                  icon={preciseScroll ? "speedometer-slow" : "speedometer"}
-                  onPress={() => setPreciseScroll(!preciseScroll)}
-                  title="Precise Scroll"
+                  icon={
+                    theme === "light"
+                      ? require("../assets/Icons/lightTheme.png")
+                      : require("../assets/Icons/darkTheme.png")
+                  }
+                  onPress={handleThemeChange}
+                  title={theme === "light" ? "Light theme" : "Dark Theme"}
                 />
 
                 <Menu.Item
-                  icon="delete"
-                  title="Reset Day"
+                  icon="restart"
+                  title="Clear Day"
                   onPress={() => {
                     Alert.alert(
                       "Attention !",
@@ -196,11 +251,30 @@ export default function Navigator({
                           },
                           style: "destructive",
                         },
-                        { text: "Annuler" },
+                        { text: "Cancel" },
                       ],
                       { cancelable: false }
                     );
                   }}
+                />
+                <Menu.Item
+                  icon="export"
+                  onPress={() => setExportImportVisible(true)}
+                  title="Export/Import"
+                />
+                {/* <Menu.Item
+                  icon="account-voice"
+                  onPress={() => setFr(fr => !fr)}
+                  title={fr ? "Français" : "English"}
+                /> */}
+                <Menu.Item
+                  icon={preciseScroll ? "speedometer-slow" : "speedometer"}
+                  onPress={() => {
+                    setStorage(SK.preciseScroll, !preciseScroll).then(() =>
+                      setPreciseScroll(!preciseScroll)
+                    );
+                  }}
+                  title="Precise Scroll"
                 />
                 <Menu.Item
                   icon="delete"
@@ -218,16 +292,11 @@ export default function Navigator({
                           },
                           style: "destructive",
                         },
-                        { text: "Annuler" },
+                        { text: "Cancel" },
                       ],
                       { cancelable: false }
                     );
                   }}
-                />
-                <Menu.Item
-                  icon="export"
-                  onPress={() => setExportImportVisible(true)}
-                  title="Export/Import"
                 />
                 <Divider />
                 <Menu.Item
@@ -262,6 +331,6 @@ export default function Navigator({
           closeSettings={() => setSettingsMenuVisible(false)}
         />
       </Provider>
-    </View>
+    </Screen>
   );
 }

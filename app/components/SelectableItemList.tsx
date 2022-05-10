@@ -20,7 +20,7 @@ export default function SelectableItemList({
   handleDelete = () => null,
   deletableItems = false,
   setState = () => null,
-  selectedColor = colors.secondaryLight,
+  selectedColor = colors().secondaryLight,
   initialSelectedItem = { id: 0, content: "dumbell", selected: false },
 }) {
   let initialTotalItems = 300;
@@ -75,20 +75,21 @@ export default function SelectableItemList({
         <TextInput
           mode="outlined"
           label="Search"
-          placeholder="Nom de l'icône..."
+          placeholder="Icon name..."
           value={query}
           onChangeText={text => handleSearch(text)}
-          selectionColor={colors.secondarySoft}
-          outlineColor={colors.transp}
-          activeOutlineColor={colors.darkerGrey}
+          selectionColor={colors().secondarySoft}
+          outlineColor={colors().transp}
+          activeOutlineColor={colors().darkerGrey}
+          blurOnSubmit
           style={[
             {
               paddingLeft: 15,
               fontSize: 20,
-              backgroundColor: colors.white,
+              backgroundColor: colors().white,
             },
           ]}
-          theme={{ colors: { text: colors.black } }}
+          theme={{ colors: { text: colors().black } }}
           left={
             <TextInput.Icon
               name={() => (
@@ -98,7 +99,7 @@ export default function SelectableItemList({
                   // style={{
                   //   backgroundColor: selectedColor.content,
                   // }}
-                  color={colors.black}
+                  color={colors().black}
                 />
               )}
               style={{
@@ -126,7 +127,7 @@ export default function SelectableItemList({
                     : selectedColor
                   : isColors
                   ? item.content
-                  : colors.black + "30",
+                  : colors().black + "30",
               },
             ]}
             onPress={() => selectItem(item)}
@@ -141,14 +142,14 @@ export default function SelectableItemList({
                       onPress: () => handleDelete(item.id),
                       style: "destructive",
                     },
-                    { text: "Annuler" },
+                    { text: "Cancel" },
                   ]
                 );
               }
             }}
           >
             {isIcons && (
-              <Icon name={item.content} size={50} color={colors.black} />
+              <Icon name={item.content} size={50} color={colors().black} />
             )}
             {isColors && item.selected && <Icon name="check-bold" size={25} />}
           </TouchableOpacity>
@@ -186,7 +187,7 @@ export default function SelectableItemList({
                   alignItems: "center",
                 }}
               >
-                <Icon name="loading" size={70} color={colors.black} />
+                <Icon name="loading" size={70} color={colors().black} />
               </View>
             )}
             {isIcons && <View style={{ width: "100%", height: 70 }} />}

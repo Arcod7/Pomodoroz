@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import React, { useContext, useEffect, useState } from "react";
+import { Animated, StyleSheet, View } from "react-native";
+import { ProgressBar } from "react-native-paper";
+import { ThemeContext } from "../../context-store/context";
 import colors from "../config/colors";
 import {
   currentHour,
@@ -14,25 +16,33 @@ const getWidthFromHours = (pomoHour: string) => {
   if (parseInt(pomoHour.slice(-2)) != 0) {
     minutes -= 30;
   }
-  const width = (minutes / 25) * 100;
+  const width = minutes / 25;
   // console.log(width);
-  const newBar = {
-    width: width == 0 ? "1%" : width > 100 ? "100%" : width + "%",
-    color: width > 100 || width < 0 ? colors.green : colors.primary,
-  };
-  return newBar;
+  return width > 1 ? 1 : width;
 };
 
 export default function PomoHour({ hour = "" }) {
-  const [bar, setBar] = useState({ width: "100%", color: colors.primary });
+  const { theme } = useContext(ThemeContext);
+
+  const [barWidth, setBarWidth] = useState(100);
   const [active, setActive] = useState(false);
+
+  // Animation
+  const [index, setIndex] = useState(0);
+  const [current, setCurrent] = useState(new Animated.Value(0));
+  const [progress, setProgress] = useState(new Animated.Value(0));
+
+  const progressAnim = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["5%", "100%"],
+  });
 
   useEffect(() => {
     if (active) {
       var previousTime = "";
       const interval = setInterval(() => {
         if (previousTime != currentHour()) {
-          setBar(getWidthFromHours(renderLeftHour(hour)));
+          setBarWidth(getWidthFromHours(renderLeftHour(hour)));
         }
         previousTime = currentHour();
       }, 1000);
@@ -45,7 +55,7 @@ export default function PomoHour({ hour = "" }) {
   useEffect(() => {
     if (isItTheCurrentPomo(hour)) {
       setActive(true);
-      setBar(getWidthFromHours(renderLeftHour(hour)));
+      // setBarWidth(getWidthFromHours(renderLeftHour(hour)));
     } else {
       setActive(false);
     }
@@ -53,12 +63,50 @@ export default function PomoHour({ hour = "" }) {
     //? we can animate when the currentItemViwed changes !
   }, [hour]);
 
+  useEffect(() => {
+    let goTo = active ? 1 : 0;
+    Animated.parallel([
+      Animated.timing(current, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: false,
+      }),
+      Animated.timing(progress, {
+        toValue: goTo,
+        duration: 400,
+        useNativeDriver: false,
+      }),
+    ]).start(() => {
+      setIndex(goTo);
+      current.setValue(0);
+    });
+  }, [active]);
+
   return (
-    <View style={styles.container}>
-      <AppText style={styles.text}>{renderLeftHour(hour)}</AppText>
-      <View
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors(theme).background,
+        },
+      ]}
+    >
+      <AppText style={[styles.text, { color: colors(theme).grey }]}>
+        {renderLeftHour(hour)}
+      </AppText>
+      <Animated.View style={{ width: progressAnim, marginHorizontal: 15 }}>
+        <ProgressBar
+          progress={active ? barWidth : 0}
+          color={
+            barWidth >= 1 || barWidth < 0
+              ? colors(theme).secondary
+              : colors(theme).primary
+          }
+        />
+      </Animated.View>
+      {/* <View
         style={{
-          backgroundColor: colors.secondarySoft,
+          backgroundColor: colors(theme).secondaryLight,
           height: 10,
           width: active ? "100%" : 10,
           borderRadius: 3,
@@ -68,22 +116,27 @@ export default function PomoHour({ hour = "" }) {
         {active && (
           <View
             style={{
-              backgroundColor: bar.color,
+              backgroundColor:
+                barWidth > 100 || barWidth < 0
+                  ? colors(theme).secondary
+                  : colors(theme).primary,
               height: "100%",
-              width: bar.width,
+              width: barWidth.toString() + "%",
               borderRadius: 3,
             }}
           />
         )}
-      </View>
-      <AppText style={styles.text}>{renderRightHour(hour)}</AppText>
+      </View> */}
+      <AppText style={[styles.text, { color: colors(theme).grey }]}>
+        {renderRightHour(hour)}
+      </AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 10,
+    paddingTop: 10,
     paddingHorizontal: 85,
     width: "100%",
     flexDirection: "row",
@@ -91,7 +144,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   text: {
-    color: colors.secondary,
     fontWeight: "bold",
     fontSize: 16,
   },

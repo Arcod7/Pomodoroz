@@ -21,27 +21,47 @@ function PomoButton({ show, onPress, children, left = false }) {
   );
 }
 
-function LeftPomoButton({ onPress, show, iconName }) {
+function LeftPomoButton({
+  onPress,
+  show,
+  iconName,
+  color,
+}: {
+  onPress: () => void;
+  show: boolean;
+  iconName: string;
+  color: string;
+}) {
   return (
     <PomoButton onPress={onPress} show={show} left>
       <Icon
         name="chevron-left"
-        color={colors.darkGrey}
+        color={color}
         size={35}
         style={{ left: 0, position: "absolute" }}
       />
-      <Icon name={iconName} color={colors.darkGrey} />
+      <Icon name={iconName} color={color} />
     </PomoButton>
   );
 }
 
-function RightPomoButton({ onPress, show, iconName }) {
+function RightPomoButton({
+  onPress,
+  show,
+  iconName,
+  color,
+}: {
+  onPress: () => void;
+  show: boolean;
+  iconName: string;
+  color: string;
+}) {
   return (
     <PomoButton onPress={onPress} show={show}>
-      <Icon name={iconName} color={colors.darkGrey} />
+      <Icon name={iconName} color={color} />
       <Icon
         name="chevron-right"
-        color={colors.darkGrey}
+        color={color}
         size={35}
         style={{ right: 0, position: "absolute" }}
       />
@@ -57,9 +77,8 @@ const styles = StyleSheet.create({
   },
   navigatePomosButtonTouchable: {
     flex: 1,
-    // backgroundColor: colors.secondary,
+    // backgroundColor: colors().secondary,
     flexDirection: "row",
-    // borderRadius: 10,
     alignItems: "center",
   },
 });

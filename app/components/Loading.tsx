@@ -8,7 +8,7 @@ export default function Loading() {
     <View
       style={{
         flex: 1,
-        backgroundColor: colors.primary,
+        backgroundColor: colors().primary,
         justifyContent: "center",
         alignItems: "center",
       }}

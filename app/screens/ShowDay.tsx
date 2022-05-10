@@ -1,10 +1,11 @@
-import React, { useEffect, useRef } from "react";
-import { StyleSheet, FlatList, TouchableOpacity, View } from "react-native";
+import React, { useContext, useEffect, useRef } from "react";
+import { FlatList, TouchableOpacity, View } from "react-native";
 import { PomodoroDrawer } from "../components/PomodoroItem";
 import colors from "../config/colors";
 import AppText from "../components/AppText";
 import { date, today } from "../config/date";
 import AppButton from "../components/AppButton";
+import { ThemeContext } from "../../context-store/context";
 
 const listItemSeparatorHeight = 10;
 const pomoWidth = 105;
@@ -28,6 +29,7 @@ export default function ShowDay({
   onPomoDrawerPress,
   currentItemId,
 }) {
+  const { theme } = useContext(ThemeContext);
   const itemHeight = listItemSeparatorHeight + pomoHeight;
   const drawerFlatListRef = useRef(null);
   useEffect(() => {
@@ -39,13 +41,22 @@ export default function ShowDay({
   }, [drawerFlatListRef.current, currentItemId]);
 
   return (
-    <View style={styles.pomoftheDay}>
+    <View
+      style={{
+        flex: 1,
+        padding: 5,
+        backgroundColor: colors(theme).surface(16),
+        elevation: 16,
+        borderTopRightRadius: 20,
+        borderBottomRightRadius: 20,
+      }}
+    >
       {/* Date header */}
       <View
         style={{
           height: 50,
           width: "98%",
-          backgroundColor: colors.secondary + "B0",
+          backgroundColor: colors(theme).background,
           borderRadius: 10,
           marginTop: 5,
           alignSelf: "center",
@@ -55,17 +66,18 @@ export default function ShowDay({
       >
         <AppButton
           iconName="calendar-multiselect"
-          iconColor={colors.white}
+          iconColor={colors(theme).onBackground}
           iconSize={45}
           onPress={() =>
             console.log("calendar icon pressed :", today, typeof today)
           }
-          roundFeedback
+          nativeFeedback
           style={{
             position: "absolute",
             opacity: 0.8,
             left: 5,
           }}
+          disabled
         />
         <TouchableOpacity
           style={{
@@ -75,6 +87,7 @@ export default function ShowDay({
           onPress={() => {
             console.log("date pressed :", today);
           }}
+          disabled //! change this when save day function added
         >
           <AppText
             style={{
@@ -82,7 +95,7 @@ export default function ShowDay({
               alignSelf: "center",
               textDecorationLine: "underline",
               opacity: 0.8,
-              color: colors.white,
+              color: colors(theme).onBackground,
             }}
           >
             {date}
@@ -93,7 +106,7 @@ export default function ShowDay({
             fontSize: 15,
             // textDecorationLine: "underline",
             opacity: 0.8,
-            color: colors.white,
+            color: colors(theme).onBackground,
             position: "absolute",
             right: 15,
           }}
@@ -132,7 +145,13 @@ export default function ShowDay({
                     alignItems: "center",
                   }}
                 >
-                  <AppText style={{ opacity: 0.6, fontSize: 16 }}>
+                  <AppText
+                    style={{
+                      opacity: 0.6,
+                      fontSize: 16,
+                      color: colors(theme).onSurface,
+                    }}
+                  >
                     {item.hour}
                   </AppText>
                 </View>
@@ -153,16 +172,3 @@ export default function ShowDay({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  pomoftheDay: {
-    flex: 1,
-    padding: 5,
-  },
-  separator: {
-    height: 1,
-    width: "60%",
-    backgroundColor: colors.grey,
-    opacity: 0.5,
-  },
-});

@@ -4,5 +4,7 @@ const SK = {
   pomoTypes: "@pomoTypes",
   iconsStored: "@iconsStored",
   userName: "@userName",
+  preciseScroll: "@preciseScroll",
+  theme: "@theme",
 };
 export default SK;

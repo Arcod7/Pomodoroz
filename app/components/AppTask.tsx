@@ -1,15 +1,18 @@
-import React, { useRef, useState } from "react";
+import React, { useContext, useRef, useState } from "react";
+import { TouchableNativeFeedback, View } from "react-native";
 import {
+  Button,
+  Dialog,
+  Paragraph,
+  Portal,
+  Snackbar,
   TextInput,
-  Touchable,
-  TouchableNativeFeedback,
-  TouchableWithoutFeedback,
-  View,
-} from "react-native";
-import { Button, Dialog, Portal, Snackbar } from "react-native-paper";
+} from "react-native-paper";
+import { ThemeContext } from "../../context-store/context";
 import colors from "../config/colors";
 import AppButton from "./AppButton";
 import AppText from "./AppText";
+import Icon from "./Icon";
 
 export default function AppTask({
   done = false,
@@ -18,7 +21,17 @@ export default function AppTask({
   handleDelete = () => null,
   handleButton = () => null,
   onChangeText = text => null,
+  color = "#FFFFFF",
+}: {
+  done: boolean;
+  text: string;
+  id: string;
+  handleDelete: () => void;
+  handleButton: () => void;
+  onChangeText: (text: string) => void;
+  color: string;
 }) {
+  const { theme } = useContext(ThemeContext);
   const [visible, setVisible] = useState(false);
   const [modifyVisible, setModifyVisible] = useState(false);
   const [textInput, setTextInput] = useState("");
@@ -49,7 +62,8 @@ export default function AppTask({
         iconName={done ? "check-box" : "check-box-outline-blank"}
         iconSize={40}
         iconCommunity={false}
-        roundFeedback
+        iconColor={theme == "light" ? colors(theme).onSurface : color}
+        nativeFeedback
         onPress={handleButton}
         iconStyle={{ opacity: done ? 0.4 : 0.9 }}
       />
@@ -70,6 +84,7 @@ export default function AppTask({
           <AppText
             style={{
               fontSize: 16,
+              color: colors(theme).onSurface,
               opacity: done ? 0.4 : 0.9,
               // textAlignVertical: "center",
             }}
@@ -82,32 +97,44 @@ export default function AppTask({
               visible={modifyVisible}
               onDismiss={() => setModifyVisible(false)}
             >
+              <Dialog.Title>Editing {text}</Dialog.Title>
               <Dialog.Content>
                 <TextInput
                   autoFocus
-                  placeholder="Modifier le nom"
-                  value={textInput}
+                  placeholder={"Edit " + text}
+                  defaultValue={textInput}
                   maxLength={29}
                   onChangeText={text => setTextInput(text)}
-                  keyboardType="visible-password" //! IT FIXES A REALLY STRANGE BUG OF DUPLICATION LOL
+                  // keyboardType="visible-password" //! IT FIXES A REALLY STRANGE BUG OF DUPLICATION LOL
+                  onSubmitEditing={() => {
+                    setModifyVisible(false);
+                    if (textInput != text) {
+                      onChangeText(textInput);
+                    }
+                  }}
+                  style={{ backgroundColor: colors().transp }}
+                  underlineColor={colors().transp}
+                  activeUnderlineColor={colors().transp}
+                  selectionColor={colors(theme).secondaryLight}
                 />
               </Dialog.Content>
               <Dialog.Actions>
                 <Button
-                  color={colors.secondary}
+                  color={colors(theme).secondary}
                   onPress={() => setModifyVisible(false)}
                 >
-                  Annuler
+                  Cancel
                 </Button>
                 <Button
-                  color={colors.secondary}
+                  color={colors(theme).secondary}
                   disabled={!!!textInput || textInput == text}
                   onPress={() => {
                     setModifyVisible(false);
                     onChangeText(textInput);
                   }}
+                  mode="contained"
                 >
-                  MODIFIER
+                  Edit
                 </Button>
               </Dialog.Actions>
             </Dialog>
@@ -117,7 +144,8 @@ export default function AppTask({
       <AppButton
         iconName="close"
         iconSize={40}
-        roundFeedback
+        iconColor={colors(theme).onSurface}
+        nativeFeedback
         style={{ right: 10, position: "absolute" }}
         onPress={onToggleSnackBar}
         iconStyle={{ opacity: done ? 0.4 : 0.6 }}
@@ -126,23 +154,31 @@ export default function AppTask({
         visible={visible}
         onDismiss={onDismissSnackBar}
         action={{
-          label: "Annuler",
+          label: "Cancel",
           onPress: () => {
             deleting.current = false;
           },
         }}
         duration={1500}
-        style={{ right: -10, backgroundColor: colors.white }}
+        style={{
+          right: -10,
+          backgroundColor: colors(theme).surface(6),
+          elevation: 6,
+        }}
       >
         <AppText
-          style={{ color: colors.primary, fontSize: 15, fontWeight: "bold" }}
+          style={{
+            color: colors(theme).primary,
+            fontSize: 15,
+            fontWeight: "bold",
+          }}
         >
           Suppression
           <AppText
             style={{
               fontSize: 13,
               fontWeight: "normal",
-              color: colors.grey,
+              color: colors(theme).grey,
             }}
           >
             {" "}

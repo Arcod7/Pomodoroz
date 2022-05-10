@@ -6,10 +6,10 @@ import colors from "../config/colors";
 export default function Icon({
   name = "cloud-question",
   size = 50,
-  backgroundColor = colors.transp,
+  backgroundColor = colors().transp,
   borderWidth = 0,
-  color = colors.white,
-  borderColor = colors.white,
+  color = colors().white,
+  borderColor = colors().white,
   style = {},
   community = true,
 }) {

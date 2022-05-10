@@ -13,72 +13,31 @@ type pomoType = {
   doneTaskNumber: number;
 };
 type resetPomoTypes = [pomoType];
-type resetDayDataPomos = [
+type dayDataPomos = [
   {
     id: number;
     hour: string;
     active: boolean;
+    pomoType: pomoType;
     pomoTypeId: number;
   }
 ];
 type resetDataPomos = [
   {
     dayTimeStamp: string;
-    dailyPomos: resetDayDataPomos;
+    dailyPomos: dayDataPomos;
   }
 ];
 
+export type { pomoType, dayDataPomos };
 const NothingToDoPomo: Object = {
   id: 0,
   title: "Nothing",
   iconName: "timer-sand-empty",
-  backgroundColor: colors.grey,
+  backgroundColor: colors().grey,
   tasks: [],
   doneTaskNumber: 0,
 };
-
-// const initialExempleDataPomoTypes = [
-//   {
-//     name: "Sport",
-//     icon: { backgroundColor: colors.red, name: "dumbbell" },
-//   },
-//   {
-//     name: "Douche",
-//     icon: { backgroundColor: colors.purple, name: "shower-head" },
-//   },
-//   {
-//     name: "Piano",
-//     icon: { backgroundColor: colors.blue, name: "piano" },
-//   },
-//   {
-//     name: "Minecraft",
-//     icon: { backgroundColor: colors.green, name: "cube-outline" },
-//   },
-//   {
-//     name: "Programmation",
-//     icon: {
-//       backgroundColor: colors.orange,
-//       name: "desktop-mac-dashboard",
-//     },
-//   },
-//   {
-//     name: "Minecraft",
-//     icon: { backgroundColor: colors.green, name: "cube-outline" },
-//   },
-// ];
-
-// const exempleDataPomoTypes = new Array(NothingToDoPomo);
-// initialExempleDataPomoTypes
-//   // .slice(0, 15)
-//   .forEach((content, id) =>
-//     exempleDataPomoTypes.push({
-//       id: id + 1,
-//       icon: content.icon,
-//       title: content.title,
-//       tasks: [],
-//       doneTaskNumber: 0,
-//     })
-//   );
 
 const resetPomoTypes = new Array(NothingToDoPomo);
 
@@ -159,15 +118,15 @@ iconNames
   );
 
 const AvailableColors = [
-  colors.red,
-  colors.orange,
-  colors.yellow,
-  colors.cyan,
-  colors.green,
-  colors.blue,
-  colors.purple,
-  colors.pink,
-  colors.brown,
+  colors().red,
+  colors().orange,
+  colors().yellow,
+  colors().cyan,
+  colors().green,
+  colors().blue,
+  colors().purple,
+  colors().pink,
+  colors().brown,
 ];
 const createPomoDataColors = new Array();
 AvailableColors.forEach((content, id) =>

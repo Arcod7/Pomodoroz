@@ -1,5 +1,5 @@
 import React from "react";
-import { TouchableOpacity, View } from "react-native";
+import { TouchableOpacity } from "react-native";
 import colors from "../config/colors";
 import AppText from "./AppText";
 import Icon from "./Icon";
@@ -7,7 +7,7 @@ import Icon from "./Icon";
 export default function AppTextButton({
   children,
   onPress = () => console.log("new button pressed"),
-  color = colors.secondary,
+  color = colors().secondary,
   style = {},
   textStyle = {},
   iconName = "",

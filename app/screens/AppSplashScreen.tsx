@@ -7,7 +7,6 @@ import SK from "../config/data/storageKeys";
 import { deeplyClone } from "../config/utils";
 import {
   getSyncDailyData,
-  NothingToDoPomo,
   resetDayDataPomos,
   resetIconsData,
   resetPomoTypes,

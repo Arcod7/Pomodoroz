@@ -1,11 +1,26 @@
-import React from "react";
+import React, { useContext } from "react";
 import { SafeAreaView, Platform, StatusBar } from "react-native";
+import { ThemeContext } from "../../context-store/context";
+import colors from "../config/colors";
 // import { StatusBar } from "expo-status-bar";
 
-export default function Screen({ children }: { children: any }) {
+export default function Screen({
+  children,
+  onLayout,
+}: {
+  children: any;
+  onLayout: () => void;
+}) {
+  const { theme } = useContext(ThemeContext);
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <StatusBar barStyle="light-content" />
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: colors(theme).background }}
+      onLayout={onLayout}
+    >
+      <StatusBar
+        barStyle={theme === "light" ? "dark-content" : "light-content"}
+        backgroundColor={colors(theme).background}
+      />
       {children}
       {/* <StatusBar style="auto" /> */}
     </SafeAreaView>

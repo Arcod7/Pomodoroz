@@ -1,13 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   StyleSheet,
   View,
   FlatList,
   TouchableNativeFeedback,
 } from "react-native";
-import Screen from "../components/Screen";
 import colors from "../config/colors";
-import { getNewId, screenWidth, shadow } from "../config/utils";
+import { deeplyClone, getNewId, screenWidth, shadow } from "../config/utils";
 import AppPicker from "../components/AppPicker";
 import { LeftPomoButton, RightPomoButton } from "../components/LRPomoButton";
 import {
@@ -26,7 +25,10 @@ import AppTask from "../components/AppTask";
 // import PomoHour from "../components/PomoHour";
 import Icon from "../components/Icon";
 import SK from "../config/data/storageKeys";
-import DraggableFlatList from "react-native-draggable-flatlist";
+import ModalContainer from "../components/ModalContainer";
+import Modal from "react-native-modal";
+import SelectPomo from "./SelectPomo";
+import { ThemeContext } from "../../context-store/context";
 
 const separatorWidth = 0;
 const itemWidth = screenWidth + separatorWidth;
@@ -41,6 +43,10 @@ export default function Home({
   storedIcons,
   resetDay = false,
 }) {
+  const { theme } = useContext(ThemeContext);
+
+  const [selectPomoVisible, setSelectPomoVisible] = useState(false);
+  const [selectedPomo, setSelectedPomo] = useState(dailyData[0]);
   // Task Variables
   const [taskVisible, setTaskVisible] = useState(false);
   const [text, setText] = useState("");
@@ -122,40 +128,54 @@ export default function Home({
 
   return (
     <Provider>
-      <Screen>
-        <Divider />
-        <FlatList
-          data={dailyData}
-          keyExtractor={item => item.id}
-          horizontal
-          snapToInterval={itemWidth} //? (2 * itemWidth) / 3 normalement "itemwidth" suffit mais là yavait un bug
-          decelerationRate="normal"
-          bounces={false}
-          disableIntervalMomentum={preciseScroll} // * True for scrolling 1 pomo at the time
-          initialScrollIndex={initialItemIndex}
-          ref={flatListRef}
-          getItemLayout={(data, index) => ({
-            length: itemWidth,
-            offset: itemWidth * index,
-            index,
-          })}
-          showsHorizontalScrollIndicator={false}
-          renderItem={({ item }) => {
-            const bigItem = item;
-            item.pomoType.doneTaskNumber = item.pomoType.tasks.filter(
-              item => item.done
-            ).length;
-            return (
-              <View
-                style={{
-                  width: screenWidth,
-                  height: "100%",
-                  backgroundColor: colors.lightGrey,
-                }}
-              >
-                {/*//* Pomo header */}
-                <View style={{ padding: 10 }}>
-                  {/* <PomoHour
+      <SelectPomo
+        isVisible={selectPomoVisible}
+        closeSelectPomo={() => setSelectPomoVisible(false)}
+        storedPomoTypes={storedPomoTypes}
+        storedIcons={storedIcons}
+        resyncDailyData={resyncDailyData}
+        onSelectedPomo={newPomoType => {
+          var newPomo = selectedPomo;
+          newPomo.pomoType = newPomoType;
+          newPomo.pomoTypeId = newPomoType.id;
+          dailyData[newPomo.id] = newPomo;
+          setCurrentItemViewed(newPomo);
+          setTimeout(resyncDailyData, 300);
+        }}
+        headerHeight={selectedPomo.active ? 190 : 100 + 85}
+      />
+      <FlatList
+        data={dailyData}
+        keyExtractor={item => item.id}
+        horizontal
+        snapToInterval={itemWidth} //? (2 * itemWidth) / 3 normalement "itemwidth" suffit mais là yavait un bug
+        decelerationRate="normal"
+        bounces={false}
+        disableIntervalMomentum={preciseScroll} // * True for scrolling 1 pomo at the time
+        initialScrollIndex={initialItemIndex}
+        ref={flatListRef}
+        getItemLayout={(data, index) => ({
+          length: itemWidth,
+          offset: itemWidth * index,
+          index,
+        })}
+        showsHorizontalScrollIndicator={false}
+        renderItem={({ item }) => {
+          const bigItem = item;
+          item.pomoType.doneTaskNumber = item.pomoType.tasks.filter(
+            item => item.done
+          ).length;
+          return (
+            <View
+              style={{
+                width: screenWidth,
+                height: "100%",
+                backgroundColor: colors(theme).background,
+              }}
+            >
+              {/*//* Pomo header */}
+              <View style={{ padding: 10 }}>
+                {/* <PomoHour
                     hour={item.hour}
                     onPress={() => {
                       var newTask = {
@@ -169,230 +189,255 @@ export default function Home({
                       setStorage(SK.dailyPomos, dailyData);
                     }}
                   /> */}
-                  <AppPicker
-                    pomo={item}
-                    data={{ dailyData, setDailyData }}
-                    active={item.active}
-                    onSelectedPomo={newPomoType => {
-                      var newPomo = item;
-                      newPomo.pomoType = newPomoType;
-                      newPomo.pomoTypeId = newPomoType.id;
-
-                      dailyData[newPomo.id] = newPomo;
-
-                      setCurrentItemViewed(newPomo);
-                      setTimeout(resyncDailyData, 300);
-                    }}
-                    storedPomoTypes={storedPomoTypes}
-                    storedIcons={storedIcons}
-                    resetDay={resetDay}
-                    resyncDailyData={() => {
-                      resyncDailyData();
-                      refreshDailyData();
-                    }}
-                  />
-                </View>
-                <Divider />
-
-                {/* // * tasks */}
-                <View
-                  style={{
-                    flex: 1,
-                    backgroundColor: item.pomoType.backgroundColor + "28",
+                <AppPicker
+                  onPress={pomo => {
+                    setSelectPomoVisible(true), setSelectedPomo(pomo);
                   }}
-                >
-                  <FlatList
-                    data={item.pomoType.tasks}
-                    keyExtractor={item => item.id}
-                    refreshing={tasksRefreshing}
-                    renderItem={({ item }) => {
-                      return (
-                        <>
-                          {!item.done && (
-                            <AppTask
-                              text={item.text}
-                              id={item.id}
-                              handleButton={() => {
-                                item.done = !item.done;
-                                TasksRefresh();
-                                modifyAPomoStorage(bigItem.pomoType);
-                              }}
-                              handleDelete={() => {
-                                bigItem.pomoType.tasks =
-                                  bigItem.pomoType.tasks.filter(
-                                    task => task.id != item.id
-                                  );
-                                TasksRefresh();
-                                modifyAPomoStorage(bigItem.pomoType);
-                              }}
-                              onChangeText={text => {
-                                item.text = text;
-                                TasksRefresh();
-                                setStorage(SK.dailyPomos, dailyData);
-                              }}
-                            />
-                          )}
-                        </>
-                      );
-                    }}
-                  />
-                  {bigItem.pomoType.doneTaskNumber > 0 && (
-                    <List.Accordion
-                      title={
-                        "Terminées (" + bigItem.pomoType.doneTaskNumber + ")"
-                      }
-                      style={{
-                        backgroundColor:
-                          bigItem.pomoType.backgroundColor + "90",
-                      }}
-                      titleStyle={{
-                        color: colors.black,
-                        opacity: 0.7,
-                      }}
-                    >
-                      <FlatList
-                        data={item.pomoType.tasks}
-                        keyExtractor={item => item.id}
-                        refreshing={tasksRefreshing}
-                        renderItem={({ item }) => {
-                          return (
-                            <>
-                              {item.done && (
-                                <AppTask
-                                  text={item.text}
-                                  done
-                                  handleButton={() => {
-                                    item.done = !item.done;
-                                    TasksRefresh();
-                                    modifyAPomoStorage(bigItem.pomoType);
-                                  }}
-                                  handleDelete={() => {
-                                    bigItem.pomoType.tasks =
-                                      bigItem.pomoType.tasks.filter(
-                                        task => task.id != item.id
-                                      );
-                                    TasksRefresh();
-                                    modifyAPomoStorage(bigItem.pomoType);
-                                  }}
-                                />
-                              )}
-                            </>
-                          );
-                        }}
-                      />
-                    </List.Accordion>
-                  )}
-                </View>
+                  pomo={item}
+                  data={{ dailyData, setDailyData }}
+                  active={item.active}
+                  resetDay={resetDay}
+                />
               </View>
-            );
-          }}
-          ItemSeparatorComponent={() => (
-            <View
-              style={{
-                height: "100%",
-                width: separatorWidth,
-                backgroundColor: colors.lightGrey,
-              }}
-            />
-          )}
-          onViewableItemsChanged={onViewRef.current}
-          viewabilityConfig={viewConfigRef.current}
-          refreshing={refreshing}
-          // onRefresh={refreshDailyData}
-        />
-        <TouchableNativeFeedback
-          onPress={() => scrollTo(getActiveItem(dailyData).id)}
+              <Divider />
+
+              {/* // * tasks */}
+              <View
+                style={{
+                  flex: 1,
+                  backgroundColor:
+                    theme == "light"
+                      ? item.pomoType.backgroundColor + "28"
+                      : colors(theme).surface(1),
+                }}
+              >
+                <FlatList
+                  data={item.pomoType.tasks}
+                  keyExtractor={item => item.id}
+                  refreshing={tasksRefreshing}
+                  renderItem={({ item }) => {
+                    return (
+                      <>
+                        {!item.done && (
+                          <AppTask
+                            color={bigItem.pomoType.backgroundColor}
+                            text={item.text}
+                            id={item.id}
+                            handleButton={() => {
+                              item.done = !item.done;
+                              TasksRefresh();
+                              modifyAPomoStorage(bigItem.pomoType);
+                            }}
+                            handleDelete={() => {
+                              bigItem.pomoType.tasks =
+                                bigItem.pomoType.tasks.filter(
+                                  task => task.id != item.id
+                                );
+                              TasksRefresh();
+                              modifyAPomoStorage(bigItem.pomoType);
+                            }}
+                            onChangeText={text => {
+                              item.text = text;
+                              TasksRefresh();
+                              setStorage(SK.dailyPomos, dailyData);
+                            }}
+                          />
+                        )}
+                      </>
+                    );
+                  }}
+                />
+                {bigItem.pomoType.doneTaskNumber > 0 && (
+                  <List.Accordion
+                    title={"Done (" + bigItem.pomoType.doneTaskNumber + ")"}
+                    style={{
+                      backgroundColor:
+                        theme == "light"
+                          ? bigItem.pomoType.backgroundColor + "90"
+                          : colors(theme).surface(3),
+                    }}
+                    titleStyle={{
+                      color:
+                        theme == "light"
+                          ? colors(theme).onSurface
+                          : bigItem.pomoType.backgroundColor,
+                      opacity: 0.7,
+                      fontWeight: theme == "dark" ? "bold" : "normal",
+                    }}
+                  >
+                    <FlatList
+                      data={item.pomoType.tasks}
+                      keyExtractor={item => item.id}
+                      refreshing={tasksRefreshing}
+                      renderItem={({ item }) => {
+                        return (
+                          <>
+                            {item.done && (
+                              <AppTask
+                                color={bigItem.pomoType.backgroundColor}
+                                text={item.text}
+                                done
+                                handleButton={() => {
+                                  item.done = !item.done;
+                                  TasksRefresh();
+                                  modifyAPomoStorage(bigItem.pomoType);
+                                }}
+                                handleDelete={() => {
+                                  bigItem.pomoType.tasks =
+                                    bigItem.pomoType.tasks.filter(
+                                      task => task.id != item.id
+                                    );
+                                  TasksRefresh();
+                                  modifyAPomoStorage(bigItem.pomoType);
+                                }}
+                              />
+                            )}
+                          </>
+                        );
+                      }}
+                    />
+                  </List.Accordion>
+                )}
+              </View>
+            </View>
+          );
+        }}
+        ItemSeparatorComponent={() => (
+          <View
+            style={{
+              height: "100%",
+              width: separatorWidth,
+              backgroundColor: colors().lightGrey,
+            }}
+          />
+        )}
+        onViewableItemsChanged={onViewRef.current}
+        viewabilityConfig={viewConfigRef.current}
+        refreshing={refreshing}
+        // onRefresh={refreshDailyData}
+      />
+      <TouchableNativeFeedback
+        onPress={() => scrollTo(getActiveItem(dailyData).id)}
+        background={TouchableNativeFeedback.Ripple(
+          theme == "dark"
+            ? colors(theme).primary + "30"
+            : colors().black + "20",
+          false
+        )}
+      >
+        <View
+          style={[
+            styles.footer,
+            {
+              backgroundColor:
+                theme == "light"
+                  ? colors(theme).primary
+                  : colors(theme).surface(8),
+              elevation: 8,
+            },
+          ]}
         >
-          <View style={[styles.footer, shadow]}>
-            <LeftPomoButton
-              onPress={() => {
-                let newIndex = currentItemViewed.id - 1;
-                setCurrentItemViewed(dailyData[newIndex]);
-                scrollTo(newIndex);
-              }}
-              show={dailyData.find(i => i.id === currentItemViewed.id - 1)}
-              iconName={
-                dailyData.find(i => i.id === currentItemViewed.id - 1)?.pomoType
-                  .iconName
-              }
+          <LeftPomoButton
+            onPress={() => {
+              let newIndex = currentItemViewed.id - 1;
+              setCurrentItemViewed(dailyData[newIndex]);
+              scrollTo(newIndex);
+            }}
+            show={dailyData.find(i => i.id === currentItemViewed.id - 1)}
+            iconName={
+              dailyData.find(i => i.id === currentItemViewed.id - 1)?.pomoType
+                .iconName
+            }
+            color={
+              theme == "light"
+                ? colors().darkGrey
+                : dailyData.find(i => i.id === currentItemViewed.id - 1)
+                    ?.pomoType.backgroundColor + "B0"
+            }
+          />
+          <FAB
+            style={styles.addTaskButton}
+            onPress={() => {
+              setText(""), setTaskVisible(true);
+            }}
+            icon="plus"
+            color={colors(theme).secondary}
+          />
+          <RightPomoButton
+            onPress={() => {
+              let newIndex = currentItemViewed.id + 1;
+              setCurrentItemViewed(dailyData[newIndex]);
+              scrollTo(newIndex);
+            }}
+            show={dailyData.find(i => i.id === currentItemViewed.id + 1)}
+            iconName={
+              dailyData.find(i => i.id === currentItemViewed.id + 1)?.pomoType
+                .iconName
+            }
+            color={
+              theme == "light"
+                ? colors().darkGrey
+                : dailyData.find(i => i.id === currentItemViewed.id + 1)
+                    ?.pomoType.backgroundColor + "B0"
+            }
+          />
+        </View>
+      </TouchableNativeFeedback>
+      <Portal>
+        <Dialog visible={taskVisible} onDismiss={() => setTaskVisible(false)}>
+          <Dialog.Content>
+            <TextInput
+              autoFocus
+              placeholder="New task..."
+              defaultValue={text}
+              maxLength={29}
+              onChangeText={text => setText(text)}
+              onSubmitEditing={handleAddTask}
+              style={{ backgroundColor: colors().transp }}
+              underlineColor={colors().transp}
+              activeUnderlineColor={colors().transp}
+              selectionColor={colors(theme).secondaryLight}
+              // right={
+              //   //? Clear text button
+              //   <TextInput.Icon
+              //     name={() => (
+              //       <Icon
+              //         name="close"
+              //         size={40}
+              //         color={!!text ? colors().grey : colors().transp}
+              //       />
+              //     )}
+              //     onPress={() => setText("")}
+              //   />
+              // }
+              // keyboardType="visible-password" //! IT FIXES A REALLY STRANGE BUG OF DUPLICATION LOL
             />
-            <FAB
-              style={styles.addTaskButton}
-              onPress={() => {
-                setTaskVisible(true), setText("");
-              }}
-              icon="plus"
-              color={colors.primaryLight}
-            />
-            <RightPomoButton
-              onPress={() => {
-                let newIndex = currentItemViewed.id + 1;
-                setCurrentItemViewed(dailyData[newIndex]);
-                scrollTo(newIndex);
-              }}
-              show={dailyData.find(i => i.id === currentItemViewed.id + 1)}
-              iconName={
-                dailyData.find(i => i.id === currentItemViewed.id + 1)?.pomoType
-                  .iconName
-              }
-            />
-          </View>
-        </TouchableNativeFeedback>
-        <Portal>
-          <Dialog visible={taskVisible} onDismiss={() => setTaskVisible(false)}>
-            <Dialog.Content>
-              <TextInput
-                autoFocus
-                placeholder="Nouvelle tâche"
-                value={text}
-                maxLength={29}
-                onChangeText={text => setText(text)}
-                onSubmitEditing={handleAddTask}
-                style={{ backgroundColor: colors.transp }}
-                underlineColor={colors.transp}
-                activeUnderlineColor={colors.transp}
-                selectionColor={colors.secondaryReallySoft}
-                right={
-                  //? Clear text button
-                  <TextInput.Icon
-                    name={() => (
-                      <Icon
-                        name="close"
-                        size={40}
-                        color={!!text ? colors.grey : colors.transp}
-                      />
-                    )}
-                    onPress={() => setText("")}
-                  />
-                }
-                keyboardType="visible-password" //! IT FIXES A REALLY STRANGE BUG OF DUPLICATION LOL
-              />
-            </Dialog.Content>
-            <Dialog.Actions>
-              <Button
-                color={colors.secondary}
-                onPress={() => setTaskVisible(false)}
-              >
-                Annuler
-              </Button>
-              <Button
-                color={colors.secondary}
-                disabled={!!!text}
-                onPress={handleAddTask}
-              >
-                AJOUTER
-              </Button>
-            </Dialog.Actions>
-          </Dialog>
-        </Portal>
-      </Screen>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button
+              color={colors().secondary}
+              onPress={() => setTaskVisible(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              color={colors().secondary}
+              disabled={!!!text}
+              onPress={handleAddTask}
+              mode="contained"
+            >
+              Add
+            </Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
     </Provider>
   );
 }
 
 const styles = StyleSheet.create({
   addTaskButton: {
-    backgroundColor: colors.black,
+    backgroundColor: colors().black,
     width: 65,
     height: 65,
     justifyContent: "center",
@@ -415,7 +460,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: colors.primary,
     paddingHorizontal: 10,
   },
   headerContainer: {

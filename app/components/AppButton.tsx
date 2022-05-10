@@ -1,6 +1,7 @@
 import React from "react";
-import { TouchableNativeFeedback, View } from "react-native";
+import { TouchableNativeFeedback, TouchableOpacity, View } from "react-native";
 import colors from "../config/colors";
+import { shadow } from "../config/utils";
 import Icon from "./Icon";
 
 export default function AppButton({
@@ -8,40 +9,75 @@ export default function AppButton({
   onPress = () => console.log("new button pressed"),
   style = {},
   iconName = "alert-box",
-  iconColor = colors.black,
-  iconSize = 60,
-  roundFeedback = false,
+  iconColor = colors().black,
+  iconSize = 50,
+  nativeFeedback = false,
+  roundFeedback = true,
   iconBackgroundColor = "#00000000",
   iconCommunity = true,
   iconStyle = {},
-  iconShadow = false,
+  haveShadow = false,
+  activeOpacity = 0.2,
+  disabled = false,
 }) {
   return (
-    <TouchableNativeFeedback
-      onPress={onPress}
-      background={TouchableNativeFeedback.Ripple("", roundFeedback)}
-    >
-      <View
-        style={[
-          {
-            width: iconSize,
-            height: children ? "auto" : iconSize,
-            justifyContent: "center",
-            alignItems: "center",
-          },
-          style,
-        ]}
-      >
-        <Icon
-          name={iconName}
-          color={iconColor}
-          size={iconSize}
-          backgroundColor={iconBackgroundColor}
-          community={iconCommunity}
-          style={iconStyle}
-        />
-        {children}
-      </View>
-    </TouchableNativeFeedback>
+    <>
+      {nativeFeedback ? (
+        <TouchableNativeFeedback
+          onPress={onPress}
+          background={TouchableNativeFeedback.Ripple(iconColor, roundFeedback)}
+          disabled={disabled}
+        >
+          <View
+            style={[
+              {
+                width: iconSize,
+                height: children ? "auto" : iconSize,
+                justifyContent: "center",
+                alignItems: "center",
+              },
+              style,
+              haveShadow ? shadow : {},
+            ]}
+          >
+            <Icon
+              name={iconName}
+              color={iconColor}
+              size={iconSize}
+              backgroundColor={iconBackgroundColor}
+              community={iconCommunity}
+              style={iconStyle}
+            />
+            {children}
+          </View>
+        </TouchableNativeFeedback>
+      ) : (
+        <TouchableOpacity
+          activeOpacity={activeOpacity}
+          onPress={onPress}
+          style={[
+            {
+              width: iconSize,
+              height: children ? "auto" : iconSize,
+              justifyContent: "center",
+              alignItems: "center",
+            },
+            style,
+            haveShadow ? shadow : {},
+          ]}
+          disabled={disabled}
+        >
+          <Icon
+            name={iconName}
+            color={iconColor}
+            size={iconSize}
+            backgroundColor={iconBackgroundColor}
+            community={iconCommunity}
+            style={iconStyle}
+          />
+          {children}
+        </TouchableOpacity>
+      )}
+    </>
   );
 }

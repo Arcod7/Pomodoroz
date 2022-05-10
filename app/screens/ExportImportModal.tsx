@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Alert, FlatList, View } from "react-native";
-import { TextInput } from "react-native-paper";
+import { Alert, FlatList, Text, View } from "react-native";
+import { FAB, TextInput } from "react-native-paper";
 import AppText from "../components/AppText";
 import AppTextButton from "../components/AppTextButton";
 import Modal from "react-native-modal";
@@ -18,8 +18,13 @@ export default function ExportImportModal({
   modalVisible,
   closeModal,
   closeSettings,
+}: {
+  modalVisible: boolean;
+  closeModal: () => void;
+  closeSettings: () => void;
 }) {
   const [isLoading, setLoading] = useState(true);
+  const [isExportLoading, setExportLoading] = useState(true);
   const [data, setData] = useState([]);
   const [userName, setUserName] = useState("");
   const [allSelected, setAllSelected] = useState(false);
@@ -33,6 +38,7 @@ export default function ExportImportModal({
 
   const getPomos = async userName => {
     // console.log("Get Pomos ! :", userName);
+    setLoading(true);
     try {
       const response = await fetch(
         url + "getAllFromUser.php?userName=" + userName
@@ -181,54 +187,13 @@ export default function ExportImportModal({
           onChangeText={text => {
             setUserName(text);
             setStorage(SK.userName, text);
+            setLoading(true);
           }}
           style={{ width: "80%", alignSelf: "center" }}
+          blurOnSubmit
         />
-        <AppTextButton // export all of your pomodoroz ? /!\ It will duplicates the already existing ones
-          onPress={() => {
-            Alert.alert(
-              "Attention !",
-              "You are about to export your pomoz, It will duplicates the already existing ones !",
-              [
-                {
-                  text: "Export",
-                  onPress: () => {
-                    isUserInDatabase(userName).then(exist => {
-                      if (!exist) {
-                        createUser(userName);
-                      }
-                      readStorage(SK.pomoTypes).then(dataStored => {
-                        dataStored.shift(); // Deletes the "Nothing do do" first pomo
-                        var itemsProcessed = 0;
-                        dataStored.forEach((item, index, array) => {
-                          item.userName = userName;
-                          createPomo(item).then(pomoId => {
-                            item.tasks.forEach(task => {
-                              createTask({ ...task, pomoId });
-                            });
-                            itemsProcessed++;
-                            if (itemsProcessed === array.length) {
-                              getPomos(userName);
-                            }
-                          });
-                        });
-                      });
-                    });
-                  },
-                },
-                { text: "Annuler" },
-              ],
-              { cancelable: false }
-            );
-          }}
-          iconName="export"
-          textStyle={{ color: colors.white }}
-          style={{ alignSelf: "flex-end", marginTop: 10, marginRight: 10 }}
-        >
-          Export
-        </AppTextButton>
 
-        <View style={{ height: "50%", width: "100%" }}>
+        <View style={{ flex: 1, marginTop: 10, marginBottom: 80 }}>
           <FlatList
             data={data}
             extraData={selectedItems}
@@ -249,14 +214,18 @@ export default function ExportImportModal({
             keyExtractor={item => item.id}
             numColumns={3}
             ListHeaderComponent={() => (
-              <View
-                style={{
-                  width: screenWidth - 50,
-                  height: 50,
-                }}
-              >
-                {data.length != 0 && (
+              <View style={{ flex: 1, marginBottom: 5 }}>
+                <View
+                  style={{
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    flexDirection: "row",
+                    marginBottom: 5,
+                    paddingHorizontal: 10,
+                  }}
+                >
                   <AppButton
+                    disabled={data.length == 0 || isLoading}
                     onPress={() => {
                       if (allSelected) {
                         setSelectedItems([]);
@@ -266,13 +235,80 @@ export default function ExportImportModal({
                       // setAllSelected(state => !state);
                     }}
                     iconName={
-                      allSelected
+                      isLoading
+                        ? "loading"
+                        : allSelected
                         ? "checkbox-multiple-blank-circle"
                         : "checkbox-multiple-blank-circle-outline"
                     }
                     iconSize={40}
-                    roundFeedback
+                    nativeFeedback
                   />
+                  <FAB // export all of your pomodoroz ? /!\ It will duplicates the already existing ones
+                    label="Export"
+                    onPress={() => {
+                      Alert.alert(
+                        "Attention !",
+                        "You are about to export your Pomos. \nThey will be saved under the name '" +
+                          userName +
+                          "'. \nIt will duplicates the already existing ones !",
+                        [
+                          { text: "Cancel" },
+                          {
+                            text: "Export",
+                            onPress: () => {
+                              setExportLoading(true);
+                              isUserInDatabase(userName).then(exist => {
+                                if (!exist) {
+                                  createUser(userName);
+                                }
+                                readStorage(SK.pomoTypes).then(dataStored => {
+                                  dataStored.shift(); // Deletes the "Nothing do do" first pomo
+                                  var itemsProcessed = 0;
+                                  dataStored.forEach((item, index, array) => {
+                                    item.userName = userName;
+                                    createPomo(item).then(pomoId => {
+                                      item.tasks.forEach(task => {
+                                        createTask({ ...task, pomoId });
+                                      });
+                                      itemsProcessed++;
+                                      if (itemsProcessed === array.length) {
+                                        getPomos(userName).then(() =>
+                                          setExportLoading(false)
+                                        );
+                                      }
+                                    });
+                                  });
+                                });
+                              });
+                            },
+                          },
+                        ],
+                        { cancelable: true }
+                      );
+                    }}
+                    icon="export"
+                    style={{
+                      alignSelf: "flex-end",
+                      backgroundColor: colors().primary,
+                    }}
+                    loading={isExportLoading}
+                  />
+                </View>
+                {!isLoading && (
+                  <AppText
+                    style={{
+                      alignSelf: "center",
+                      color:
+                        data.length == 0 ? colors().error : colors().softGrey,
+                      fontSize: 14,
+                    }}
+                  >
+                    {data.length == 0
+                      ? "No pomos found for "
+                      : "Saved Pomos for "}
+                    <Text style={{ fontStyle: "italic" }}>{userName}</Text>
+                  </AppText>
                 )}
               </View>
             )}
@@ -292,49 +328,18 @@ export default function ExportImportModal({
             justifyContent: "space-around",
           }}
         >
-          <AppTextButton
-            style={{ width: "40%" }}
-            onPress={() => {
-              if (selectedItems.length > 0) {
-                readStorage(SK.pomoTypes).then(dataStored => {
-                  let newData = dataStored;
-                  data
-                    .filter(i => selectedItems.includes(i.id))
-                    .forEach(obj => {
-                      newData = [...newData, { ...obj, id: getNewId(newData) }];
-                    });
-                  setStorage(SK.pomoTypes, newData);
-                  setSelectedItems([]);
-                  closeModal();
-                  closeSettings();
-                  Alert.alert(
-                    "Bravo !",
-                    "You just imported the selected Pomoz.",
-                    [{ text: "ok" }],
-                    { cancelable: true }
-                  );
-                });
-              } else {
-                Alert.alert(
-                  "Impossible !",
-                  "Please select at least one Pomo.",
-                  [{ text: "ok" }],
-                  { cancelable: true }
-                );
-              }
-            }}
-            iconName="import"
-            textStyle={{ color: colors.white }}
-          >
-            Import selected
-          </AppTextButton>
-          <AppTextButton
-            style={{ width: "40%" }}
+          <FAB
+            label="Delete"
+            style={{ backgroundColor: colors().error }}
             onPress={() => {
               Alert.alert(
-                "Attention !",
-                "You are about to delete your pomoz stored in the cloud, no come back !",
+                "Attention!",
+                selectedItems.length.toString() +
+                  " Pomo" +
+                  (selectedItems.length > 1 ? "s" : "") +
+                  " will be deleted from the cloud, is that what you want ? No turning back ! ",
                 [
+                  { text: "Cancel" },
                   {
                     text: "Delete",
                     onPress: () => {
@@ -350,16 +355,64 @@ export default function ExportImportModal({
                     },
                     style: "destructive",
                   },
-                  { text: "Annuler" },
                 ],
-                { cancelable: false }
+                { cancelable: true }
               );
             }}
-            iconName="delete"
-            textStyle={{ color: colors.white }}
-          >
-            Delete selected
-          </AppTextButton>
+            icon="delete"
+          />
+          <FAB
+            label="Import"
+            style={{
+              backgroundColor: colors().secondary,
+            }}
+            onPress={() => {
+              if (selectedItems.length > 0) {
+                readStorage(SK.pomoTypes).then(dataStored => {
+                  let newData = dataStored;
+                  data
+                    .filter(i => selectedItems.includes(i.id))
+                    .forEach(obj => {
+                      newData = [...newData, { ...obj, id: getNewId(newData) }];
+                    });
+
+                  Alert.alert(
+                    selectedItems.length.toString() +
+                      " Pomo" +
+                      (selectedItems.length > 1 ? "s" : "") +
+                      " selected",
+                    "Do you want to import " +
+                      (selectedItems.length > 1 ? "them" : "it") +
+                      " ?",
+                    [
+                      {
+                        text: "Cancel",
+                        style: "cancel",
+                      },
+                      {
+                        text: "Yeah!",
+                        onPress: () => {
+                          setStorage(SK.pomoTypes, newData);
+                          setSelectedItems([]);
+                          closeModal();
+                          closeSettings();
+                        },
+                      },
+                    ],
+                    { cancelable: true }
+                  );
+                });
+              } else {
+                Alert.alert(
+                  "Impossible !",
+                  "Please select at least one Pomo.",
+                  [{ text: "ok" }],
+                  { cancelable: true }
+                );
+              }
+            }}
+            icon="import"
+          />
         </View>
       </ModalContainer>
     </Modal>

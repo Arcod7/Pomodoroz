@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { ThemeContext } from "../../context-store/context";
 import colors from "../config/colors";
 import { currentHour } from "../config/date";
 import AppText from "./AppText";
@@ -11,6 +12,7 @@ const getDayProgressionBarWidth = (hour: string) =>
   ) + "%";
 
 export default function DayProgressionBar({ hour = "" }) {
+  const { theme } = useContext(ThemeContext);
   const [currentHourHeader, setCurrentHourHeader] = useState(currentHour());
   useEffect(() => {
     const interval = setInterval(() => {
@@ -25,11 +27,16 @@ export default function DayProgressionBar({ hour = "" }) {
   }, [hour]);
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        // { backgroundColor: colors(theme).secondaryLight, borderRadius: 8 },
+      ]}
+    >
       <View
         style={{
           position: "absolute",
-          backgroundColor: colors.primarySoft,
+          // backgroundColor: colors(theme).secondary,
           height: "100%",
           alignSelf: "flex-start",
           width: barWidth,
@@ -41,6 +48,7 @@ export default function DayProgressionBar({ hour = "" }) {
           style={{
             fontWeight: "bold",
             fontSize: 28,
+            color: colors(theme).onSurface,
           }}
         >
           {currentHourHeader}
@@ -55,9 +63,6 @@ const styles = StyleSheet.create({
     flex: 1,
     margin: 10,
     marginHorizontal: 20,
-    borderRadius: 8,
-    backgroundColor: colors.secondaryReallySoft,
-
     justifyContent: "center",
     alignItems: "center",
   },
