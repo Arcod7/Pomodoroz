@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { View, StyleSheet, Keyboard } from "react-native";
 import Modal from "react-native-modal";
 import { FAB, TextInput } from "react-native-paper";
@@ -10,6 +10,7 @@ import colors from "../config/colors";
 import pSBC from "shade-blend-color";
 import { createPomoDataColors } from "../config/data/data";
 import AddIcon from "./AddIcon";
+import { ThemeContext } from "../../context-store/context";
 
 type selectableItem = {
   id: string | boolean;
@@ -42,12 +43,14 @@ export default function CreateOrEditPomo({
   setPomoName: (pomoName: string) => void;
   selectedIcon: selectableItem;
   selectedColor: selectableItem;
-  handleDeleteIcon: (id: string | boolean) => void;
+  handleDeleteIcon: (item: object) => void;
   setSelectedColor: (color: selectableItem) => void;
   setSelectedIcon: (icon: selectableItem) => void;
   createPomoDataIconsState: [];
   handleNewIcon: (iconName: string) => void;
 }) {
+  const { theme, language } = useContext(ThemeContext);
+
   const [elevationFAB, setElevationFAB] = useState(6);
 
   const [addIconVisible, setAddIconVisible] = useState(false);
@@ -83,33 +86,65 @@ export default function CreateOrEditPomo({
         selectedColor={selectedColor}
       />
       <ModalContainer
-        title={edit ? "Edit this Pomo" : "Create a Pomo"}
+        title={
+          edit
+            ? language == "french"
+              ? "Modifier ce Pomo"
+              : "Edit this Pomo"
+            : language == "french"
+            ? "Créer un Pomo"
+            : "Create a Pomo"
+        }
         onClosePress={closeModal}
-        doneButtonName={edit ? "Edit" : "Create"}
+        doneButtonName={
+          edit
+            ? language == "french"
+              ? "Modifier"
+              : "Edit"
+            : language == "french"
+            ? "Créer"
+            : "Create"
+        }
         onDonePress={onCreateOrEdit}
       >
         <View style={styles.containerCreatePomo}>
           <TextInput
-            // onBlur={() => console.log("dismis")}
-            blurOnSubmit
+            label={language == "french" ? "Nom" : "Name"}
+            placeholder={
+              language == "french" ? "Entrer un nom..." : "Enter a name..."
+            }
             mode="outlined"
-            label="Name"
-            placeholder="Enter a name..."
-            value={pomoName}
+            defaultValue={pomoName}
             onChangeText={text => setPomoName(text)}
-            selectionColor={colors().secondarySoft}
+            selectionColor={colors(theme).secondaryLight}
             outlineColor={colors().transp}
-            activeOutlineColor={colors().darkerGrey}
+            activeOutlineColor={
+              theme == "light"
+                ? colors(theme).onSurfaceMediumEmphasis
+                : selectedColor.content
+            }
             autoComplete={false}
             style={[
               styles.containerSelect,
               {
                 paddingLeft: 55,
                 fontSize: 20,
-                backgroundColor: pSBC(0.4, selectedColor.content),
+                fontWeight: "bold",
+                backgroundColor:
+                  theme == "light"
+                    ? pSBC(0.4, selectedColor.content)
+                    : colors(theme).surface(8),
               },
             ]}
-            theme={{ colors: { text: colors().black } }}
+            theme={{
+              colors: {
+                text:
+                  theme == "light"
+                    ? colors(theme).onSurfaceHighEmphasis
+                    : selectedColor.content,
+                placeholder: colors(theme).onSurfaceDisabled,
+              },
+            }}
             left={
               <TextInput.Icon
                 name={() => (
@@ -130,10 +165,27 @@ export default function CreateOrEditPomo({
                 }}
               />
             }
+            blurOnSubmit
           />
-          <View style={[styles.containerSelectColor, styles.containerSelect]}>
-            <AppText style={{ color: colors().darkGrey, marginLeft: 3 }}>
-              Color
+          <View
+            style={[
+              styles.containerSelectColor,
+              styles.containerSelect,
+              {
+                borderColor:
+                  theme == "light" ? colors().softGrey : colors().transp,
+                backgroundColor: colors(theme).surface(4),
+                // elevation: 4,
+              },
+            ]}
+          >
+            <AppText
+              style={{
+                color: colors(theme).onSurfaceMediumEmphasis,
+                marginLeft: 3,
+              }}
+            >
+              {language == "french" ? "Couleur" : "Color"}
             </AppText>
             <SelectableItemList
               isColors
@@ -151,9 +203,24 @@ export default function CreateOrEditPomo({
             />
           </View>
 
-          <View style={[styles.containerSelectIcon, styles.containerSelect]}>
-            <AppText style={{ color: colors().darkGrey, marginLeft: 5 }}>
-              Icon
+          <View
+            style={[
+              styles.containerSelectIcon,
+              styles.containerSelect,
+              {
+                borderColor:
+                  theme == "light" ? colors().softGrey : colors().transp,
+                backgroundColor: colors(theme).surface(4),
+              },
+            ]}
+          >
+            <AppText
+              style={{
+                color: colors(theme).onSurfaceMediumEmphasis,
+                marginLeft: 3,
+              }}
+            >
+              {language == "french" ? "Icône" : "Icon"}
             </AppText>
             <SelectableItemList
               isIcons
@@ -171,7 +238,7 @@ export default function CreateOrEditPomo({
               }}
               initialSelectedItem={selectedIcon}
               deletableItems
-              handleDelete={id => handleDeleteIcon(id)}
+              handleDelete={(id, selected) => handleDeleteIcon(id, selected)}
             />
             {!keyboardVisible && (
               <FAB
@@ -185,7 +252,9 @@ export default function CreateOrEditPomo({
                   backgroundColor: selectedColor.content,
                 }}
                 onPress={() => {
+                  setElevationFAB(12);
                   setAddIconVisible(true);
+                  setTimeout(() => setElevationFAB(6), 200);
                 }}
                 icon={"plus"}
                 small
@@ -225,18 +294,18 @@ const styles = StyleSheet.create({
   containerSelect: {
     width: "100%",
     borderRadius: 15,
-    marginBottom: 15,
+    // marginBottom: 15,
     padding: 10,
   },
   containerSelectColor: {
+    marginTop: 10,
     height: 80,
     borderWidth: 2,
-    borderColor: colors().softGrey,
   },
   containerSelectIcon: {
+    marginTop: 10,
     flex: 1,
     borderWidth: 2,
-    borderColor: colors().softGrey,
   },
   containerSelectName: {
     height: 70,

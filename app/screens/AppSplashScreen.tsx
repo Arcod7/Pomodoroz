@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { LogBox } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import Navigator from "./Navigator";
@@ -11,6 +17,7 @@ import {
   resetIconsData,
   resetPomoTypes,
 } from "../config/data/data";
+import { ThemeContext } from "../../context-store/context";
 
 LogBox.ignoreLogs([
   "Non-serializable values were found in the navigation state",
@@ -20,6 +27,7 @@ LogBox.ignoreLogs([
 ]);
 
 export default function AppSplashScreen({ version = "0.0.0" }) {
+  const { language } = useContext(ThemeContext);
   const [appIsReady, setAppIsReady] = useState(false);
 
   const dailyDataLoad = useRef([]);

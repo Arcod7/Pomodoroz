@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   StyleSheet,
   View,
@@ -7,6 +7,7 @@ import {
   Alert,
 } from "react-native";
 import { TextInput } from "react-native-paper";
+import { ThemeContext } from "../../context-store/context";
 import colors from "../config/colors";
 import Icon from "./Icon";
 
@@ -23,6 +24,7 @@ export default function SelectableItemList({
   selectedColor = colors().secondaryLight,
   initialSelectedItem = { id: 0, content: "dumbell", selected: false },
 }) {
+  const { theme, language } = useContext(ThemeContext);
   let initialTotalItems = 300;
   const [dataToRender, setDataToRender] = useState(
     iconSelection ? data.slice(0, initialTotalItems) : data
@@ -74,22 +76,31 @@ export default function SelectableItemList({
       {iconSelection && (
         <TextInput
           mode="outlined"
-          label="Search"
-          placeholder="Icon name..."
+          label={language == "french" ? "Rechercher" : "Search"}
+          placeholder={
+            language == "french" ? "Nom de l'icône..." : "Icon name..."
+          }
           value={query}
           onChangeText={text => handleSearch(text)}
-          selectionColor={colors().secondarySoft}
+          selectionColor={colors(theme).secondaryLight}
           outlineColor={colors().transp}
-          activeOutlineColor={colors().darkerGrey}
+          activeOutlineColor={colors(theme).onSurfaceMediumEmphasis}
           blurOnSubmit
           style={[
             {
+              marginHorizontal: 10,
+              marginBottom: 5,
               paddingLeft: 15,
               fontSize: 20,
-              backgroundColor: colors().white,
+              backgroundColor: colors(theme).surface(4),
             },
           ]}
-          theme={{ colors: { text: colors().black } }}
+          theme={{
+            colors: {
+              text: colors(theme).onSurfaceHighEmphasis,
+              placeholder: colors(theme).onSurfaceDisabled,
+            },
+          }}
           left={
             <TextInput.Icon
               name={() => (
@@ -99,7 +110,7 @@ export default function SelectableItemList({
                   // style={{
                   //   backgroundColor: selectedColor.content,
                   // }}
-                  color={colors().black}
+                  color={colors(theme).onSurfaceMediumEmphasis}
                 />
               )}
               style={{
@@ -112,6 +123,7 @@ export default function SelectableItemList({
           }
         />
       )}
+
       <FlatList
         refreshing={refreshing}
         data={dataToRender}
@@ -127,7 +139,9 @@ export default function SelectableItemList({
                     : selectedColor
                   : isColors
                   ? item.content
-                  : colors().black + "30",
+                  : theme == "light"
+                  ? colors(theme).onSurfaceLight
+                  : colors(theme).onSurfaceMediumEmphasis,
               },
             ]}
             onPress={() => selectItem(item)}
@@ -135,11 +149,11 @@ export default function SelectableItemList({
               if (deletableItems) {
                 Alert.alert(
                   "Voulez-vous vraiment supprimer cette icône ?",
-                  "",
+                  item.content,
                   [
                     {
                       text: "Supprimer",
-                      onPress: () => handleDelete(item.id),
+                      onPress: () => handleDelete(item),
                       style: "destructive",
                     },
                     { text: "Cancel" },
@@ -149,7 +163,7 @@ export default function SelectableItemList({
             }}
           >
             {isIcons && (
-              <Icon name={item.content} size={50} color={colors().black} />
+              <Icon name={item.content} size={50} color={colors(theme).black} />
             )}
             {isColors && item.selected && <Icon name="check-bold" size={25} />}
           </TouchableOpacity>
@@ -187,7 +201,11 @@ export default function SelectableItemList({
                   alignItems: "center",
                 }}
               >
-                <Icon name="loading" size={70} color={colors().black} />
+                <Icon
+                  name="dots-horizontal"
+                  size={70}
+                  color={colors(theme).onSurfaceMediumEmphasis}
+                />
               </View>
             )}
             {isIcons && <View style={{ width: "100%", height: 70 }} />}

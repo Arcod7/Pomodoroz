@@ -6,5 +6,7 @@ const SK = {
   userName: "@userName",
   preciseScroll: "@preciseScroll",
   theme: "@theme",
+  dayProgressionVisible: "@dayProgressionVisible",
+  language: "@language",
 };
 export default SK;

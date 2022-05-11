@@ -19,8 +19,19 @@ const ThemeProvider = ({ children }) => {
       }),
     []
   );
+  // Manage language state
+  const [language, setLanguage] = useState("english");
+  useEffect(
+    () =>
+      readStorage(SK.language).then(language => {
+        if (language.length > 0) {
+          setLanguage(language);
+        }
+      }),
+    []
+  );
   return (
-    <ThemeContext.Provider value={{ theme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, language, setLanguage }}>
       {children}
     </ThemeContext.Provider>
   );

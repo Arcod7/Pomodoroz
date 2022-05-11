@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { View } from "react-native";
 import Modal from "react-native-modal";
+import { ThemeContext } from "../../context-store/context";
 import ModalContainer from "../components/ModalContainer";
 import SelectableItemList from "../components/SelectableItemList";
 import { createPomoIconSelection } from "../config/data/data";
@@ -17,6 +18,7 @@ export default function AddIcon({
   handleNewIcon: (iconName: string) => void;
   selectedColor: selectableItem;
 }) {
+  const { language } = useContext(ThemeContext);
   const [selectedIconInSelection, setSelectedIconInSelection] = useState(
     createPomoIconSelection[0]
   );
@@ -29,9 +31,11 @@ export default function AddIcon({
       style={{ margin: 0 }}
     >
       <ModalContainer
-        title="Choose a new Icon"
+        title={
+          language == "french" ? "Choisissez un icône" : "Choose a new icon"
+        }
         onClosePress={closeModal}
-        doneButtonName="Add"
+        doneButtonName={language == "french" ? "Ajouter" : "Add"}
         onDonePress={() => {
           handleNewIcon(selectedIconInSelection.content), closeModal();
         }}

@@ -16,13 +16,14 @@ import Home from "./Home";
 import AppButton from "../components/AppButton";
 import Drawer from "react-native-drawer";
 import GestureRecognizer from "react-native-swipe-gestures";
-import { deepEqual, deeplyClone } from "../config/utils";
+import { deeplyClone } from "../config/utils";
 import PomoHour from "../components/PomoHour";
 import DayProgressionBar from "../components/DayProgressionBar";
 import ExportImportModal from "./ExportImportModal";
 import Screen from "../components/Screen";
 import { ThemeContext } from "../../context-store/context";
 import { Restart } from "fiction-expo-restart";
+import Hour from "../components/Hour";
 
 //? https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/MaterialCommunityIcons.json
 
@@ -41,11 +42,16 @@ export default function Navigator({
   storedIcons: [];
   onLayout: () => void;
 }) {
-  const { theme, setTheme } = useContext(ThemeContext);
+  const { theme, setTheme, language, setLanguage } = useContext(ThemeContext);
   const handleThemeChange = () => {
     setStorage(SK.theme, theme === "light" ? "dark" : "light").then(() =>
       setTheme(theme === "light" ? "dark" : "light")
     );
+  };
+  const handleLanguageChange = () => {
+    let newLanguage = language === "english" ? "french" : "english";
+    setStorage(SK.language, newLanguage);
+    setLanguage(newLanguage);
   };
 
   const [dailyData, setDailyData] = useState(storedDailyData);
@@ -53,16 +59,17 @@ export default function Navigator({
   const [settingsMenuVisible, setSettingsMenuVisible] = useState(false);
   const [exportImportVisible, setExportImportVisible] = useState(false);
 
-  // const [fr, setFr] = useState(true);
   const [compteur, setCompteur] = useState(5);
 
   function whatIsTheCurrentPomo() {
-    const newData = dailyData.map(item =>
-      isItTheCurrentPomo(item.hour)
-        ? { ...item, active: true }
-        : { ...item, active: false }
-    );
-    setTimeout(() => setDailyData(newData), 100);
+    readStorage(SK.dailyPomos).then(dataStored => {
+      let newData = dataStored.map(item =>
+        isItTheCurrentPomo(item.hour)
+          ? { ...item, active: true }
+          : { ...item, active: false }
+      );
+      setTimeout(() => setDailyData(newData), 500);
+    });
   }
 
   useEffect(() => {
@@ -95,26 +102,28 @@ export default function Navigator({
       nextAppState === "active"
     ) {
       readStorage(SK.dailyPomos).then(dataStored => {
-        dataStored.forEach((element, index) => {
-          if (!deepEqual(element, dailyData[index])) {
-            console.log(
-              "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-            );
-            console.log(
-              element.hour,
-              element.pomoTypeId,
-              element.pomoType.iconName
-            );
-            console.log(
-              "dailyData :",
-              dailyData[index].hour,
-              dailyData[index].pomoTypeId,
-              dailyData[index].pomoType.iconName
-            );
+        setDailyData(dataStored);
+        setTimeout(() => setDailyData(dataStored), 5000);
+        // dataStored.forEach((element, index) => {
+        //   if (!deepEqual(element, dailyData[index])) {
+        //     console.log(
+        //       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        //     );
+        //     console.log(
+        //       element.hour,
+        //       element.pomoTypeId,
+        //       element.pomoType.iconName
+        //     );
+        //     console.log(
+        //       "dailyData :",
+        //       dailyData[index].hour,
+        //       dailyData[index].pomoTypeId,
+        //       dailyData[index].pomoType.iconName
+        //     );
 
-            Restart();
-          }
-        });
+        //     setTimeout(() => Restart(), 1000);
+        //   }
+        // });
       });
       whatIsTheCurrentPomo();
       // console.log("App has come to the foreground!");
@@ -133,6 +142,15 @@ export default function Navigator({
     readStorage(SK.preciseScroll).then(dataStored => {
       if (dataStored) {
         setPreciseScroll(dataStored);
+      }
+    });
+  }, []);
+
+  const [dayProgressionVisible, setDayProgressionVisible] = useState(true);
+  useEffect(() => {
+    readStorage(SK.dayProgressionVisible).then(dataStored => {
+      if (dataStored) {
+        setDayProgressionVisible(dataStored);
       }
     });
   }, []);
@@ -192,6 +210,11 @@ export default function Navigator({
                 elevation: 4,
               }}
             >
+              <DayProgressionBar
+                hour={currentItemViewed.hour}
+                color={colors(theme).secondary}
+                visible={dayProgressionVisible}
+              />
               <GestureRecognizer
                 onSwipeRight={() => drawerRef.current.open()}
                 config={{
@@ -206,7 +229,7 @@ export default function Navigator({
                   iconColor={colors(theme).onSurface}
                 />
               </GestureRecognizer>
-              <DayProgressionBar hour={currentItemViewed.hour} />
+              <Hour color={colors(theme).onSurface} />
               <Menu
                 visible={settingsMenuVisible}
                 onDismiss={() => setSettingsMenuVisible(false)}
@@ -217,10 +240,6 @@ export default function Navigator({
                     iconColor={colors(theme).onSurface}
                   />
                 }
-                // contentStyle={{
-                //   backgroundColor: colors(theme).surface(8),
-                //   elevation: 8,
-                // }}
               >
                 <Menu.Item
                   icon={
@@ -229,19 +248,32 @@ export default function Navigator({
                       : require("../assets/Icons/darkTheme.png")
                   }
                   onPress={handleThemeChange}
-                  title={theme === "light" ? "Light theme" : "Dark Theme"}
+                  title={
+                    theme === "light"
+                      ? language == "french"
+                        ? "Thème Clair"
+                        : "Light theme"
+                      : language == "french"
+                      ? "Thème Sombre"
+                      : "Dark Theme"
+                  }
                 />
 
                 <Menu.Item
                   icon="restart"
-                  title="Clear Day"
+                  title={
+                    language == "french" ? "Vider la journée" : "Clear Day"
+                  }
                   onPress={() => {
                     Alert.alert(
                       "Attention !",
-                      "Cette action remettra à 0 votre journée. Pas de retour en arrière !",
+                      language == "french"
+                        ? "Vous êtes sur le point de vider votre journée. Pas de retour en arrière !"
+                        : "This will clear the day. No turning back !",
                       [
                         {
-                          text: "Réinitialiser",
+                          text:
+                            language == "french" ? "Réinitialiser" : "Reset",
                           onPress: () => {
                             setDailyData(deeplyClone(resetDayDataPomos));
                             setStorage(SK.dailyPomos, resetDayDataPomos);
@@ -251,7 +283,7 @@ export default function Navigator({
                           },
                           style: "destructive",
                         },
-                        { text: "Cancel" },
+                        { text: language == "french" ? "Annuler" : "Cancel" },
                       ],
                       { cancelable: false }
                     );
@@ -260,13 +292,15 @@ export default function Navigator({
                 <Menu.Item
                   icon="export"
                   onPress={() => setExportImportVisible(true)}
-                  title="Export/Import"
+                  title={
+                    language == "french" ? "Exporter/Importer" : "Export/Import"
+                  }
                 />
-                {/* <Menu.Item
+                <Menu.Item
                   icon="account-voice"
-                  onPress={() => setFr(fr => !fr)}
-                  title={fr ? "Français" : "English"}
-                /> */}
+                  onPress={handleLanguageChange}
+                  title={language == "french" ? "Français" : "English"}
+                />
                 <Menu.Item
                   icon={preciseScroll ? "speedometer-slow" : "speedometer"}
                   onPress={() => {
@@ -274,25 +308,61 @@ export default function Navigator({
                       setPreciseScroll(!preciseScroll)
                     );
                   }}
-                  title="Precise Scroll"
+                  title={
+                    language == "french" ? "Scroll précis" : "Precise Scroll"
+                  }
+                />
+                <Menu.Item
+                  icon={
+                    dayProgressionVisible ? "progress-check" : "progress-close"
+                  }
+                  onPress={() => {
+                    setStorage(
+                      SK.dayProgressionVisible,
+                      !dayProgressionVisible
+                    ).then(() =>
+                      setDayProgressionVisible(!dayProgressionVisible)
+                    );
+                  }}
+                  title={
+                    language == "french"
+                      ? "Suivi de la journée"
+                      : "Day Progression"
+                  }
                 />
                 <Menu.Item
                   icon="delete"
-                  title="Reset Pomos"
+                  title={
+                    language == "french" ? "Effacer les Pomos" : "Reset Pomos"
+                  }
                   onPress={() => {
                     Alert.alert(
                       "Attention !",
-                      "Vous allez effacez tous vos Pomos. Pas de retour en arrière !",
+                      language == "french"
+                        ? "Vous êtes sur le point de supprimez tous vos Pomos. Pas de retour en arrière !"
+                        : "You're about to delete all your Pomos. No turning back !",
                       [
                         {
-                          text: "Réinitialiser",
+                          text: language == "french" ? "Supprimer" : "Delete",
                           onPress: () => {
-                            setStorage(SK.pomoTypes, resetPomoTypes);
-                            setSettingsMenuVisible(false);
+                            Alert.alert(
+                              language == "french" ? "Vraiment ?" : "Really ?",
+                              "",
+                              [
+                                { text: "No" },
+                                {
+                                  text: "Yes",
+                                  onPress: () => {
+                                    setStorage(SK.pomoTypes, resetPomoTypes);
+                                    setSettingsMenuVisible(false);
+                                  },
+                                },
+                              ]
+                            );
                           },
                           style: "destructive",
                         },
-                        { text: "Cancel" },
+                        { text: language == "french" ? "Annuler" : "Cancel" },
                       ],
                       { cancelable: false }
                     );
@@ -305,11 +375,10 @@ export default function Navigator({
                     setCompteur(compteur ** 2);
                     Alert.alert("Tu me dois " + compteur + "€.");
                   }}
-                  title="Donate !"
+                  title={language == "french" ? "Fais un don !" : "Donate !"}
                 />
               </Menu>
             </View>
-
             <PomoHour hour={currentItemViewed.hour} />
           </View>
           <Home

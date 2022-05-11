@@ -3,7 +3,6 @@ import { TouchableNativeFeedback, View } from "react-native";
 import {
   Button,
   Dialog,
-  Paragraph,
   Portal,
   Snackbar,
   TextInput,
@@ -12,7 +11,6 @@ import { ThemeContext } from "../../context-store/context";
 import colors from "../config/colors";
 import AppButton from "./AppButton";
 import AppText from "./AppText";
-import Icon from "./Icon";
 
 export default function AppTask({
   done = false,
@@ -31,7 +29,7 @@ export default function AppTask({
   onChangeText: (text: string) => void;
   color: string;
 }) {
-  const { theme } = useContext(ThemeContext);
+  const { theme, language } = useContext(ThemeContext);
   const [visible, setVisible] = useState(false);
   const [modifyVisible, setModifyVisible] = useState(false);
   const [textInput, setTextInput] = useState("");
@@ -97,7 +95,10 @@ export default function AppTask({
               visible={modifyVisible}
               onDismiss={() => setModifyVisible(false)}
             >
-              <Dialog.Title>Editing {text}</Dialog.Title>
+              <Dialog.Title>
+                {language == "french" ? "Modification de " : "Editing "}
+                {text}
+              </Dialog.Title>
               <Dialog.Content>
                 <TextInput
                   autoFocus
@@ -123,7 +124,7 @@ export default function AppTask({
                   color={colors(theme).secondary}
                   onPress={() => setModifyVisible(false)}
                 >
-                  Cancel
+                  {language == "french" ? "Annuler" : "Cancel"}
                 </Button>
                 <Button
                   color={colors(theme).secondary}
@@ -134,7 +135,7 @@ export default function AppTask({
                   }}
                   mode="contained"
                 >
-                  Edit
+                  {language == "french" ? "Modifier" : "Edit"}
                 </Button>
               </Dialog.Actions>
             </Dialog>
@@ -154,7 +155,7 @@ export default function AppTask({
         visible={visible}
         onDismiss={onDismissSnackBar}
         action={{
-          label: "Cancel",
+          label: language == "french" ? "Annuler" : "Cancel",
           onPress: () => {
             deleting.current = false;
           },
@@ -173,7 +174,7 @@ export default function AppTask({
             fontWeight: "bold",
           }}
         >
-          Suppression
+          {language == "french" ? "Suppression" : "Suppression"}
           <AppText
             style={{
               fontSize: 13,
