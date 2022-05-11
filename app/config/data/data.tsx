@@ -32,7 +32,7 @@ type resetDataPomos = [
 export type { pomoType, dayDataPomos };
 const NothingToDoPomo: Object = {
   id: 0,
-  title: "Nothing",
+  title: "", //"Nothing",
   iconName: "timer-sand-empty",
   backgroundColor: colors().grey,
   tasks: [],
