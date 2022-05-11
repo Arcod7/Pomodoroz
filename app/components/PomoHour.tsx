@@ -34,7 +34,7 @@ export default function PomoHour({ hour = "" }) {
 
   const progressAnim = progress.interpolate({
     inputRange: [0, 1],
-    outputRange: ["5%", "100%"],
+    outputRange: ["4%", "100%"],
   });
 
   useEffect(() => {
@@ -55,7 +55,6 @@ export default function PomoHour({ hour = "" }) {
   useEffect(() => {
     if (isItTheCurrentPomo(hour)) {
       setActive(true);
-      // setBarWidth(getWidthFromHours(renderLeftHour(hour)));
     } else {
       setActive(false);
     }
@@ -73,7 +72,7 @@ export default function PomoHour({ hour = "" }) {
       }),
       Animated.timing(progress, {
         toValue: goTo,
-        duration: 400,
+        duration: !!goTo ? 200 : 500,
         useNativeDriver: false,
       }),
     ]).start(() => {
@@ -102,31 +101,9 @@ export default function PomoHour({ hour = "" }) {
               ? colors(theme).secondary
               : colors(theme).primary
           }
+          style={{ height: 6, borderRadius: 2.5 }}
         />
       </Animated.View>
-      {/* <View
-        style={{
-          backgroundColor: colors(theme).secondaryLight,
-          height: 10,
-          width: active ? "100%" : 10,
-          borderRadius: 3,
-          marginHorizontal: 15,
-        }}
-      >
-        {active && (
-          <View
-            style={{
-              backgroundColor:
-                barWidth > 100 || barWidth < 0
-                  ? colors(theme).secondary
-                  : colors(theme).primary,
-              height: "100%",
-              width: barWidth.toString() + "%",
-              borderRadius: 3,
-            }}
-          />
-        )}
-      </View> */}
       <AppText style={[styles.text, { color: colors(theme).grey }]}>
         {renderRightHour(hour)}
       </AppText>

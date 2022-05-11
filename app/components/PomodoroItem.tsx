@@ -1,7 +1,6 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import colors from "../config/colors";
-import { shadow } from "../config/utils";
 import AppText from "./AppText";
 import Icon from "./Icon";
 import pSBC from "shade-blend-color";
@@ -37,7 +36,7 @@ function PomodoroDrawer({
           alignItems: "center",
           padding: 1,
           marginRight: 15,
-          marginLeft: 5,
+          // marginLeft: 5,
           backgroundColor: pSBC(
             theme == "light" ? 0.4 : -0.15,
             item.pomoType.backgroundColor
@@ -59,7 +58,7 @@ function PomodoroDrawer({
       {viewed && (
         <Icon
           name="eye"
-          color={colors(theme).onColor}
+          color={colors(theme).onColor + "A0"}
           style={{ position: "absolute", left: 4, top: 0 }}
           size={35}
         />
@@ -85,15 +84,13 @@ function PomodoroHome({
 }) {
   return (
     <View
-      style={[
-        {
-          marginRight: 12,
-          padding: 5,
-          backgroundColor,
-          borderRadius: 10,
-        },
-        shadow,
-      ]}
+      style={{
+        marginRight: 12,
+        padding: 5,
+        backgroundColor,
+        borderRadius: 10,
+        elevation: 4,
+      }}
     >
       <PomoIcon name={iconName} size={50} color={iconColor} />
     </View>
@@ -152,7 +149,13 @@ function PomodoroModal({
           }}
         >
           <AppText
-            style={[styles.modalName, { color: colors(theme).onColor }]}
+            style={[
+              styles.modalName,
+              {
+                color: colors(theme).onColor,
+                fontWeight: theme == "dark" ? "bold" : "normal",
+              },
+            ]}
             numberOfLines={2}
           >
             {item.title}
@@ -160,16 +163,6 @@ function PomodoroModal({
         </View>
         {deleteMode && item.id != 0 && (
           <>
-            {/* <AppButton
-                onPress={!shouldBeDeleted ? handleDelete : handleCancelDelete}
-                style={styles.deleteButton}
-                iconName={!shouldBeDeleted ? "close" : "keyboard-backspace"}
-                iconColor={colors().white}
-                iconBackgroundColor={colors().grey}
-                iconStyle={shadow}
-                iconSize={32}
-                nativeFeedback
-              /> */}
             <FAB
               onPress={() => {
                 setElevation(12),
@@ -189,6 +182,7 @@ function PomodoroModal({
                   backgroundColor: shouldBeDeleted
                     ? colors(theme).grey
                     : colors(theme).error,
+                  opacity: 1,
                 },
               ]}
               icon={!shouldBeDeleted ? "close" : "keyboard-backspace"}
@@ -216,15 +210,14 @@ function PomodoroImport({
     <TouchableOpacity
       style={[
         styles.modalTouchableContainer,
-        // shadow,
         {
           elevation: 1,
           backgroundColor: selected
             ? item.backgroundColor
             : pSBC(0.9, pSBC(-0.2, item.backgroundColor)),
-          width: "27%",
+          width: "23%",
           flex: 0,
-          marginBottom: 20,
+          marginBottom: 5,
         },
       ]}
       onPress={onPress}

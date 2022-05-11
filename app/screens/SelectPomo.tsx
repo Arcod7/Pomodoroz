@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { AutoDragSortableView } from "react-native-drag-sort";
 import Modal from "react-native-modal";
 import { FAB } from "react-native-paper";
+import { ThemeContext } from "../../context-store/context";
 import ModalContainer from "../components/ModalContainer";
 import { PomodoroModal } from "../components/PomodoroItem";
 import colors from "../config/colors";
@@ -34,6 +35,7 @@ export default function SelectPomo({
   onSelectedPomo: (newPomoType: object) => void;
   headerHeight: number;
 }) {
+  const { theme, language } = useContext(ThemeContext);
   const [somethingDeleted, setSomethingDeleted] = useState(false);
   const [shouldBeDeleted, setShouldBeDeleted] = useState([]);
   const [deletePomoMode, setDeletePomoMode] = useState(false);
@@ -55,6 +57,47 @@ export default function SelectPomo({
   const [elevationFAB, setElevationFAB] = useState(6);
   const [loadingFAB, setLoadingFAB] = useState(false);
 
+  const handleNewIcon = async iconName => {
+    const newItem = {
+      id: 0,
+      content: iconName,
+      selected: true,
+    };
+    const dataWithNewIds = new Array();
+    createPomoDataIconsState.forEach((item, id) => {
+      if (newItem.content != item.content) {
+        dataWithNewIds.push({
+          id: id + 1,
+          content: item.content,
+          selected: false,
+        });
+      }
+    });
+    const newData = [newItem, ...dataWithNewIds];
+
+    setCreatePomoDataIconsState(newData);
+    setStorage(SK.iconsStored, newData);
+    setSelectedIcon(newItem);
+    return newData[0];
+  };
+
+  const onEndDeletePomoMode = () => {
+    if (somethingDeleted) {
+      setLoadingFAB(true);
+      const newData = stateDataPomoTypes.filter(
+        i => !shouldBeDeleted.includes(i.id)
+      );
+      setStateDataPomoTypes(newData);
+      setStorage(SK.pomoTypes, newData).then(resyncDailyData());
+      setShouldBeDeleted([]);
+      setSomethingDeleted(false);
+    }
+    setTimeout(() => {
+      setDeletePomoMode(false);
+      setLoadingFAB(false);
+    }, 5);
+  };
+
   useEffect(() => {
     if (isVisible) {
       readStorage(SK.pomoTypes).then(dataStored => {
@@ -67,7 +110,7 @@ export default function SelectPomo({
     <Modal
       isVisible={isVisible}
       animationOutTiming={500}
-      backdropOpacity={0.2}
+      backdropOpacity={0.6}
       onRequestClose={closeSelectPomo}
       style={{ margin: 0 }}
       useNativeDriverForBackdrop
@@ -92,8 +135,10 @@ export default function SelectPomo({
                   }
                 : item
             );
-            setEdit(false);
-            setTimeout(() => resyncDailyData(), 200);
+
+            setTimeout(() => {
+              resyncDailyData(), setEdit(false);
+            }, 200);
           } else {
             newData = [
               ...newData,
@@ -106,44 +151,30 @@ export default function SelectPomo({
               },
             ];
           }
+          setCreateOrEditPomoVisible(false);
           setStateDataPomoTypes(newData);
           setStorage(SK.pomoTypes, newData);
-          setCreateOrEditPomoVisible(false);
         }}
         pomoName={pomoName}
         setPomoName={newName => setPomoName(newName)}
         selectedIcon={selectedIcon}
         selectedColor={selectedColor}
-        handleDeleteIcon={id => {
-          const newData = createPomoDataIconsState.filter(i => i.id != id);
+        handleDeleteIcon={item => {
+          if (createPomoDataIconsState.length <= 1) {
+            return;
+          }
+          const newData = createPomoDataIconsState.filter(i => i.id != item.id);
+          if (item.selected) {
+            newData[0].selected = true;
+          }
           setCreatePomoDataIconsState(newData);
           setStorage(SK.iconsStored, newData);
+          setSelectedIcon(newData[0]);
         }}
         setSelectedColor={color => setSelectedColor(color)}
         setSelectedIcon={icon => setSelectedIcon(icon)}
         createPomoDataIconsState={createPomoDataIconsState}
-        handleNewIcon={iconName => {
-          const newItem = {
-            id: 0,
-            content: iconName,
-            selected: true,
-          };
-          const dataWithNewIds = new Array();
-          createPomoDataIconsState.forEach((item, id) => {
-            if (newItem.content != item.content) {
-              dataWithNewIds.push({
-                id: id + 1,
-                content: item.content,
-                selected: false,
-              });
-            }
-          });
-          const newData = [newItem, ...dataWithNewIds];
-
-          setCreatePomoDataIconsState(newData);
-          setStorage(SK.iconsStored, newData);
-          setSelectedIcon(newItem);
-        }}
+        handleNewIcon={handleNewIcon}
       />
       <View style={{ flex: 1 }}>
         <TouchableOpacity
@@ -152,10 +183,24 @@ export default function SelectPomo({
           onPressOut={closeSelectPomo}
         />
         <ModalContainer
-          title="Select a Pomo"
+          title={language == "french" ? "Selectionne un Pomo" : "Select a Pomo"}
           onClosePress={closeSelectPomo}
-          doneButtonName={deletePomoMode ? "" : "Edit"}
-          onDonePress={() => setDeletePomoMode(true)}
+          doneButtonName={
+            deletePomoMode
+              ? language == "french"
+                ? "Terminé"
+                : "Done"
+              : language == "french"
+              ? "Modifier"
+              : "Edit"
+          }
+          onDonePress={() => {
+            if (deletePomoMode) {
+              onEndDeletePomoMode();
+            } else {
+              setDeletePomoMode(true);
+            }
+          }}
           doneButtonSecondary
         >
           <AutoDragSortableView
@@ -166,7 +211,7 @@ export default function SelectPomo({
             sortable={deletePomoMode}
             fixedItems={[0]}
             keyExtractor={item => item.id.toString()}
-            renderHeaderView={<View style={{ height: 10 }} />}
+            renderHeaderView={<View style={{ height: 15 }} />}
             renderBottomView={<View style={{ height: 100 }} />}
             delayLongPress={150}
             onDataChange={newData => {
@@ -174,7 +219,7 @@ export default function SelectPomo({
               setStorage(SK.pomoTypes, newData);
             }}
             minOpacity={1}
-            renderItem={(item, index, isMoved) => (
+            renderItem={item => (
               <PomodoroModal
                 deleteMode={deletePomoMode}
                 handleDelete={() => {
@@ -190,9 +235,17 @@ export default function SelectPomo({
                 handleEdit={() => {
                   readStorage(SK.iconsStored).then(dataStored => {
                     setCreatePomoDataIconsState(dataStored);
-                    setSelectedIcon(
-                      dataStored.find(icon => icon.content == item.iconName)
+                    var newIcon = dataStored.find(
+                      icon => icon.content == item.iconName
                     );
+                    if (!!newIcon) {
+                      setSelectedIcon(newIcon);
+                    } else {
+                      handleNewIcon(item.iconName).then(icon =>
+                        setSelectedIcon(icon)
+                      );
+                      console.log("icon not found");
+                    }
                   });
                   setSelectedColor(
                     createPomoDataColors.find(
@@ -225,31 +278,22 @@ export default function SelectPomo({
               bottom: 20,
               right: 20,
               backgroundColor: deletePomoMode
-                ? colors().secondary
-                : colors().primary,
+                ? colors(theme).secondary
+                : colors(theme).primary,
               elevation: elevationFAB,
             }}
             icon={deletePomoMode ? "check" : "plus"}
             loading={loadingFAB}
-            color={colors().white}
+            color={colors(theme).onPrimary}
             onPress={() => {
-              setLoadingFAB(true);
               setElevationFAB(12),
                 setTimeout(() => {
                   setElevationFAB(6);
                 }, 1000);
               if (deletePomoMode) {
-                if (somethingDeleted) {
-                  const newData = stateDataPomoTypes.filter(
-                    i => !shouldBeDeleted.includes(i.id)
-                  );
-                  setStateDataPomoTypes(newData);
-                  setStorage(SK.pomoTypes, newData).then(resyncDailyData());
-                  setShouldBeDeleted([]);
-                  setSomethingDeleted(false);
-                }
-                setTimeout(() => setDeletePomoMode(false), 5);
+                onEndDeletePomoMode();
               } else {
+                setLoadingFAB(true);
                 // check icon when add pomo pressed
                 readStorage(SK.iconsStored).then(dataStored => {
                   setCreatePomoDataIconsState(dataStored);
@@ -261,43 +305,6 @@ export default function SelectPomo({
               setTimeout(() => setLoadingFAB(false), 10);
             }}
           />
-          {/* <AppButton
-            style={{
-              alignSelf: "center",
-              position: "absolute",
-              bottom: 20,
-              right: 20,
-              borderRadius: 25,
-            }}
-            haveShadow
-            activeOpacity={deletePomoMode ? 1 : 0.3}
-            iconName={deletePomoMode ? "check" : "plus"}
-            iconColor={colors().white}
-            iconBackgroundColor={
-              deletePomoMode ? colors().secondary : colors().primary
-            }
-            onPress={() => {
-              if (deletePomoMode) {
-                setDeletePomoMode(false);
-                if (somethingDeleted) {
-                  const newData = stateDataPomoTypes.filter(
-                    i => !shouldBeDeleted.includes(i.id)
-                  );
-                  setStateDataPomoTypes(newData);
-                  setStorage(SK.pomoTypes, newData).then(resyncDailyData());
-                  setShouldBeDeleted([]);
-                  setSomethingDeleted(false);
-                }
-              } else {
-                readStorage(SK.iconsStored).then(dataStored => {
-                  setCreatePomoDataIconsState(dataStored);
-                  setSelectedIcon(dataStored[0]);
-                });
-                setPomoName("");
-                setTimeout(() => setCreateOrEditPomoVisible(true), 5);
-              }
-            }}
-          /> */}
         </ModalContainer>
       </View>
     </Modal>

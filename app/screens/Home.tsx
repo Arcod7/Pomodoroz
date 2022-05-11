@@ -6,7 +6,7 @@ import {
   TouchableNativeFeedback,
 } from "react-native";
 import colors from "../config/colors";
-import { deeplyClone, getNewId, screenWidth, shadow } from "../config/utils";
+import { getNewId, screenWidth } from "../config/utils";
 import AppPicker from "../components/AppPicker";
 import { LeftPomoButton, RightPomoButton } from "../components/LRPomoButton";
 import {
@@ -22,11 +22,7 @@ import {
 import { readStorage, setStorage } from "../config/storageAPI";
 import { getActiveItem, getSyncDailyData } from "../config/data/data";
 import AppTask from "../components/AppTask";
-// import PomoHour from "../components/PomoHour";
-import Icon from "../components/Icon";
 import SK from "../config/data/storageKeys";
-import ModalContainer from "../components/ModalContainer";
-import Modal from "react-native-modal";
 import SelectPomo from "./SelectPomo";
 import { ThemeContext } from "../../context-store/context";
 
@@ -43,7 +39,7 @@ export default function Home({
   storedIcons,
   resetDay = false,
 }) {
-  const { theme } = useContext(ThemeContext);
+  const { theme, language } = useContext(ThemeContext);
 
   const [selectPomoVisible, setSelectPomoVisible] = useState(false);
   const [selectedPomo, setSelectedPomo] = useState(dailyData[0]);
@@ -105,7 +101,12 @@ export default function Home({
   };
   useEffect(() => {
     if (drawerScroll) {
-      scrollTo(drawerScrollId);
+      if (drawerScrollId == 0) {
+        scrollTo(1);
+        setTimeout(() => scrollTo(0), 100);
+      } else {
+        scrollTo(drawerScrollId);
+      }
     }
   }, [drawerScroll]);
 
@@ -175,20 +176,6 @@ export default function Home({
             >
               {/*//* Pomo header */}
               <View style={{ padding: 10 }}>
-                {/* <PomoHour
-                    hour={item.hour}
-                    onPress={() => {
-                      var newTask = {
-                        done: false,
-                        text:
-                          "New Task " + Math.random().toString(36).substr(2, 7),
-                        id: getNewId(currentItemViewed.pomoType.tasks),
-                      };
-                      currentItemViewed.pomoType.tasks.push(newTask);
-                      TasksRefresh();
-                      setStorage(SK.dailyPomos, dailyData);
-                    }}
-                  /> */}
                 <AppPicker
                   onPress={pomo => {
                     setSelectPomoVisible(true), setSelectedPomo(pomo);
@@ -415,18 +402,18 @@ export default function Home({
           </Dialog.Content>
           <Dialog.Actions>
             <Button
-              color={colors().secondary}
+              color={colors(theme).secondary}
               onPress={() => setTaskVisible(false)}
             >
-              Cancel
+              {language == "french" ? "Annuler" : "Cancel"}
             </Button>
             <Button
-              color={colors().secondary}
+              color={colors(theme).secondary}
               disabled={!!!text}
               onPress={handleAddTask}
               mode="contained"
             >
-              Add
+              {language == "french" ? "Ajouter" : "Add"}
             </Button>
           </Dialog.Actions>
         </Dialog>

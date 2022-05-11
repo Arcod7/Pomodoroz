@@ -1,6 +1,5 @@
 import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
-import colors from "../config/colors";
 import Icon from "./Icon";
 
 function PomoButton({ show, onPress, children, left = false }) {
