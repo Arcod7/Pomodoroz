@@ -1,5 +1,6 @@
-import React from "react";
-import { TouchableNativeFeedback, TouchableOpacity, View } from "react-native";
+import React, { useContext } from "react";
+import { TouchableNativeFeedback, View } from "react-native";
+import { ThemeContext } from "../../context-store/context";
 import colors from "../config/colors";
 import AppText from "./AppText";
 
@@ -7,7 +8,16 @@ export default function DoneButton({
   title = "",
   onPress = () => console.log("new button pressed"),
   color = colors().primary,
+  textColor = colors().onPrimary,
+  disabled = false,
+}: {
+  title: string;
+  onPress: () => void;
+  color: string;
+  textColor: string;
+  disabled: boolean;
 }) {
+  const { theme } = useContext(ThemeContext);
   return (
     <View
       style={[
@@ -19,19 +29,21 @@ export default function DoneButton({
         },
       ]}
     >
-      <TouchableNativeFeedback onPress={onPress}>
+      <TouchableNativeFeedback onPress={onPress} disabled={disabled}>
         <View
           style={[
             {
               justifyContent: "center",
               alignItems: "center",
-              backgroundColor: color,
+              backgroundColor: disabled
+                ? colors(theme).onSurfaceDisabled
+                : color,
               padding: 7,
               borderRadius: 5,
             },
           ]}
         >
-          <AppText style={{ color: colors().white }} adjustsFontSizeToFit>
+          <AppText style={{ color: textColor }} adjustsFontSizeToFit>
             {title}
           </AppText>
         </View>

@@ -156,6 +156,7 @@ export default function SelectPomo({
           onClosePress={closeSelectPomo}
           doneButtonName={deletePomoMode ? "" : "Edit"}
           onDonePress={() => setDeletePomoMode(true)}
+          doneButtonSecondary
         >
           <AutoDragSortableView
             dataSource={stateDataPomoTypes}
