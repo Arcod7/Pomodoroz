@@ -38,40 +38,29 @@ const transp = "#00000000";
 // #FAE9CD
 
 const darkTheme = {
+  black,
+  white,
+  transp,
+
   primary: "#F0BF52",
-  primaryLight: "#fff182",
-  primaryDark: "#ba8f20",
-  primarySoft: "#fdf7ca",
-  primaryReallySoft: "#fefcea",
-  // secondary: "#5284f0",
-  // secondary: "#6488EA" // ?soft blue
-  // secondary: "#13BBAF" // ?topaz
-  secondary: "#0FB9B1",
+  onPrimary: black,
+  secondary: "#33A19B", // "#08A399",
+  onSecondary: white,
   secondaryLight: "#60ece3",
-  secondaryDark: "#008882",
-  secondarySoft: "#aae0dd",
-  secondaryReallySoft: "#ddf3f2",
-  tertiary: "#f06f52",
+  onSecondaryLight: black,
 
   background: "#121212",
   onBackground: white,
   surface: (elevation: number = 0) =>
     pSBC(lightFromElevation(elevation), "#121212"),
   onSurface: white,
-  error: "#FF6347",
+  onSurfaceHighEmphasis: white + "DE",
+  onSurfaceMediumEmphasis: white + "99",
+  onSurfaceDisabled: white + "61",
+  onSurfaceLight: white + "29",
+  error: "#FB806A",
   onError: white,
   onColor: black,
-
-  onPrimary: black,
-  onPrimaryLight: black,
-  onPrimaryDark: black,
-  onSecondary: black,
-  onSecondaryLight: black,
-  onSecondaryDark: white,
-
-  black,
-  white,
-  transp,
 
   darkerGrey: "#101010",
   darkGrey: "#323232",
@@ -81,35 +70,38 @@ const darkTheme = {
   whiteTransp: "#FFFFFF38",
 
   brown: "#C2793F",
-  red: "#E2494D", // #EE3D41 "rgb(191, 64, 63)"
-  orange: "#FD9644", // "rgb(255, 128, 0)"
+  red: "#E2494D",
+  orange: "#FD9644",
   yellow: "#f5d45a",
-  cyan: "#21D19A", // #7CE5C4 #4DECBA
+  cyan: "#21D19A",
   green: "#20BF6B",
-  blue: "#2D98DA", // "rgb(63, 63, 191)" "rgb(0, 127, 255)"
+  blue: "#2D98DA",
   lightBlue: "#799CDE",
-  purple: "#8854D0", // "rgb(137, 60, 137)"
+  purple: "#8854D0",
   pink: "#FC5C93",
 };
 const lightTheme = {
+  white,
+  black,
+  transp,
+
   primary: "#FFB555",
   onPrimary: black,
   secondary: "#08B575", //"#068255"
   onSecondary: white,
-  secondaryDark: "#004221",
   secondaryLight: "#B2E1B0",
   onSecondaryLight: black,
-  background: "#EFEFEF", // "#EBF7F6" "#EDFAF9" "#E2EEED"
+  background: "#EFEFEF",
   onBackground: black,
   surface: () => "#FAFAFA",
   onSurface: black,
+  onSurfaceHighEmphasis: black + "DE",
+  onSurfaceMediumEmphasis: black + "99",
+  onSurfaceDisabled: black + "61",
+  onSurfaceLight: black + "29",
   error: "#FF6347",
   onError: white,
   onColor: black,
-
-  white,
-  black,
-  transp,
 
   darkerGrey: "#101010",
   darkGrey: "#323232",
@@ -118,14 +110,14 @@ const lightTheme = {
   lightGrey: "#f8f4f4",
 
   brown: "#C2793F",
-  red: "#E2494D", // #EE3D41 "rgb(191, 64, 63)"
-  orange: "#FD9644", // "rgb(255, 128, 0)"
+  red: "#E2494D",
+  orange: "#FD9644",
   yellow: "#f5d45a",
-  cyan: "#21D19A", // #7CE5C4 #4DECBA
+  cyan: "#21D19A",
   green: "#20BF6B",
-  blue: "#2D98DA", // "rgb(63, 63, 191)" "rgb(0, 127, 255)"
+  blue: "#2D98DA",
   lightBlue: "#799CDE",
-  purple: "#8854D0", // "rgb(137, 60, 137)"
+  purple: "#8854D0",
   pink: "#FC5C93",
 };
 const colors = (theme = "light") => {
@@ -144,3 +136,24 @@ export default colors;
 // #FFA351
 // #3344BB
 // #A486C9
+
+// secondaryDark: "#004221",
+
+// secondary: "#0FB9B1",
+// primaryLight: "#fff182",
+// primaryDark: "#ba8f20",
+// primarySoft: "#fdf7ca",
+// primaryReallySoft: "#fefcea",
+// secondary: "#5284f0",
+// secondary: "#6488EA" // ?soft blue
+// secondary: "#13BBAF" // ?topaz
+// secondaryDark: "#008882",
+// secondarySoft: "#aae0dd",
+// secondaryReallySoft: "#ddf3f2",
+// tertiary: "#f06f52",
+
+// #EE3D41 "rgb(191, 64, 63)"
+// "rgb(255, 128, 0)"
+// #7CE5C4 #4DECBA
+// "rgb(63, 63, 191)" "rgb(0, 127, 255)"
+// "rgb(137, 60, 137)"

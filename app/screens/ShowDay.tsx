@@ -44,7 +44,8 @@ export default function ShowDay({
     <View
       style={{
         flex: 1,
-        padding: 5,
+        paddingHorizontal: 5,
+        paddingTop: 3,
         backgroundColor: colors(theme).surface(16),
         elevation: 16,
         borderTopRightRadius: 20,
@@ -66,7 +67,7 @@ export default function ShowDay({
       >
         <AppButton
           iconName="calendar-multiselect"
-          iconColor={colors(theme).onBackground}
+          iconColor={colors(theme).onSurfaceDisabled}
           iconSize={45}
           onPress={() =>
             console.log("calendar icon pressed :", today, typeof today)
@@ -95,7 +96,7 @@ export default function ShowDay({
               alignSelf: "center",
               textDecorationLine: "underline",
               opacity: 0.8,
-              color: colors(theme).onBackground,
+              color: colors(theme).onSurfaceHighEmphasis,
             }}
           >
             {date}
@@ -106,7 +107,7 @@ export default function ShowDay({
             fontSize: 15,
             // textDecorationLine: "underline",
             opacity: 0.8,
-            color: colors(theme).onBackground,
+            color: colors(theme).onSurfaceDisabled,
             position: "absolute",
             right: 15,
           }}
@@ -114,61 +115,64 @@ export default function ShowDay({
           {version}
         </AppText>
       </View>
-      <FlatList
-        data={dailyData}
-        keyExtractor={item => item.id.toString()}
-        numColumns={2}
-        contentContainerStyle={{
-          paddingRight: 10,
-          paddingVertical: 10,
-        }}
-        ref={drawerFlatListRef}
-        getItemLayout={(data, index) => ({
-          length: itemHeight,
-          offset: itemHeight * index - itemHeight - 15,
-          index,
-        })}
-        renderItem={({ item }) => (
-          <>
-            {Boolean((item.id + 1) % 2) && (
-              <View
-                style={{
-                  height: "100%",
-                  width: 60,
-                  padding: 5,
-                }}
-              >
+      <View style={{ flex: 1, paddingHorizontal: 10 }}>
+        <FlatList
+          data={dailyData}
+          keyExtractor={item => item.id.toString()}
+          numColumns={2}
+          contentContainerStyle={{
+            // paddingRight: 10,
+            paddingVertical: 10,
+          }}
+          ref={drawerFlatListRef}
+          getItemLayout={(data, index) => ({
+            length: itemHeight,
+            offset: itemHeight * index - itemHeight - 15,
+            index,
+          })}
+          renderItem={({ item }) => (
+            <>
+              {Boolean((item.id + 1) % 2) && (
                 <View
                   style={{
-                    flex: 1,
-                    justifyContent: "space-around",
-                    alignItems: "center",
+                    height: "100%",
+                    width: 60,
+                    padding: 5,
                   }}
                 >
-                  <AppText
+                  <View
                     style={{
-                      opacity: 0.6,
-                      fontSize: 16,
-                      color: colors(theme).onSurface,
+                      flex: 1,
+                      justifyContent: "space-around",
+                      alignItems: "center",
                     }}
                   >
-                    {item.hour}
-                  </AppText>
+                    <AppText
+                      style={{
+                        opacity: 0.6,
+                        fontSize: 16,
+                        color: colors(theme).onSurface,
+                      }}
+                    >
+                      {item.hour}
+                    </AppText>
+                  </View>
                 </View>
-              </View>
-            )}
-            <PomodoroDrawer
-              item={item}
-              onPress={() => onPomoDrawerPress(item.id)}
-              width={pomoWidth}
-              active={item.active}
-              viewed={currentItemId == item.id}
-            />
-          </>
-        )}
-        ItemSeparatorComponent={ListItemSeparator}
-        showsVerticalScrollIndicator={false}
-      />
+              )}
+              <PomodoroDrawer
+                item={item}
+                onPress={() => onPomoDrawerPress(item.id)}
+                width={pomoWidth}
+                active={item.active}
+                viewed={currentItemId == item.id}
+              />
+            </>
+          )}
+          ItemSeparatorComponent={ListItemSeparator}
+          showsVerticalScrollIndicator={false}
+          columnWrapperStyle={{ justifyContent: "center" }}
+        />
+      </View>
     </View>
   );
 }
