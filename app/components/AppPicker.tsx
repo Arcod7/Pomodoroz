@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState } from "react";
 import { TouchableNativeFeedback, View } from "react-native";
 import colors from "../config/colors";
 import { NothingToDoPomo } from "../config/data/data";
-import { shadow } from "../config/utils";
 import AppText from "./AppText";
 import Icon from "./Icon";
 import { PomodoroHome } from "./PomodoroItem";
