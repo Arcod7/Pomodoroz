@@ -7,7 +7,9 @@ import SK from "../config/data/storageKeys";
 const resetStorage = () => {
   setStorage(SK.dailyPomos, []).then(() =>
     setStorage(SK.pomoTypes, []).then(() =>
-      setStorage(SK.iconsStored, []).then(() => console.log("reset storage"))
+      setStorage(SK.iconsStored, []).then(() =>
+        console.log("Storage has been reset")
+      )
     )
   );
 };
