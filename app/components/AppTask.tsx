@@ -166,6 +166,7 @@ export default function AppTask({
           backgroundColor: colors(theme).surface(6),
           elevation: 6,
         }}
+        theme={{ colors: { accent: colors(theme).secondary } }}
       >
         <AppText
           style={{
