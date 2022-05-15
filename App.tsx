@@ -12,6 +12,7 @@ export default function App() {
     <ThemeProvider>
       {/* <Test /> */}
       <AppSplashScreen version={version} />
+      {/* <ResetScreen /> */}
     </ThemeProvider>
   );
 }
