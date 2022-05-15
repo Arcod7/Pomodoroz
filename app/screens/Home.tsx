@@ -141,7 +141,8 @@ export default function Home({
           newPomo.pomoTypeId = newPomoType.id;
           dailyData[newPomo.id] = newPomo;
           setCurrentItemViewed(newPomo);
-          setTimeout(resyncDailyData, 300);
+          resyncDailyData();
+          // setTimeout(resyncDailyData, 300);
         }}
         headerHeight={selectedPomo.active ? 190 : 100 + 85}
       />
