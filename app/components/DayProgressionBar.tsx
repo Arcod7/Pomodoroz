@@ -4,7 +4,8 @@ import { ProgressBar } from "react-native-paper";
 import { screenWidth } from "../config/utils";
 
 const getDayProgressionBarWidth = (hour: string) =>
-  (parseInt(hour.slice(0, 2)) + (hour.slice(-2) == "30" ? 0.5 : 0)) / 24;
+  (0.5 + (parseInt(hour.slice(0, 2)) + (hour.slice(-2) == "30" ? 0.5 : 0))) /
+  24;
 export default function DayProgressionBar({
   hour = "",
   color,
