@@ -16,7 +16,7 @@ import Home from "./Home";
 import AppButton from "../components/AppButton";
 import Drawer from "react-native-drawer";
 import GestureRecognizer from "react-native-swipe-gestures";
-import { deeplyClone } from "../config/utils";
+import { deepEqual, deeplyClone } from "../config/utils";
 import PomoHour from "../components/PomoHour";
 import DayProgressionBar from "../components/DayProgressionBar";
 import ExportImportModal from "./ExportImportModal";
@@ -68,7 +68,7 @@ export default function Navigator({
           ? { ...item, active: true }
           : { ...item, active: false }
       );
-      setTimeout(() => setDailyData(newData), 500);
+      setStorage(SK.dailyPomos, newData).then(() => setDailyData(newData));
     });
   }
 
@@ -85,7 +85,6 @@ export default function Navigator({
   }, []);
 
   const drawerRef = useRef(null);
-
   const firstItemIndex = getActiveItem(dailyData).id;
   const initialItem = dailyData[firstItemIndex];
   const [currentItemViewed, setCurrentItemViewed] = useState(initialItem);
@@ -102,28 +101,26 @@ export default function Navigator({
       nextAppState === "active"
     ) {
       readStorage(SK.dailyPomos).then(dataStored => {
-        setDailyData(dataStored);
-        setTimeout(() => setDailyData(dataStored), 5000);
-        // dataStored.forEach((element, index) => {
-        //   if (!deepEqual(element, dailyData[index])) {
-        //     console.log(
-        //       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-        //     );
-        //     console.log(
-        //       element.hour,
-        //       element.pomoTypeId,
-        //       element.pomoType.iconName
-        //     );
-        //     console.log(
-        //       "dailyData :",
-        //       dailyData[index].hour,
-        //       dailyData[index].pomoTypeId,
-        //       dailyData[index].pomoType.iconName
-        //     );
+        // setDailyData(dataStored);
+        // setTimeout(() => setDailyData(dataStored), 5000);
+        dataStored.forEach((element, index) => {
+          if (!deepEqual(element, dailyData[index])) {
+            console.log("AAAAAAAAAAAAAAAAAAAA");
+            console.log(
+              element.hour,
+              element.pomoTypeId,
+              element.pomoType.iconName
+            );
+            console.log(
+              "dailyData :",
+              dailyData[index].hour,
+              dailyData[index].pomoTypeId,
+              dailyData[index].pomoType.iconName
+            );
 
-        //     setTimeout(() => Restart(), 1000);
-        //   }
-        // });
+            // setTimeout(() => Restart(), 1000);
+          }
+        });
       });
       whatIsTheCurrentPomo();
       // console.log("App has come to the foreground!");
@@ -149,7 +146,7 @@ export default function Navigator({
   const [dayProgressionVisible, setDayProgressionVisible] = useState(true);
   useEffect(() => {
     readStorage(SK.dayProgressionVisible).then(dataStored => {
-      if (dataStored) {
+      if (!dataStored) {
         setDayProgressionVisible(dataStored);
       }
     });
