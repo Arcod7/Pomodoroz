@@ -116,7 +116,11 @@ export default function CreateOrEditPomo({
             mode="outlined"
             defaultValue={pomoName}
             onChangeText={text => setPomoName(text)}
-            selectionColor={colors(theme).secondaryLight}
+            selectionColor={
+              theme == "light"
+                ? colors(theme).secondaryLight
+                : colors(theme).onSurfaceLight
+            }
             outlineColor={colors().transp}
             activeOutlineColor={
               theme == "light"
@@ -133,7 +137,7 @@ export default function CreateOrEditPomo({
                 backgroundColor:
                   theme == "light"
                     ? pSBC(0.4, selectedColor.content)
-                    : colors(theme).surface(8),
+                    : colors(theme).surface(1),
               },
             ]}
             theme={{
@@ -150,19 +154,36 @@ export default function CreateOrEditPomo({
                 name={() => (
                   <Icon
                     name={selectedIcon.content}
-                    size={70}
-                    style={{
-                      backgroundColor: selectedColor.content,
-                    }}
-                    color={colors().black}
+                    size={60}
+                    style={[
+                      theme == "light"
+                        ? {
+                            backgroundColor: selectedColor.content,
+                          }
+                        : {},
+                    ]}
+                    color={
+                      theme == "light"
+                        ? colors().onSurfaceHighEmphasis
+                        : selectedColor.content
+                    }
                   />
                 )}
-                style={{
-                  marginRight: 90,
-                  height: 60,
-                  width: 60,
-                  borderRadius: 20,
-                }}
+                style={[
+                  {
+                    marginRight: 90,
+                    height: 60,
+                    width: 60,
+                    borderRadius: 15,
+                  },
+                  theme == "dark"
+                    ? {
+                        borderWidth: 2.5,
+                        borderColor: selectedColor.content,
+                        backgroundColor: colors(theme).surface(6),
+                      }
+                    : {},
+                ]}
               />
             }
             blurOnSubmit
@@ -174,7 +195,7 @@ export default function CreateOrEditPomo({
               {
                 borderColor:
                   theme == "light" ? colors().softGrey : colors().transp,
-                backgroundColor: colors(theme).surface(4),
+                backgroundColor: colors(theme).surface(1),
                 // elevation: 4,
               },
             ]}
@@ -210,7 +231,7 @@ export default function CreateOrEditPomo({
               {
                 borderColor:
                   theme == "light" ? colors().softGrey : colors().transp,
-                backgroundColor: colors(theme).surface(4),
+                backgroundColor: colors(theme).surface(1),
               },
             ]}
           >

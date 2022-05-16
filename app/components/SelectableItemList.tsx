@@ -136,20 +136,33 @@ export default function SelectableItemList({
                 backgroundColor: item.selected
                   ? isColors
                     ? item.content
-                    : selectedColor
+                    : theme == "light"
+                    ? selectedColor
+                    : colors(theme).surface(6)
                   : isColors
                   ? item.content
                   : theme == "light"
                   ? colors(theme).onSurfaceLight
-                  : colors(theme).onSurfaceMediumEmphasis,
+                  : colors(theme).onSurfaceDisabled,
               },
+              theme == "dark" && isIcons && item.selected
+                ? {
+                    borderWidth: 2,
+                    borderColor: selectedColor,
+                    backgroundColor: colors(theme).surface(6),
+                  }
+                : {},
             ]}
             onPress={() => selectItem(item)}
             onLongPress={() => {
               if (deletableItems) {
                 Alert.alert(
-                  "Voulez-vous vraiment supprimer cette icône ?",
-                  item.content,
+                  language == "french"
+                    ? "Voulez-vous supprimer cette icône ?"
+                    : "Do you want to delete this icon ?",
+                  language == "french"
+                    ? "Nom de l'icône : " + item.content
+                    : "Icon name : " + item.content,
                   [
                     {
                       text: "Supprimer",
@@ -163,7 +176,15 @@ export default function SelectableItemList({
             }}
           >
             {isIcons && (
-              <Icon name={item.content} size={50} color={colors(theme).black} />
+              <Icon
+                name={item.content}
+                size={50}
+                color={
+                  item.selected && theme == "dark"
+                    ? selectedColor
+                    : colors(theme).black
+                }
+              />
             )}
             {isColors && item.selected && <Icon name="check-bold" size={25} />}
           </TouchableOpacity>

@@ -51,8 +51,7 @@ export default function AppPicker({
         >
           <PomodoroHome
             iconName={selectedItem.iconName}
-            iconColor={colors(theme).black}
-            backgroundColor={selectedItem.backgroundColor}
+            color={selectedItem.backgroundColor}
           />
           <AppText
             style={{

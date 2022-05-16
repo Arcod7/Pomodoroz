@@ -211,7 +211,7 @@ export default function SelectPomo({
             sortable={deletePomoMode}
             fixedItems={[0]}
             keyExtractor={item => item.id.toString()}
-            renderHeaderView={<View style={{ height: 15 }} />}
+            renderHeaderView={<View style={{ height: 18 }} />}
             renderBottomView={<View style={{ height: 100 }} />}
             delayLongPress={150}
             onDataChange={newData => {
