@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { Alert, AppState, View } from "react-native";
+import { Alert, AppState, BackHandler, View } from "react-native";
 import {
   dayDataPomos,
   getActiveItem,
@@ -134,6 +134,24 @@ export default function Navigator({
     };
   }, []);
 
+  useEffect(() => {
+    const backAction = () => {
+      if (drawerRef.current._open) {
+        drawerRef.current.close();
+      } else {
+        BackHandler.exitApp();
+      }
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      "hardwareBackPress",
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, []);
+
   const [preciseScroll, setPreciseScroll] = useState(false);
   useEffect(() => {
     readStorage(SK.preciseScroll).then(dataStored => {
@@ -173,7 +191,8 @@ export default function Navigator({
               currentItemId={currentItemViewed.id}
             />
           }
-          tapToClose={true}
+          tapToClose
+          negotiatePan
           openDrawerOffset={0.12}
           panCloseMask={0.15}
           styles={{
