@@ -6,6 +6,7 @@ import Icon from "./Icon";
 import pSBC from "shade-blend-color";
 import { FAB } from "react-native-paper";
 import { ThemeContext } from "../../context-store/context";
+import { screenWidth } from "../config/utils";
 
 function PomoIcon({ name, size, color = colors().darkGrey }) {
   return <Icon name={name} size={size} color={color} />;
@@ -43,20 +44,16 @@ function PomodoroDrawer({
           ),
           elevation: 1,
         },
-        theme == "dark"
-          ? {
-              backgroundColor: colors(theme).surface(4),
-              borderWidth: 2,
-              borderColor: item.pomoType.backgroundColor,
-              padding: 0,
-            }
-          : {},
-        active
-          ? {
-              borderWidth: theme == "light" ? 3 : 4,
-              borderColor: colors(theme).primary, //? item.pomoType.backgroundColor + "C5",
-            }
-          : {},
+        theme == "dark" && {
+          backgroundColor: colors(theme).surface(4),
+          borderWidth: 2,
+          borderColor: item.pomoType.backgroundColor,
+          padding: 0,
+        },
+        active && {
+          borderWidth: theme == "light" ? 3 : 4,
+          borderColor: colors(theme).primary, //? item.pomoType.backgroundColor + "C5",
+        },
       ]}
       onPress={() => onPress()}
     >
@@ -114,14 +111,12 @@ function PomodoroHome({
           borderRadius: 15,
           elevation: 4,
         },
-        theme == "dark"
-          ? {
-              backgroundColor: colors(theme).surface(4),
-              borderWidth: 3,
-              borderColor: color,
-              padding: 2,
-            }
-          : {},
+        theme == "dark" && {
+          backgroundColor: colors(theme).surface(4),
+          borderWidth: 3,
+          borderColor: color,
+          padding: 2,
+        },
       ]}
     >
       <PomoIcon
@@ -177,16 +172,20 @@ function PomodoroModal({
         disabled={deleteMode}
       >
         <View
-          style={{
-            justifyContent: "space-around",
-            alignItems: "center",
-            flex: 1,
-            borderRadius: 15,
-            borderWidth: 3,
-            borderColor: shouldBeDeleted
-              ? colors(theme).onSurfaceDisabled
-              : item.backgroundColor,
-          }}
+          style={[
+            {
+              justifyContent: "space-around",
+              alignItems: "center",
+              flex: 1,
+              borderRadius: 15,
+            },
+            theme == "dark" && {
+              borderWidth: 3,
+              borderColor: shouldBeDeleted
+                ? colors(theme).onSurfaceDisabled
+                : item.backgroundColor,
+            },
+          ]}
         >
           <PomoIcon
             name={item.iconName}
@@ -282,35 +281,70 @@ function PomodoroImport({
   onPress = () => console.log("handle onPress"),
   selected = false,
 }) {
+  const { theme } = useContext(ThemeContext);
+  const width = screenWidth / 4.5;
+  const height = width * (4 / 3);
   return (
     <TouchableOpacity
       style={[
         styles.modalTouchableContainer,
         {
+          justifyContent: "space-around",
+          alignItems: "center",
           elevation: 1,
-          backgroundColor: selected
-            ? item.backgroundColor
-            : pSBC(0.9, pSBC(-0.2, item.backgroundColor)),
-          width: "23%",
+          // backgroundColor: !selected
+          //   ? item.backgroundColor
+          //   : pSBC(0.9, pSBC(-0.2, item.backgroundColor)),
+          backgroundColor:
+            theme == "light"
+              ? !selected
+                ? pSBC(0.7, pSBC(-0.2, item.backgroundColor))
+                : item.backgroundColor
+              : colors(theme).surface(2),
+          width, //"23%",
+          height,
           flex: 0,
-          marginBottom: 5,
+          marginBottom: 8,
+        },
+        theme == "dark" && {
+          borderWidth: 3,
+          borderColor: selected
+            ? item.backgroundColor
+            : pSBC(-0.6, item.backgroundColor),
         },
       ]}
       onPress={onPress}
     >
       <PomoIcon
         name={item.iconName}
-        size={60}
-        color={selected ? colors().darkGrey : colors().grey}
+        size={55}
+        color={
+          theme == "light"
+            ? selected
+              ? colors(theme).onSurfaceHighEmphasis
+              : colors(theme).onSurfaceDisabled
+            : selected
+            ? item.backgroundColor
+            : pSBC(-0.6, item.backgroundColor)
+        }
       />
       <View
         style={{ justifyContent: "center", height: 40, marginHorizontal: 10 }}
       >
         <AppText
-          style={[
-            styles.modalName,
-            { color: selected ? colors().lightGrey : colors().grey },
-          ]}
+          style={{
+            textAlign: "center",
+            fontSize: 12,
+            color:
+              theme == "light"
+                ? selected
+                  ? colors(theme).onSurfaceHighEmphasis
+                  : colors(theme).onSurfaceDisabled
+                : selected
+                ? item.backgroundColor
+                : pSBC(-0.5, item.backgroundColor),
+            fontWeight: theme == "dark" ? "bold" : "normal",
+          }}
           numberOfLines={2}
         >
           {item.title}
