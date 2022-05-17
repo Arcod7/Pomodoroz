@@ -17,14 +17,13 @@ const getWidthFromHours = (pomoHour: string) => {
     minutes -= 30;
   }
   const width = minutes / 25;
-  // console.log(width);
   return width > 1 ? 1 : width;
 };
 
 export default function PomoHour({ hour = "" }) {
-  const { theme } = useContext(ThemeContext);
+  const { theme, inPause, setInPause } = useContext(ThemeContext);
 
-  const [barWidth, setBarWidth] = useState(100);
+  const [barWidth, setBarWidth] = useState(0.5);
   const [active, setActive] = useState(false);
 
   // Animation
@@ -41,11 +40,12 @@ export default function PomoHour({ hour = "" }) {
     if (active) {
       var previousTime = "";
       const interval = setInterval(() => {
+        setInPause(barWidth >= 1 || barWidth < 0);
         if (previousTime != currentHour()) {
           setBarWidth(getWidthFromHours(renderLeftHour(hour)));
         }
         previousTime = currentHour();
-      }, 1000);
+      }, 500);
       return () => {
         clearInterval(interval);
       };
@@ -81,6 +81,10 @@ export default function PomoHour({ hour = "" }) {
     });
   }, [active]);
 
+  useEffect(() => {
+    setBarWidth(getWidthFromHours(renderLeftHour(hour)));
+  }, []);
+
   return (
     <View
       style={[
@@ -96,11 +100,7 @@ export default function PomoHour({ hour = "" }) {
       <Animated.View style={{ width: progressAnim, marginHorizontal: 15 }}>
         <ProgressBar
           progress={active ? barWidth : 0}
-          color={
-            barWidth >= 1 || barWidth < 0
-              ? colors(theme).secondary
-              : colors(theme).primary
-          }
+          color={inPause ? colors(theme).secondary : colors(theme).primary}
           style={{ height: 6, borderRadius: 2.5 }}
         />
       </Animated.View>

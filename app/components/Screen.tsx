@@ -11,15 +11,25 @@ export default function Screen({
   children: any;
   onLayout: () => void;
 }) {
-  const { theme } = useContext(ThemeContext);
+  const { theme, inPause } = useContext(ThemeContext);
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: colors(theme).background }}
       onLayout={onLayout}
     >
       <StatusBar
-        barStyle={theme === "light" ? "dark-content" : "light-content"}
-        backgroundColor={colors(theme).background}
+        barStyle={
+          theme === "light"
+            ? inPause
+              ? "light-content"
+              : "dark-content"
+            : inPause
+            ? "dark-content"
+            : "light-content"
+        }
+        backgroundColor={
+          inPause ? colors(theme).secondary : colors(theme).background
+        }
       />
       {children}
       {/* <StatusBar style="auto" /> */}

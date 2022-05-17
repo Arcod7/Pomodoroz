@@ -30,8 +30,13 @@ const ThemeProvider = ({ children }) => {
       }),
     []
   );
+
+  // Be able to access inPause in the whole app
+  const [inPause, setInPause] = useState(false);
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, language, setLanguage }}>
+    <ThemeContext.Provider
+      value={{ theme, setTheme, language, setLanguage, inPause, setInPause }}
+    >
       {children}
     </ThemeContext.Provider>
   );
