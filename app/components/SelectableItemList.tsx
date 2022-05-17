@@ -145,13 +145,13 @@ export default function SelectableItemList({
                   ? colors(theme).onSurfaceLight
                   : colors(theme).onSurfaceDisabled,
               },
-              theme == "dark" && isIcons && item.selected
-                ? {
-                    borderWidth: 2,
-                    borderColor: selectedColor,
-                    backgroundColor: colors(theme).surface(6),
-                  }
-                : {},
+              theme == "dark" &&
+                isIcons &&
+                item.selected && {
+                  borderWidth: 2,
+                  borderColor: selectedColor,
+                  backgroundColor: colors(theme).surface(6),
+                },
             ]}
             onPress={() => selectItem(item)}
             onLongPress={() => {

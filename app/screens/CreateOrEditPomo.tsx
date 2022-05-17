@@ -156,11 +156,9 @@ export default function CreateOrEditPomo({
                     name={selectedIcon.content}
                     size={60}
                     style={[
-                      theme == "light"
-                        ? {
-                            backgroundColor: selectedColor.content,
-                          }
-                        : {},
+                      theme == "light" && {
+                        backgroundColor: selectedColor.content,
+                      },
                     ]}
                     color={
                       theme == "light"
@@ -176,13 +174,11 @@ export default function CreateOrEditPomo({
                     width: 60,
                     borderRadius: 15,
                   },
-                  theme == "dark"
-                    ? {
-                        borderWidth: 2.5,
-                        borderColor: selectedColor.content,
-                        backgroundColor: colors(theme).surface(6),
-                      }
-                    : {},
+                  theme == "dark" && {
+                    borderWidth: 2.5,
+                    borderColor: selectedColor.content,
+                    backgroundColor: colors(theme).surface(6),
+                  },
                 ]}
               />
             }

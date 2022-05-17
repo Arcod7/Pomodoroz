@@ -37,7 +37,7 @@ export default function AppButton({
                 alignItems: "center",
               },
               style,
-              haveShadow ? shadow : {},
+              haveShadow && shadow,
             ]}
           >
             <Icon
@@ -63,7 +63,7 @@ export default function AppButton({
               alignItems: "center",
             },
             style,
-            haveShadow ? shadow : {},
+            haveShadow && shadow,
           ]}
           disabled={disabled}
         >
