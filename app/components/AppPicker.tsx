@@ -45,7 +45,7 @@ export default function AppPicker({
                   : colors(theme).surface(8), // pSBC(-0.2, pomo.pomoType.backgroundColor),
               elevation: 8,
               borderWidth: active ? 3 : 0,
-              borderColor: colors().primary,
+              borderColor: colors(theme).primary,
             },
           ]}
         >

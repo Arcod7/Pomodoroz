@@ -160,7 +160,7 @@ export default function AppTask({
             deleting.current = false;
           },
         }}
-        duration={1500}
+        duration={1200}
         style={{
           right: -10,
           backgroundColor: colors(theme).surface(6),

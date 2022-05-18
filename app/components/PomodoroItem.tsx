@@ -46,7 +46,7 @@ function PomodoroDrawer({
         },
         theme == "dark" && {
           backgroundColor: colors(theme).surface(4),
-          borderWidth: 2,
+          borderWidth: 3,
           borderColor: item.pomoType.backgroundColor,
           padding: 0,
         },
