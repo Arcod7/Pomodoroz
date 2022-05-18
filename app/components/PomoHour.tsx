@@ -11,19 +11,13 @@ import {
 } from "../config/date";
 import AppText from "./AppText";
 
-const getWidthFromHours = (pomoHour: string) => {
-  let minutes = parseInt(currentHour().slice(-2));
-  if (parseInt(pomoHour.slice(-2)) != 0) {
-    minutes -= 30;
-  }
-  const width = minutes / 25;
-  return width > 1 ? 1 : width;
-};
+export default function PomoHour({
+  hour = "",
+  barWidth = 0.5,
+  inPause = false,
+}) {
+  const { theme } = useContext(ThemeContext);
 
-export default function PomoHour({ hour = "" }) {
-  const { theme, inPause, setInPause } = useContext(ThemeContext);
-
-  const [barWidth, setBarWidth] = useState(0.5);
   const [active, setActive] = useState(false);
 
   // Animation
@@ -37,22 +31,6 @@ export default function PomoHour({ hour = "" }) {
   });
 
   useEffect(() => {
-    if (active) {
-      var previousTime = "";
-      const interval = setInterval(() => {
-        setInPause(barWidth >= 1 || barWidth < 0);
-        if (previousTime != currentHour()) {
-          setBarWidth(getWidthFromHours(renderLeftHour(hour)));
-        }
-        previousTime = currentHour();
-      }, 500);
-      return () => {
-        clearInterval(interval);
-      };
-    }
-  }, [active]);
-
-  useEffect(() => {
     if (isItTheCurrentPomo(hour)) {
       setActive(true);
     } else {
@@ -60,7 +38,7 @@ export default function PomoHour({ hour = "" }) {
     }
 
     //? we can animate when the currentItemViwed changes !
-  }, [hour]);
+  }, [hour, inPause]);
 
   useEffect(() => {
     let goTo = active ? 1 : 0;
@@ -80,10 +58,6 @@ export default function PomoHour({ hour = "" }) {
       current.setValue(0);
     });
   }, [active]);
-
-  useEffect(() => {
-    setBarWidth(getWidthFromHours(renderLeftHour(hour)));
-  }, []);
 
   return (
     <View

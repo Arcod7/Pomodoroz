@@ -7,11 +7,13 @@ import colors from "../config/colors";
 export default function Screen({
   children,
   onLayout,
+  inPause = false,
 }: {
   children: any;
   onLayout: () => void;
+  inPause: boolean;
 }) {
-  const { theme, inPause } = useContext(ThemeContext);
+  const { theme } = useContext(ThemeContext);
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: colors(theme).background }}

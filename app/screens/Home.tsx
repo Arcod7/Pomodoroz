@@ -126,6 +126,9 @@ export default function Home({
       setRefreshing(false);
     }, 200);
   }
+  useEffect(() => {
+    setTimeout(() => resyncDailyData(), 3000);
+  }, []);
 
   return (
     <Provider>

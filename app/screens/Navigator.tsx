@@ -8,7 +8,12 @@ import {
 } from "../config/data/data";
 import { readStorage, setStorage } from "../config/storageAPI";
 import SK from "../config/data/storageKeys";
-import { currentCompareHour, isItTheCurrentPomo } from "../config/date";
+import {
+  currentCompareHour,
+  currentHour,
+  isItTheCurrentPomo,
+  renderLeftHour,
+} from "../config/date";
 import { Divider, Menu, Provider } from "react-native-paper";
 import ShowDay from "./ShowDay";
 import colors from "../config/colors";
@@ -170,8 +175,34 @@ export default function Navigator({
     });
   }, []);
 
+  const [barWidth, setBarWidth] = useState(0.5);
+  const [inPause, setInPause] = useState(false);
+
+  const getWidthFromHours = (pomoHour: string) => {
+    let minutes = parseInt(currentHour().slice(-2));
+    if (parseInt(pomoHour.slice(-2)) != 0) {
+      minutes -= 30;
+    }
+    const width = minutes / 25;
+    return width > 1 ? 1 : width;
+  };
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      readStorage(SK.dailyPomos).then(dataStored => {
+        setBarWidth(
+          getWidthFromHours(renderLeftHour(getActiveItem(dataStored).hour))
+        );
+      });
+      setInPause(barWidth >= 1 || barWidth < 0);
+    }, 500);
+    return () => {
+      clearInterval(interval);
+    };
+  }, []);
+
   return (
-    <Screen onLayout={onLayout}>
+    <Screen onLayout={onLayout} inPause={inPause}>
       <Provider>
         <Drawer
           ref={drawerRef}
@@ -228,7 +259,9 @@ export default function Navigator({
             >
               <DayProgressionBar
                 hour={currentItemViewed.hour}
-                color={colors(theme).secondary}
+                color={
+                  inPause ? colors(theme).primary : colors(theme).secondary
+                }
                 visible={dayProgressionVisible}
               />
               <GestureRecognizer
@@ -395,7 +428,11 @@ export default function Navigator({
                 />
               </Menu>
             </View>
-            <PomoHour hour={currentItemViewed.hour} />
+            <PomoHour
+              hour={currentItemViewed.hour}
+              inPause={inPause}
+              barWidth={barWidth}
+            />
           </View>
           <Home
             preciseScroll={preciseScroll}
