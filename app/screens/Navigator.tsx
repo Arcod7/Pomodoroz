@@ -320,6 +320,7 @@ export default function Navigator({
                         ? "Vous êtes sur le point de vider votre journée. Pas de retour en arrière !"
                         : "This will clear the day. No turning back !",
                       [
+                        { text: language == "french" ? "Annuler" : "Cancel" },
                         {
                           text:
                             language == "french" ? "Réinitialiser" : "Reset",
@@ -332,9 +333,8 @@ export default function Navigator({
                           },
                           style: "destructive",
                         },
-                        { text: language == "french" ? "Annuler" : "Cancel" },
                       ],
-                      { cancelable: false }
+                      { cancelable: true }
                     );
                   }}
                 />
@@ -391,6 +391,7 @@ export default function Navigator({
                         ? "Vous êtes sur le point de supprimez tous vos Pomos. Pas de retour en arrière !"
                         : "You're about to delete all your Pomos. No turning back !",
                       [
+                        { text: language == "french" ? "Annuler" : "Cancel" },
                         {
                           text: language == "french" ? "Supprimer" : "Delete",
                           onPress: () => {
@@ -411,9 +412,8 @@ export default function Navigator({
                           },
                           style: "destructive",
                         },
-                        { text: language == "french" ? "Annuler" : "Cancel" },
                       ],
-                      { cancelable: false }
+                      { cancelable: true }
                     );
                   }}
                 />
