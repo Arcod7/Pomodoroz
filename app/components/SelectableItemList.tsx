@@ -164,13 +164,23 @@ export default function SelectableItemList({
                     ? "Nom de l'icône : " + item.content
                     : "Icon name : " + item.content,
                   [
+                    { text: language == "french" ? "Annuler" : "Cancel" },
                     {
-                      text: "Supprimer",
+                      text: language == "french" ? "Supprimer" : "Delete",
                       onPress: () => handleDelete(item),
                       style: "destructive",
                     },
-                    { text: "Cancel" },
-                  ]
+                  ],
+                  { cancelable: true }
+                );
+              } else if (iconSelection) {
+                Alert.alert(
+                  language == "french"
+                    ? "Nom de l'icône : " + item.content
+                    : "Icon name : " + item.content,
+                  "",
+                  [{ text: language == "french" ? "Super !" : "Cool!" }],
+                  { cancelable: true }
                 );
               }
             }}
