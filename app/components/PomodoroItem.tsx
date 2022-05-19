@@ -139,6 +139,9 @@ function PomodoroModal({
   shouldBeDeleted = false,
   childrenWidth = 100,
   itemWidth = 80,
+  itemHeight = 100,
+  iconSize = 70,
+  textSize = 15,
 }) {
   const { theme } = useContext(ThemeContext);
   const [elevation, setElevation] = useState(6);
@@ -162,7 +165,7 @@ function PomodoroModal({
                   : item.backgroundColor
                 : colors(theme).surface(2),
             width: itemWidth,
-            height: itemWidth * 2 ** 0.5,
+            height: itemHeight,
             elevation: 1,
           },
         ]}
@@ -189,7 +192,7 @@ function PomodoroModal({
         >
           <PomoIcon
             name={item.iconName}
-            size={75}
+            size={iconSize}
             color={
               shouldBeDeleted
                 ? colors(theme).onSurfaceDisabled
@@ -201,15 +204,16 @@ function PomodoroModal({
           <View
             style={{
               justifyContent: "center",
-              height: itemWidth / 2.5,
-              marginHorizontal: 10,
+              height: itemWidth / 2,
+              marginHorizontal: textSize / 2,
               top: 0,
             }}
           >
             <AppText
               style={[
-                styles.modalName,
                 {
+                  textAlign: "center",
+                  fontSize: textSize,
                   color: shouldBeDeleted
                     ? colors(theme).onSurfaceDisabled
                     : theme == "light"
@@ -379,10 +383,6 @@ const styles = StyleSheet.create({
     // alignItems: "center",
     borderRadius: 15,
     zIndex: 1,
-  },
-  modalName: {
-    textAlign: "center",
-    fontSize: 15,
   },
 });
 
