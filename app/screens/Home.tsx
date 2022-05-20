@@ -25,6 +25,7 @@ import AppTask from "../components/AppTask";
 import SK from "../config/data/storageKeys";
 import SelectPomo from "./SelectPomo";
 import { ThemeContext } from "../../context-store/context";
+import TaskDialog from "../components/TaskDialog";
 
 const separatorWidth = 0;
 const itemWidth = screenWidth + separatorWidth;
@@ -45,7 +46,6 @@ export default function Home({
   const [selectedPomo, setSelectedPomo] = useState(dailyData[0]);
   // Task Variables
   const [taskVisible, setTaskVisible] = useState(false);
-  const [text, setText] = useState("");
   const [tasksRefreshing, setTasksRefreshing] = useState(false);
   function TasksRefresh() {
     setTimeout(() => {
@@ -78,9 +78,10 @@ export default function Home({
       );
       setStorage(SK.pomoTypes, newPomoTypes);
     });
+    // resyncDailyData();
   }
 
-  const handleAddTask = () => {
+  const handleAddTask = text => {
     var newTask = {
       done: false,
       text,
@@ -348,9 +349,7 @@ export default function Home({
           />
           <FAB
             style={styles.addTaskButton}
-            onPress={() => {
-              setText(""), setTaskVisible(true);
-            }}
+            onPress={() => setTaskVisible(true)}
             icon="plus"
             color={colors(theme).secondary}
           />
@@ -375,7 +374,12 @@ export default function Home({
         </View>
       </TouchableNativeFeedback>
       <Portal>
-        <Dialog visible={taskVisible} onDismiss={() => setTaskVisible(false)}>
+        <TaskDialog
+          visible={taskVisible}
+          close={() => setTaskVisible(false)}
+          handleAction={handleAddTask}
+        />
+        {/* <Dialog visible={taskVisible} onDismiss={() => setTaskVisible(false)}>
           <Dialog.Content>
             <TextInput
               autoFocus
@@ -420,7 +424,7 @@ export default function Home({
               {language == "french" ? "Ajouter" : "Add"}
             </Button>
           </Dialog.Actions>
-        </Dialog>
+        </Dialog> */}
       </Portal>
     </Provider>
   );

@@ -217,7 +217,7 @@ export default function Navigator({
                 setTimeout(() => setDrawerScroll(false), 20);
                 setTimeout(() => {
                   drawerRef.current.close();
-                }, 120);
+                }, 50);
               }}
               currentItemId={currentItemViewed.id}
             />

@@ -313,6 +313,7 @@ export default function ExportImportModal({
                     <Text style={{ fontStyle: "italic" }}>{userName}</Text>
                   </AppText>
                 )}
+                {/* <AppText>{language == "french" ? "Trier" : "Sort"}</AppText> */}
                 <AppButton
                   disabled={data.length == 0 || isLoading}
                   onPress={() => {

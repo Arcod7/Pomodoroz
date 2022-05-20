@@ -1,5 +1,6 @@
 import React, { useContext, useRef, useState } from "react";
 import { TouchableNativeFeedback, View } from "react-native";
+import { CountdownCircleTimer } from "react-native-countdown-circle-timer";
 import {
   Button,
   Dialog,
@@ -11,6 +12,7 @@ import { ThemeContext } from "../../context-store/context";
 import colors from "../config/colors";
 import AppButton from "./AppButton";
 import AppText from "./AppText";
+import TaskDialog from "./TaskDialog";
 
 export default function AppTask({
   done = false,
@@ -32,10 +34,9 @@ export default function AppTask({
   const { theme, language } = useContext(ThemeContext);
   const [visible, setVisible] = useState(false);
   const [modifyVisible, setModifyVisible] = useState(false);
-  const [textInput, setTextInput] = useState("");
   const deleting = useRef(false);
   const onToggleSnackBar = () => {
-    setVisible(!visible);
+    setVisible(true);
     deleting.current = true;
   };
   function onDismissSnackBar() {
@@ -65,12 +66,7 @@ export default function AppTask({
         onPress={handleButton}
         iconStyle={{ opacity: done ? 0.4 : 0.9 }}
       />
-      <TouchableNativeFeedback
-        onPress={() => {
-          setTextInput(text);
-          setModifyVisible(true);
-        }}
-      >
+      <TouchableNativeFeedback onPress={() => setModifyVisible(true)}>
         <View
           style={{
             paddingVertical: 8,
@@ -91,54 +87,17 @@ export default function AppTask({
             {text}
           </AppText>
           <Portal>
-            <Dialog
+            <TaskDialog
               visible={modifyVisible}
-              onDismiss={() => setModifyVisible(false)}
-            >
-              <Dialog.Title>
-                {language == "french" ? "Modification de " : "Editing "}
-                {text}
-              </Dialog.Title>
-              <Dialog.Content>
-                <TextInput
-                  autoFocus
-                  placeholder={"Edit " + text}
-                  defaultValue={textInput}
-                  maxLength={29}
-                  onChangeText={text => setTextInput(text)}
-                  // keyboardType="visible-password" //! IT FIXES A REALLY STRANGE BUG OF DUPLICATION LOL
-                  onSubmitEditing={() => {
-                    setModifyVisible(false);
-                    if (textInput != text) {
-                      onChangeText(textInput);
-                    }
-                  }}
-                  style={{ backgroundColor: colors().transp }}
-                  underlineColor={colors().transp}
-                  activeUnderlineColor={colors().transp}
-                  selectionColor={colors(theme).secondaryLight}
-                />
-              </Dialog.Content>
-              <Dialog.Actions>
-                <Button
-                  color={colors(theme).secondary}
-                  onPress={() => setModifyVisible(false)}
-                >
-                  {language == "french" ? "Annuler" : "Cancel"}
-                </Button>
-                <Button
-                  color={colors(theme).secondary}
-                  disabled={!!!textInput || textInput == text}
-                  onPress={() => {
-                    setModifyVisible(false);
-                    onChangeText(textInput);
-                  }}
-                  mode="contained"
-                >
-                  {language == "french" ? "Modifier" : "Edit"}
-                </Button>
-              </Dialog.Actions>
-            </Dialog>
+              close={() => setModifyVisible(false)}
+              editedText={text}
+              handleAction={textInput => {
+                setModifyVisible(false);
+                if (textInput != text) {
+                  onChangeText(textInput);
+                }
+              }}
+            />
           </Portal>
         </View>
       </TouchableNativeFeedback>
@@ -153,14 +112,14 @@ export default function AppTask({
       />
       <Snackbar
         visible={visible}
-        onDismiss={onDismissSnackBar}
+        onDismiss={() => null}
         action={{
           label: language == "french" ? "Annuler" : "Cancel",
           onPress: () => {
+            setVisible(false);
             deleting.current = false;
           },
         }}
-        duration={1200}
         style={{
           right: -10,
           backgroundColor: colors(theme).surface(6),
@@ -168,25 +127,47 @@ export default function AppTask({
         }}
         theme={{ colors: { accent: colors(theme).secondary } }}
       >
-        <AppText
-          style={{
-            color: colors(theme).primary,
-            fontSize: 15,
-            fontWeight: "bold",
-          }}
-        >
-          {language == "french" ? "Suppression" : "Suppression"}
+        <View style={{ flex: 1, flexDirection: "row" }}>
+          <CountdownCircleTimer
+            isPlaying={deleting.current}
+            duration={2}
+            onComplete={onDismissSnackBar}
+            colors={colors(theme).primary}
+            size={20}
+            strokeWidth={2}
+          >
+            {({ remainingTime }) => (
+              <AppText
+                style={{
+                  fontSize: 10,
+                  color: colors(theme).onSurfaceMediumEmphasis,
+                }}
+              >
+                {remainingTime}
+              </AppText>
+            )}
+          </CountdownCircleTimer>
           <AppText
             style={{
-              fontSize: 13,
-              fontWeight: "normal",
-              color: colors(theme).grey,
+              color: colors(theme).primary,
+              fontSize: 15,
+              fontWeight: "bold",
+              marginLeft: 5,
             }}
           >
-            {" "}
-            ({text.slice(0, 13) == text ? text : text.slice(0, 13) + "..."})
+            {language == "french" ? "Suppression" : "Suppression"}
+            <AppText
+              style={{
+                fontSize: 13,
+                fontWeight: "normal",
+                color: colors(theme).grey,
+              }}
+            >
+              {" "}
+              ({text.slice(0, 13) == text ? text : text.slice(0, 11) + "..."})
+            </AppText>
           </AppText>
-        </AppText>
+        </View>
       </Snackbar>
     </View>
   );

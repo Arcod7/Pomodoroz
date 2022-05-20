@@ -174,7 +174,7 @@ export default function SelectPomo({
             );
 
             setTimeout(() => {
-              resyncDailyData(), setEdit(false);
+              resyncDailyData();
             }, 200);
           } else {
             setPomosLength(length => length + 1);
@@ -192,6 +192,9 @@ export default function SelectPomo({
           setCreateOrEditPomoVisible(false);
           setStateDataPomoTypes(newData);
           setStorage(SK.pomoTypes, newData);
+          if (edit) {
+            setEdit(false);
+          }
         }}
         pomoName={pomoName}
         setPomoName={newName => setPomoName(newName)}
