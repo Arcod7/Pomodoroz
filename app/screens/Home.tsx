@@ -131,7 +131,6 @@ export default function Home({
 
   useEffect(() => {
     if (isMultipleSelection) {
-      console.log("OULA", selectedPomosId);
       setSelectPomoVisible(true);
     }
   }, [isMultipleSelection]);
