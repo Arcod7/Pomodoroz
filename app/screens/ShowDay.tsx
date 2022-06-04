@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { FlatList, TouchableOpacity, View } from "react-native";
 import { PomodoroDrawer } from "../components/PomodoroItem";
 import colors from "../config/colors";
@@ -6,6 +6,7 @@ import AppText from "../components/AppText";
 import { date, today } from "../config/date";
 import AppButton from "../components/AppButton";
 import { ThemeContext } from "../../context-store/context";
+import { FAB } from "react-native-paper";
 
 const listItemSeparatorHeight = 10;
 const pomoWidth = 105;
@@ -28,6 +29,11 @@ export default function ShowDay({
   dailyData,
   onPomoDrawerPress,
   currentItemId,
+  selectedPomosId,
+  setSelectedPomosId,
+  onSubmit,
+  inSelection = false,
+  setInSelection,
 }) {
   const { theme } = useContext(ThemeContext);
   const itemHeight = listItemSeparatorHeight + pomoHeight;
@@ -39,6 +45,18 @@ export default function ShowDay({
       });
     }
   }, [drawerFlatListRef.current, currentItemId]);
+  const selectItem = id =>
+    selectedPomosId.includes(id)
+      ? setSelectedPomosId(items => items.filter(i => i != id))
+      : setSelectedPomosId(items => [...items, id]);
+  const onItemPress = (id: number) => {
+    if (inSelection) {
+      selectItem(id);
+    } else {
+      onPomoDrawerPress(id);
+    }
+  };
+  const noItemsSelected = selectedPomosId.length < 1;
 
   return (
     <View
@@ -161,16 +179,56 @@ export default function ShowDay({
               )}
               <PomodoroDrawer
                 item={item}
-                onPress={() => onPomoDrawerPress(item.id)}
+                onPress={() => onItemPress(item.id)}
+                onLongPress={() => {
+                  setInSelection(true);
+                  selectItem(item.id);
+                }}
                 width={pomoWidth}
                 active={item.active}
                 viewed={currentItemId == item.id}
+                inSelection={inSelection}
+                isSelected={selectedPomosId.includes(item.id)}
               />
             </>
           )}
           ItemSeparatorComponent={ListItemSeparator}
           showsVerticalScrollIndicator={false}
           columnWrapperStyle={{ justifyContent: "center" }}
+        />
+        <FAB
+          visible={inSelection}
+          disabled={noItemsSelected}
+          style={{
+            position: "absolute",
+            bottom: 10,
+            right: 10,
+            backgroundColor: noItemsSelected
+              ? colors(theme).onSurfaceDisabled
+              : colors(theme).primary,
+          }}
+          icon="pencil"
+          color={colors(theme).onPrimary}
+          onPress={onSubmit}
+        />
+        <FAB
+          visible={inSelection}
+          small
+          style={{
+            position: "absolute",
+            bottom: 10,
+            left: 10,
+            backgroundColor:
+              theme == "light"
+                ? colors(theme).secondaryLight
+                : colors(theme).secondary,
+          }}
+          icon="arrow-left"
+          color={colors(theme).onSecondary}
+          onPress={() => {
+            setInSelection(false);
+            setSelectedPomosId([]);
+          }}
         />
       </View>
     </View>

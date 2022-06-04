@@ -4,6 +4,7 @@ import colors from "../config/colors";
 import AppText from "./AppText";
 import Icon from "./Icon";
 import pSBC from "shade-blend-color";
+import { Checkbox, FAB } from "react-native-paper";
 import { ThemeContext } from "../../context-store/context";
 import { screenWidth } from "../config/utils";
 
@@ -14,15 +15,23 @@ function PomoIcon({ name, size, color = colors().darkGrey }) {
 function PomodoroDrawer({
   item,
   onPress,
+  onLongPress,
+  onPressIn,
   width = 104,
   active = false,
   viewed = false,
+  inSelection = false,
+  isSelected = false,
 }: {
   item: object;
   onPress: () => void;
+  onLongPress: () => void;
+  onPressIn: () => void;
   width: number;
   active: boolean;
   viewed: boolean;
+  inSelection: boolean;
+  isSelected: boolean;
 }) {
   const { theme } = useContext(ThemeContext);
   return (
@@ -44,22 +53,47 @@ function PomodoroDrawer({
         },
         theme == "dark" && {
           backgroundColor: colors(theme).surface(4),
-          borderWidth: 3,
+          borderWidth: 2,
           borderColor: item.pomoType.backgroundColor,
           padding: 0,
         },
         active && {
-          borderWidth: theme == "light" ? 3 : 4,
+          borderWidth: theme == "light" ? 4 : 5,
           borderColor: colors(theme).primary, //? item.pomoType.backgroundColor + "C5",
         },
       ]}
-      onPress={() => onPress()}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      onPressIn={onPressIn}
+      delayLongPress={150}
     >
+      {inSelection && (
+        <View
+          style={[
+            { position: "absolute" },
+            theme == "light" ? { top: 3, left: 3 } : { top: 1, left: 1 },
+          ]}
+        >
+          <Checkbox
+            status={isSelected ? "checked" : "unchecked"}
+            color={
+              theme == "light"
+                ? colors(theme).secondary
+                : colors(theme).secondaryLight
+            }
+            uncheckedColor={
+              theme == "light"
+                ? colors(theme).secondaryLight
+                : colors(theme).secondary
+            }
+          />
+        </View>
+      )}
       {viewed && (
         <Icon
           name="eye"
           color={colors(theme).onSurfaceDisabled}
-          style={{ position: "absolute", left: 4, top: 0 }}
+          style={{ position: "absolute", right: 4, top: 0 }}
           size={35}
         />
       )}

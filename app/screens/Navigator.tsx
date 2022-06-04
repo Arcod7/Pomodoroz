@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { Alert, AppState, BackHandler, View } from "react-native";
+import { Alert, AppState, BackHandler, Linking, View } from "react-native";
 import {
   dayDataPomos,
   getActiveItem,
@@ -27,10 +27,12 @@ import DayProgressionBar from "../components/DayProgressionBar";
 import ExportImportModal from "./ExportImportModal";
 import Screen from "../components/Screen";
 import { ThemeContext } from "../../context-store/context";
-import { Restart } from "fiction-expo-restart";
+// import { Restart } from "fiction-expo-restart";
 import Hour from "../components/Hour";
 
 //? https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/MaterialCommunityIcons.json
+
+const paypalUrl = "https://www.paypal.me/antoineESMAN/";
 
 console.log("\nRefresh");
 
@@ -85,8 +87,8 @@ export default function Navigator({
         whatIsTheCurrentPomo();
       }
       previousTime = currentCompareHour();
-    }, 1000);
-    return () => clearInterval(interval); // This represents the unmount function, in which you need to clear your interval to prevent memory leaks.
+    }, 2000);
+    return () => clearInterval(interval);
   }, []);
 
   const drawerRef = useRef(null);
@@ -99,6 +101,7 @@ export default function Navigator({
 
   const [resetDay, setResetDay] = useState(false);
 
+  const [foreground, setForeground] = useState(false);
   const appState = useRef(AppState.currentState);
   const _handleAppStateChange = nextAppState => {
     if (
@@ -128,7 +131,14 @@ export default function Navigator({
         });
       });
       whatIsTheCurrentPomo();
+      setForeground(true);
       // console.log("App has come to the foreground!");
+    }
+    if (
+      // appState.current.match(/inactive|background/) &&
+      nextAppState === "background"
+    ) {
+      setForeground(false);
     }
     appState.current = nextAppState;
   };
@@ -137,6 +147,10 @@ export default function Navigator({
     return () => {
       AppState.removeEventListener("change", _handleAppStateChange);
     };
+  }, []);
+
+  useEffect(() => {
+    setTimeout(() => setForeground(true), 3000);
   }, []);
 
   useEffect(() => {
@@ -190,9 +204,11 @@ export default function Navigator({
   useEffect(() => {
     const interval = setInterval(() => {
       readStorage(SK.dailyPomos).then(dataStored => {
-        setBarWidth(
-          getWidthFromHours(renderLeftHour(getActiveItem(dataStored).hour))
+        const newBarWidth = getWidthFromHours(
+          renderLeftHour(getActiveItem(dataStored).hour)
         );
+        setBarWidth(newBarWidth);
+        setInPause(newBarWidth >= 1 || newBarWidth < 0);
       });
       setInPause(barWidth >= 1 || barWidth < 0);
     }, 500);
@@ -220,6 +236,15 @@ export default function Navigator({
                 }, 50);
               }}
               currentItemId={currentItemViewed.id}
+              selectedPomosId={selectedPomosId}
+              setSelectedPomosId={(selectedPomosId: Array<number>) =>
+                setSelectedPomosId(selectedPomosId)
+              }
+              onSubmit={() => setMultipleSelection(true)}
+              inSelection={inSelection}
+              setInSelection={(inSelection: boolean) =>
+                setInSelection(inSelection)
+              }
             />
           }
           tapToClose
@@ -259,9 +284,7 @@ export default function Navigator({
             >
               <DayProgressionBar
                 hour={currentItemViewed.hour}
-                color={
-                  inPause ? colors(theme).primary : colors(theme).secondary
-                }
+                color={colors(theme).primary}
                 visible={dayProgressionVisible}
               />
               <GestureRecognizer
@@ -327,6 +350,7 @@ export default function Navigator({
                           onPress: () => {
                             setDailyData(deeplyClone(resetDayDataPomos));
                             setStorage(SK.dailyPomos, resetDayDataPomos);
+                            setTimeout(() => whatIsTheCurrentPomo(), 1000);
                             setSettingsMenuVisible(false);
                             setResetDay(true);
                             setTimeout(() => setResetDay(false), 20);
@@ -445,6 +469,17 @@ export default function Navigator({
             storedPomoTypes={storedPomoTypes}
             storedIcons={storedIcons}
             resetDay={resetDay}
+            foreground={foreground}
+            isSelectPomoVisible={isSelectPomoVisible}
+            setSelectPomoVisible={isVisible => setSelectPomoVisible(isVisible)}
+            isMultipleSelection={isMultipleSelection}
+            endMultipleSelection={() => {
+              setSelectPomoVisible(false);
+              setInSelection(false);
+              setMultipleSelection(false);
+              setSelectedPomosId([]);
+            }}
+            selectedPomosId={selectedPomosId}
           />
         </Drawer>
         <ExportImportModal

@@ -39,6 +39,11 @@ export default function Home({
   storedPomoTypes,
   storedIcons,
   resetDay = false,
+  isSelectPomoVisible = false,
+  setSelectPomoVisible = (visible: boolean) => null,
+  isMultipleSelection = false,
+  selectedPomosId = [],
+  endMultipleSelection = () => null,
 }) {
   const { theme, language } = useContext(ThemeContext);
 
@@ -130,25 +135,58 @@ export default function Home({
   useEffect(() => {
     setTimeout(() => resyncDailyData(), 3000);
   }, []);
+  useEffect(() => {
+    if (isMultipleSelection) {
+      console.log("OULA", selectedPomosId);
+      setSelectPomoVisible(true);
+    }
+  }, [isMultipleSelection]);
 
   return (
     <Provider>
       <SelectPomo
-        isVisible={selectPomoVisible}
-        closeSelectPomo={() => setSelectPomoVisible(false)}
+        isVisible={isSelectPomoVisible}
+        closeSelectPomo={() => {
+          setSelectPomoVisible(false);
+          endMultipleSelection();
+        }}
         storedPomoTypes={storedPomoTypes}
         storedIcons={storedIcons}
         resyncDailyData={resyncDailyData}
         onSelectedPomo={newPomoType => {
-          var newPomo = selectedPomo;
-          newPomo.pomoType = newPomoType;
-          newPomo.pomoTypeId = newPomoType.id;
-          dailyData[newPomo.id] = newPomo;
-          setCurrentItemViewed(newPomo);
-          resyncDailyData();
-          // setTimeout(resyncDailyData, 300);
+          if (isMultipleSelection) {
+            readStorage(SK.dailyPomos).then(dailyDataStored => {
+              dailyDataStored = dailyDataStored.map(item =>
+                selectedPomosId.includes(item.id)
+                  ? {
+                      ...item,
+                      pomoType: newPomoType,
+                      pomoTypeId: newPomoType.id,
+                    }
+                  : item
+              );
+              setStorage(SK.dailyPomos, dailyDataStored).then(() => {
+                resyncDailyData();
+                endMultipleSelection();
+              });
+            });
+          } else {
+            var newPomo = selectedPomo;
+            newPomo.pomoType = newPomoType;
+            newPomo.pomoTypeId = newPomoType.id;
+            setCurrentItemViewed(newPomo);
+            readStorage(SK.dailyPomos).then(dailyDataStored => {
+              dailyDataStored[newPomo.id] = newPomo;
+              setStorage(SK.dailyPomos, dailyDataStored).then(() =>
+                resyncDailyData()
+              );
+            });
+          }
         }}
-        headerHeight={selectedPomo.active ? 190 : 100 + 85}
+        headerHeight={
+          isMultipleSelection ? 0 : selectedPomo.active ? 190 : 100 + 85
+        }
+        isMultipleSelection={isMultipleSelection}
       />
       <FlatList
         data={dailyData}
