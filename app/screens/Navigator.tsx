@@ -216,6 +216,24 @@ export default function Navigator({
     };
   }, []);
 
+  const handleDonate = () => {
+    console.log(compteur);
+    const money = compteur == Infinity ? 69 : compteur;
+    const url = paypalUrl + money.toString();
+    Linking.canOpenURL(url).then(supported => {
+      if (supported) {
+        Linking.openURL(url);
+      } else {
+        console.log("Don't know how to open URI: " + url);
+      }
+    });
+  };
+
+  const [isMultipleSelection, setMultipleSelection] = useState(false);
+  const [selectedPomosId, setSelectedPomosId] = useState([]);
+  const [inSelection, setInSelection] = useState(false);
+  const [isSelectPomoVisible, setSelectPomoVisible] = useState(false);
+
   return (
     <Screen onLayout={onLayout} inPause={inPause}>
       <Provider>
@@ -445,7 +463,9 @@ export default function Navigator({
                   icon="piggy-bank"
                   onPress={() => {
                     setCompteur(compteur ** 2);
-                    Alert.alert("Tu me dois " + compteur + "€.");
+                    Alert.alert("Tu me dois " + compteur + "€.", "", [
+                      { text: "Ok", onPress: handleDonate },
+                    ]);
                   }}
                   title={language == "french" ? "Fais un don !" : "Donate !"}
                 />
