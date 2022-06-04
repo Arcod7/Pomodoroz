@@ -8,7 +8,7 @@ export default function Hour({ color }: { color: string }) {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentHourHeader(currentHour());
-    }, 1000);
+    }, 2000);
     return () => clearInterval(interval); // This represents the unmount function, in which you need to clear your interval to prevent memory leaks.
   }, []);
 
