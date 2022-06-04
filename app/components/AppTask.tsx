@@ -1,18 +1,13 @@
 import React, { useContext, useRef, useState } from "react";
-import { TouchableNativeFeedback, View } from "react-native";
+import { Pressable, TouchableNativeFeedback, View } from "react-native";
 import { CountdownCircleTimer } from "react-native-countdown-circle-timer";
-import {
-  Button,
-  Dialog,
-  Portal,
-  Snackbar,
-  TextInput,
-} from "react-native-paper";
+import { Portal, Snackbar } from "react-native-paper";
 import { ThemeContext } from "../../context-store/context";
 import colors from "../config/colors";
 import AppButton from "./AppButton";
 import AppText from "./AppText";
 import TaskDialog from "./TaskDialog";
+import BouncyCheckbox from "react-native-bouncy-checkbox";
 
 export default function AppTask({
   done = false,
@@ -46,31 +41,40 @@ export default function AppTask({
     deleting.current = false;
     setVisible(false);
   }
+
   return (
     <View
       style={{
         width: "100%",
         height: "auto",
         padding: 10,
-        // backgroundColor: "dodgerblue",
         flexDirection: "row",
         alignItems: "center",
       }}
     >
-      <AppButton
-        iconName={done ? "check-box" : "check-box-outline-blank"}
-        iconSize={40}
-        iconCommunity={false}
-        iconColor={theme == "light" ? colors(theme).onSurface : color}
-        nativeFeedback
-        onPress={handleButton}
-        iconStyle={{ opacity: done ? 0.4 : 0.9 }}
+      <BouncyCheckbox
+        TouchableComponent={Pressable}
+        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+        size={22}
+        style={{ opacity: done ? 0.4 : 0.9, marginLeft: 8 }}
+        fillColor={
+          theme == "light" ? colors(theme).onSurfaceMediumEmphasis : color
+        }
+        disableText
+        iconStyle={{ borderRadius: 3, borderWidth: 2 }}
+        onPress={(isChecked: boolean) => (visible ? {} : handleButton())}
+        isChecked={done}
+        bounceFriction={4}
       />
-      <TouchableNativeFeedback onPress={() => setModifyVisible(true)}>
+      <TouchableNativeFeedback
+        onPress={() => setModifyVisible(true)}
+        disabled={visible}
+      >
         <View
           style={{
-            paddingVertical: 8,
-            padding: 3,
+            paddingVertical: 3,
+            marginLeft: 7,
+            paddingLeft: 5,
             height: "100%",
             width: "77%",
           }}
@@ -80,10 +84,9 @@ export default function AppTask({
               fontSize: 16,
               color: colors(theme).onSurface,
               opacity: done ? 0.4 : 0.9,
-              // textAlignVertical: "center",
+              textDecorationLine: done ? "line-through" : "none",
             }}
           >
-            {/* {id}  */}
             {text}
           </AppText>
           <Portal>
@@ -109,6 +112,7 @@ export default function AppTask({
         style={{ right: 10, position: "absolute" }}
         onPress={onToggleSnackBar}
         iconStyle={{ opacity: done ? 0.4 : 0.6 }}
+        disabled={visible}
       />
       <Snackbar
         visible={visible}
@@ -121,16 +125,18 @@ export default function AppTask({
           },
         }}
         style={{
-          right: -10,
+          right: -8,
+          bottom: -8,
           backgroundColor: colors(theme).surface(6),
           elevation: 6,
+          height: 45,
         }}
         theme={{ colors: { accent: colors(theme).secondary } }}
       >
         <View style={{ flex: 1, flexDirection: "row" }}>
           <CountdownCircleTimer
             isPlaying={deleting.current}
-            duration={2}
+            duration={3}
             onComplete={onDismissSnackBar}
             colors={colors(theme).primary}
             size={20}
