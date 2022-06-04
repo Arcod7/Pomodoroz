@@ -210,8 +210,7 @@ export default function Navigator({
         setBarWidth(newBarWidth);
         setInPause(newBarWidth >= 1 || newBarWidth < 0);
       });
-      setInPause(barWidth >= 1 || barWidth < 0);
-    }, 500);
+    }, 2000);
     return () => {
       clearInterval(interval);
     };
