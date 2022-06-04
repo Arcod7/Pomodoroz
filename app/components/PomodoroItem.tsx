@@ -65,7 +65,7 @@ function PomodoroDrawer({
       onPress={onPress}
       onLongPress={onLongPress}
       onPressIn={onPressIn}
-      delayLongPress={150}
+      delayLongPress={200}
     >
       {inSelection && (
         <View
