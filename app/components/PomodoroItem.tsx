@@ -4,7 +4,6 @@ import colors from "../config/colors";
 import AppText from "./AppText";
 import Icon from "./Icon";
 import pSBC from "shade-blend-color";
-import { FAB } from "react-native-paper";
 import { ThemeContext } from "../../context-store/context";
 import { screenWidth } from "../config/utils";
 
@@ -37,7 +36,6 @@ function PomodoroDrawer({
           alignItems: "center",
           padding: 1,
           marginRight: 15,
-          // marginLeft: 5,
           backgroundColor: pSBC(
             theme == "light" ? 0.4 : -0.15,
             item.pomoType.backgroundColor

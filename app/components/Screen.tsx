@@ -1,5 +1,4 @@
 import React, { useContext } from "react";
-import { SafeAreaView, Platform, StatusBar } from "react-native";
 import { ThemeContext } from "../../context-store/context";
 import colors from "../config/colors";
 // import { StatusBar } from "expo-status-bar";

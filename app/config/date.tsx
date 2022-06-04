@@ -1,5 +1,4 @@
 import moment from "moment";
-import colors from "./colors";
 
 const weekday_en = [
   "Sunday",
@@ -50,7 +49,6 @@ const date =
   month_fr[today.getMonth()].substring(0, 3);
 
 function roundTo30(min = 30) {
-  // console.log(min);
   if (min < 30) {
     return "00";
   } else {
@@ -66,10 +64,7 @@ const currentHour = () =>
 
 const compareDate = () => moment(now()).add(5, "m").toDate();
 const currentCompareHour = () =>
-  // var newDateObj = moment(oldDateObj).add(30, "m").toDate();
   compareDate().getHours() + "h" + roundTo30(compareDate().getMinutes());
-// console.log(date);
-// console.log("currentHour :", currentHour());
 const renderLeftHour = hour =>
   hour.length == 4 || hour.length == 5 ? hour : hour + "00";
 

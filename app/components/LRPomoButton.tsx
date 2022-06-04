@@ -76,7 +76,6 @@ const styles = StyleSheet.create({
   },
   navigatePomosButtonTouchable: {
     flex: 1,
-    // backgroundColor: colors().secondary,
     flexDirection: "row",
     alignItems: "center",
   },

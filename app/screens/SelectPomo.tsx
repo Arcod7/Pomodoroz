@@ -324,7 +324,6 @@ export default function SelectPomo({
               alignSelf: "center",
               position: "absolute",
               bottom: 20,
-              // right: 20,
               backgroundColor: deletePomoMode
                 ? colors(theme).secondary
                 : colors(theme).primary,

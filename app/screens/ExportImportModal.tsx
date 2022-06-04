@@ -39,7 +39,6 @@ export default function ExportImportModal({
   }, [selectedItems]);
 
   const getPomos = async userName => {
-    // console.log("Get Pomos ! :", userName);
     setLoading(true);
     try {
       const response = await fetch(
@@ -62,14 +61,10 @@ export default function ExportImportModal({
       await fetch(url + "createUser.php", {
         method: "POST",
         headers: new Headers({
-          "Content-Type": "application/x-www-form-urlencoded", // <-- Specifying the Content-Type
+          "Content-Type": "application/x-www-form-urlencoded",
         }),
         body: "userName=" + userName,
       });
-      // .then(response => response.text())
-      // .then(responseText => {
-      //   alert(responseText);
-      // });
     } catch (error) {
       console.error(error);
     }
@@ -92,7 +87,7 @@ export default function ExportImportModal({
       const response = await fetch(url + "insertPomo.php", {
         method: "POST",
         headers: new Headers({
-          "Content-Type": "application/x-www-form-urlencoded", // <-- Specifying the Content-Type
+          "Content-Type": "application/x-www-form-urlencoded",
         }),
         body:
           "userName=" +
@@ -116,14 +111,10 @@ export default function ExportImportModal({
       const response = await fetch(url + "insertTask.php", {
         method: "POST",
         headers: new Headers({
-          "Content-Type": "application/x-www-form-urlencoded", // <-- Specifying the Content-Type
+          "Content-Type": "application/x-www-form-urlencoded",
         }),
         body: "pomoId=" + pomoId + "&text=" + text + "&done=" + done,
       });
-      // .then(response => response.text())
-      // .then(responseText => {
-      //   alert(responseText);
-      // });
     } catch (error) {
       console.error(error);
     }
@@ -134,14 +125,10 @@ export default function ExportImportModal({
       const response = await fetch(url + "deletePomo.php", {
         method: "POST",
         headers: new Headers({
-          "Content-Type": "application/x-www-form-urlencoded", // <-- Specifying the Content-Type
+          "Content-Type": "application/x-www-form-urlencoded",
         }),
         body: "id=" + id + "&userName=" + userName,
       });
-      // .then(response => response.text())
-      // .then(responseText => {
-      //   alert(responseText);
-      // });
     } catch (error) {
       console.error(error);
     }
@@ -151,7 +138,6 @@ export default function ExportImportModal({
 
   useEffect(() => {
     readStorage(SK.userName).then(dataStored => {
-      // console.log("userName stored :", dataStored);
       if (dataStored.length > 0) {
         setUserName(dataStored);
         getPomos(dataStored);
@@ -322,7 +308,6 @@ export default function ExportImportModal({
                     } else {
                       setSelectedItems(data.map(item => item.id));
                     }
-                    // setAllSelected(state => !state);
                   }}
                   iconName={
                     isLoading

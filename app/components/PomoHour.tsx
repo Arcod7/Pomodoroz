@@ -4,7 +4,6 @@ import { ProgressBar } from "react-native-paper";
 import { ThemeContext } from "../../context-store/context";
 import colors from "../config/colors";
 import {
-  currentHour,
   isItTheCurrentPomo,
   renderLeftHour,
   renderRightHour,

@@ -107,9 +107,6 @@ export default function SelectableItemList({
                 <Icon
                   name="image-search-outline"
                   size={50}
-                  // style={{
-                  //   backgroundColor: selectedColor.content,
-                  // }}
                   color={colors(theme).onSurfaceMediumEmphasis}
                 />
               )}

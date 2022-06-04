@@ -379,52 +379,6 @@ export default function Home({
           close={() => setTaskVisible(false)}
           handleAction={handleAddTask}
         />
-        {/* <Dialog visible={taskVisible} onDismiss={() => setTaskVisible(false)}>
-          <Dialog.Content>
-            <TextInput
-              autoFocus
-              placeholder="New task..."
-              defaultValue={text}
-              maxLength={29}
-              onChangeText={text => setText(text)}
-              onSubmitEditing={handleAddTask}
-              style={{ backgroundColor: colors().transp }}
-              underlineColor={colors().transp}
-              activeUnderlineColor={colors().transp}
-              selectionColor={colors(theme).secondaryLight}
-              // right={
-              //   //? Clear text button
-              //   <TextInput.Icon
-              //     name={() => (
-              //       <Icon
-              //         name="close"
-              //         size={40}
-              //         color={!!text ? colors().grey : colors().transp}
-              //       />
-              //     )}
-              //     onPress={() => setText("")}
-              //   />
-              // }
-              // keyboardType="visible-password" //! IT FIXES A REALLY STRANGE BUG OF DUPLICATION LOL
-            />
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button
-              color={colors(theme).secondary}
-              onPress={() => setTaskVisible(false)}
-            >
-              {language == "french" ? "Annuler" : "Cancel"}
-            </Button>
-            <Button
-              color={colors(theme).secondary}
-              disabled={!!!text}
-              onPress={handleAddTask}
-              mode="contained"
-            >
-              {language == "french" ? "Ajouter" : "Add"}
-            </Button>
-          </Dialog.Actions>
-        </Dialog> */}
       </Portal>
     </Provider>
   );
@@ -441,13 +395,6 @@ const styles = StyleSheet.create({
     bottom: 15,
     zIndex: 999,
   },
-  appName: {
-    alignSelf: "center",
-    fontSize: 22,
-  },
-  currentPom: {
-    flex: 1,
-  },
   footer: {
     width: "100%",
     height: 56,
@@ -456,12 +403,5 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 10,
-  },
-  headerContainer: {
-    height: 70,
-    width: "100%",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-around",
   },
 });

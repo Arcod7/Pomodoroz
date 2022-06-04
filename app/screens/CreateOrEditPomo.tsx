@@ -158,6 +158,7 @@ export default function CreateOrEditPomo({
                     style={[
                       theme == "light" && {
                         backgroundColor: selectedColor.content,
+                        borderRadius: 3,
                       },
                     ]}
                     color={
@@ -192,7 +193,6 @@ export default function CreateOrEditPomo({
                 borderColor:
                   theme == "light" ? colors().softGrey : colors().transp,
                 backgroundColor: colors(theme).surface(1),
-                // elevation: 4,
               },
             ]}
           >
@@ -275,25 +275,7 @@ export default function CreateOrEditPomo({
                 }}
                 icon={"plus"}
                 small
-                // color={colors().white}
               />
-              // <AppButton
-              //   style={{
-              //     alignSelf: "center",
-              //     position: "absolute",
-              //     bottom: 15,
-              //     right: 15,
-              //     borderRadius: 20,
-              //   }}
-              //   haveShadow
-              //   onPress={() => {
-              //     setAddIconVisible(true);
-              //   }}
-              //   iconName={"plus"}
-              //   iconColor={colors().white}
-              //   iconBackgroundColor={selectedColor.content}
-              //   iconSize={45}
-              // />
             )}
           </View>
         </View>
@@ -311,7 +293,6 @@ const styles = StyleSheet.create({
   containerSelect: {
     width: "100%",
     borderRadius: 15,
-    // marginBottom: 15,
     padding: 10,
   },
   containerSelectColor: {
@@ -323,10 +304,5 @@ const styles = StyleSheet.create({
     marginTop: 10,
     flex: 1,
     borderWidth: 2,
-  },
-  containerSelectName: {
-    height: 70,
-    alignItems: "center",
-    flexDirection: "row",
   },
 });
