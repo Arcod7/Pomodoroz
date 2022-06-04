@@ -54,7 +54,7 @@ export default function SelectPomo({
   const [elevationFAB, setElevationFAB] = useState(6);
   const [loadingFAB, setLoadingFAB] = useState(false);
 
-  const [pomosLength, setPomosLength] = useState(1);
+  const [pomosLength, setPomosLength] = useState(8);
   const [columns, setColumns] = useState(3);
   const [iconsSize, setIconSize] = useState(70);
   const [textSize, setTextSize] = useState(15);
