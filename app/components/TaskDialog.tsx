@@ -24,7 +24,7 @@ function TaskDialog({
     <Dialog
       visible={visible}
       onDismiss={close}
-      style={{ backgroundColor: colors(theme).surface(8) }}
+      style={{ backgroundColor: colors(theme).surface(8), top: -130 }}
     >
       {editMode && (
         <Dialog.Title style={{ color: colors(theme).onSurfaceMediumEmphasis }}>

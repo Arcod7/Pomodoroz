@@ -15,7 +15,12 @@ function getNewId(list) {
   if (list.length == 0) {
     return 0;
   } else {
-    return list[list.length - 1].id + 1;
+    let idList = [];
+    list.forEach(element => {
+      idList.push(element.id);
+    });
+    return Math.max(...idList) + 1;
+    // return list[list.length - 1].id + 1;
   }
 }
 

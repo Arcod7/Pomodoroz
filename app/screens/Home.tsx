@@ -9,23 +9,14 @@ import colors from "../config/colors";
 import { getNewId, screenWidth } from "../config/utils";
 import AppPicker from "../components/AppPicker";
 import { LeftPomoButton, RightPomoButton } from "../components/LRPomoButton";
-import {
-  Dialog,
-  FAB,
-  Portal,
-  Button,
-  Provider,
-  List,
-  Divider,
-  TextInput,
-} from "react-native-paper";
+import { FAB, Portal, Provider, List, Divider } from "react-native-paper";
 import { readStorage, setStorage } from "../config/storageAPI";
 import { getActiveItem, getSyncDailyData } from "../config/data/data";
-import AppTask from "../components/AppTask";
 import SK from "../config/data/storageKeys";
 import SelectPomo from "./SelectPomo";
 import { ThemeContext } from "../../context-store/context";
 import TaskDialog from "../components/TaskDialog";
+import TaskList from "../components/TaskList";
 
 const separatorWidth = 0;
 const itemWidth = screenWidth + separatorWidth;
@@ -39,15 +30,15 @@ export default function Home({
   storedPomoTypes,
   storedIcons,
   resetDay = false,
+  foreground = false,
   isSelectPomoVisible = false,
   setSelectPomoVisible = (visible: boolean) => null,
   isMultipleSelection = false,
   selectedPomosId = [],
   endMultipleSelection = () => null,
 }) {
-  const { theme, language } = useContext(ThemeContext);
+  const { theme } = useContext(ThemeContext);
 
-  const [selectPomoVisible, setSelectPomoVisible] = useState(false);
   const [selectedPomo, setSelectedPomo] = useState(dailyData[0]);
   // Task Variables
   const [taskVisible, setTaskVisible] = useState(false);
@@ -81,28 +72,24 @@ export default function Home({
       var newPomoTypes = dataStored.map(item =>
         item.id == newPomo.id ? newPomo : item
       );
-      setStorage(SK.pomoTypes, newPomoTypes);
+      setStorage(SK.pomoTypes, newPomoTypes).then(() => TasksRefresh());
     });
-    // resyncDailyData();
   }
 
   const handleAddTask = text => {
-    var newTask = {
-      done: false,
-      text,
-      id: getNewId(currentItemViewed.pomoType.tasks),
-    };
-    var newPomo = currentItemViewed.pomoType;
-    newPomo.tasks.push(newTask);
-    var newDailyData = dailyData.map(item =>
-      item.pomoType.id == currentItemViewed.pomoType.id
-        ? { ...item, pomoType: newPomo }
-        : item
-    );
-    modifyAPomoStorage(newPomo);
-
-    setStorage(SK.dailyPomos, newDailyData);
-    setDailyData(newDailyData);
+    readStorage(SK.pomoTypes).then(pomoStored => {
+      var newPomo = pomoStored.find(
+        item => item.id == currentItemViewed.pomoType.id
+      );
+      var newTask = {
+        done: false,
+        text,
+        id: getNewId(newPomo.tasks),
+      };
+      newPomo.tasks.push(newTask);
+      modifyAPomoStorage(newPomo);
+      resyncDailyData();
+    });
     setTaskVisible(false);
   };
   useEffect(() => {
@@ -117,13 +104,17 @@ export default function Home({
   }, [drawerScroll]);
 
   function resyncDailyData() {
-    readStorage(SK.pomoTypes).then(pomoTypesDataStored => {
-      var newDailyData = getSyncDailyData(dailyData, pomoTypesDataStored);
-      setDailyData(newDailyData);
-      setStorage(SK.dailyPomos, newDailyData);
+    readStorage(SK.dailyPomos).then(dailyDataStored => {
+      readStorage(SK.pomoTypes).then(pomoTypesDataStored => {
+        var newDailyData = getSyncDailyData(
+          dailyDataStored,
+          pomoTypesDataStored
+        );
+        setDailyData(newDailyData);
+        setStorage(SK.dailyPomos, newDailyData);
+      });
     });
   }
-
   const [refreshing, setRefreshing] = useState(false);
   function refreshDailyData() {
     // * See "Workers" to make this in background bcz "async" doesn't work
@@ -133,8 +124,11 @@ export default function Home({
     }, 200);
   }
   useEffect(() => {
-    setTimeout(() => resyncDailyData(), 3000);
-  }, []);
+    if (foreground) {
+      resyncDailyData();
+    }
+  }, [foreground]);
+
   useEffect(() => {
     if (isMultipleSelection) {
       console.log("OULA", selectedPomosId);
@@ -238,44 +232,21 @@ export default function Home({
                   backgroundColor:
                     theme == "light"
                       ? item.pomoType.backgroundColor + "28"
-                      : colors(theme).surface(1),
+                      : colors(theme).background,
                 }}
               >
-                <FlatList
+                <TaskList
                   data={item.pomoType.tasks}
-                  keyExtractor={item => item.id}
-                  refreshing={tasksRefreshing}
-                  renderItem={({ item }) => {
-                    return (
-                      <>
-                        {!item.done && (
-                          <AppTask
-                            color={bigItem.pomoType.backgroundColor}
-                            text={item.text}
-                            id={item.id}
-                            handleButton={() => {
-                              item.done = !item.done;
-                              TasksRefresh();
-                              modifyAPomoStorage(bigItem.pomoType);
-                            }}
-                            handleDelete={() => {
-                              bigItem.pomoType.tasks =
-                                bigItem.pomoType.tasks.filter(
-                                  task => task.id != item.id
-                                );
-                              TasksRefresh();
-                              modifyAPomoStorage(bigItem.pomoType);
-                            }}
-                            onChangeText={text => {
-                              item.text = text;
-                              TasksRefresh();
-                              setStorage(SK.dailyPomos, dailyData);
-                            }}
-                          />
-                        )}
-                      </>
-                    );
+                  pomoType={bigItem.pomoType}
+                  modifyAPomoStorage={pomo => {
+                    modifyAPomoStorage(pomo);
                   }}
+                  onChangeText={text => {
+                    item.text = text;
+                    TasksRefresh();
+                    setStorage(SK.dailyPomos, dailyData);
+                  }}
+                  tasksRefreshing={tasksRefreshing}
                 />
                 {bigItem.pomoType.doneTaskNumber > 0 && (
                   <List.Accordion
@@ -295,36 +266,18 @@ export default function Home({
                       fontWeight: theme == "dark" ? "bold" : "normal",
                     }}
                   >
-                    <FlatList
+                    <TaskList
+                      doneList
                       data={item.pomoType.tasks}
-                      keyExtractor={item => item.id}
-                      refreshing={tasksRefreshing}
-                      renderItem={({ item }) => {
-                        return (
-                          <>
-                            {item.done && (
-                              <AppTask
-                                color={bigItem.pomoType.backgroundColor}
-                                text={item.text}
-                                done
-                                handleButton={() => {
-                                  item.done = !item.done;
-                                  TasksRefresh();
-                                  modifyAPomoStorage(bigItem.pomoType);
-                                }}
-                                handleDelete={() => {
-                                  bigItem.pomoType.tasks =
-                                    bigItem.pomoType.tasks.filter(
-                                      task => task.id != item.id
-                                    );
-                                  TasksRefresh();
-                                  modifyAPomoStorage(bigItem.pomoType);
-                                }}
-                              />
-                            )}
-                          </>
-                        );
+                      pomoType={bigItem.pomoType}
+                      modifyAPomoStorage={pomo => {
+                        modifyAPomoStorage(pomo);
                       }}
+                      onChangeText={() => {
+                        TasksRefresh();
+                        setStorage(SK.dailyPomos, dailyData);
+                      }}
+                      tasksRefreshing={tasksRefreshing}
                     />
                   </List.Accordion>
                 )}
@@ -387,7 +340,9 @@ export default function Home({
           />
           <FAB
             style={styles.addTaskButton}
-            onPress={() => setTaskVisible(true)}
+            onPress={() => {
+              setTaskVisible(true);
+            }}
             icon="plus"
             color={colors(theme).secondary}
           />
