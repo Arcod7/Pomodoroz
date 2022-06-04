@@ -2,7 +2,7 @@
 
 import colors from "../colors";
 import { isItTheCurrentPomo, today } from "../date";
-import iconNames from "../iconNames";
+import arrayIconNames from "../iconNames";
 
 type pomoType = {
   id: number;
@@ -61,8 +61,10 @@ const resetDataPomos = [
   },
 ];
 
-const IconNames = [
+const defaultIconNames = [
   "dumbbell",
+  "silverware-fork-knife",
+  "car-side",
   "shower-head",
   "piano",
   "cube-outline",
@@ -96,7 +98,7 @@ const IconNames = [
   "flag-outline",
 ];
 const resetIconsData = new Array();
-IconNames
+defaultIconNames
   // .slice(0, 15)
   .forEach((content, id) =>
     resetIconsData.push({
@@ -107,15 +109,18 @@ IconNames
   );
 
 const createPomoIconSelection = new Array();
-iconNames
+// var iconId = 0;
+arrayIconNames[0].icons
   .sort((a, b) => 0.5 - Math.random())
-  .forEach((content, id) =>
+  .forEach((content, id) => {
+    // console.log("iconId", iconId);
+    // iconId += 1;
     createPomoIconSelection.push({
       id,
       content,
       selected: false,
-    })
-  );
+    });
+  });
 
 const AvailableColors = [
   colors().red,

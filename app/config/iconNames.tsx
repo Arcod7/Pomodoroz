@@ -1,4 +1,4 @@
-const objectIconNames = {
+const MaterialCommunityIconNames = {
   "ab-testing": 983497,
   "abjad-arabic": 987944,
   "abjad-hebrew": 987945,
@@ -5346,5 +5346,44 @@ const objectIconNames = {
   "zodiac-virgo": 985736,
   blank: 63116,
 };
-const arrayIconNames = Object.keys(objectIconNames);
+const iconGroupsNames = [
+  "AntDesign",
+  "Entypo",
+  "EvilIcons",
+  "Feather",
+  "FontAwesome",
+  "FontAwesome5Free",
+  "Fontisto",
+  "Foundation",
+  "Ionicons",
+  "MaterialIcons",
+  "Octicons",
+  "SimpleLineIcons",
+  "Zocial",
+];
+const arrayIconNames = new Array();
+const getIconGroup = async (iconGroup: string) => {
+  const url = `https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/${iconGroup}.json`;
+  try {
+    const response = await fetch(url);
+    // console.log(response);
+    const json = await response.json();
+    if (json) {
+      arrayIconNames.push({
+        group: iconGroup,
+        icons: Object.keys(json),
+      });
+    }
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+iconGroupsNames.forEach(iconGroup => getIconGroup(iconGroup));
+
+arrayIconNames.push({
+  group: "MaterialCommunityIcons",
+  icons: Object.keys(MaterialCommunityIconNames),
+});
+// arrayIconNames.concat(iconsGroupName);
 export default arrayIconNames;
