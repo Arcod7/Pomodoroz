@@ -179,7 +179,6 @@ export default function Home({
         headerHeight={
           isMultipleSelection ? 0 : selectedPomo.active ? 190 : 100 + 85
         }
-        isMultipleSelection={isMultipleSelection}
       />
       <FlatList
         data={dailyData}
