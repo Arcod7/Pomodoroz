@@ -16,7 +16,6 @@ function PomodoroDrawer({
   item,
   onPress,
   onLongPress,
-  onPressIn,
   width = 104,
   active = false,
   viewed = false,
@@ -26,7 +25,6 @@ function PomodoroDrawer({
   item: object;
   onPress: () => void;
   onLongPress: () => void;
-  onPressIn: () => void;
   width: number;
   active: boolean;
   viewed: boolean;
@@ -64,7 +62,6 @@ function PomodoroDrawer({
       ]}
       onPress={onPress}
       onLongPress={onLongPress}
-      onPressIn={onPressIn}
       delayLongPress={200}
     >
       {inSelection && (

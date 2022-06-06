@@ -65,7 +65,8 @@ export default function Home({
   const viewConfigRef = useRef({ viewAreaCoveragePercentThreshold: 50 });
   const flatListRef = useRef(null);
 
-  const scrollTo = index => flatListRef.current.scrollToIndex({ index });
+  const scrollTo = (index: number) =>
+    flatListRef.current.scrollToIndex({ index });
 
   function modifyAPomoStorage(newPomo) {
     readStorage(SK.pomoTypes).then(dataStored => {
@@ -134,6 +135,11 @@ export default function Home({
       setSelectPomoVisible(true);
     }
   }, [isMultipleSelection]);
+
+  const handleLRButton = (index: number) => {
+    scrollTo(index);
+    setTimeout(() => setCurrentItemViewed(dailyData[index]), 1);
+  };
 
   return (
     <Provider>
@@ -319,11 +325,7 @@ export default function Home({
           ]}
         >
           <LeftPomoButton
-            onPress={() => {
-              let newIndex = currentItemViewed.id - 1;
-              setCurrentItemViewed(dailyData[newIndex]);
-              scrollTo(newIndex);
-            }}
+            onPress={() => handleLRButton(currentItemViewed.id - 1)}
             show={dailyData.find(i => i.id === currentItemViewed.id - 1)}
             iconName={
               dailyData.find(i => i.id === currentItemViewed.id - 1)?.pomoType
@@ -345,11 +347,7 @@ export default function Home({
             color={colors(theme).secondary}
           />
           <RightPomoButton
-            onPress={() => {
-              let newIndex = currentItemViewed.id + 1;
-              setCurrentItemViewed(dailyData[newIndex]);
-              scrollTo(newIndex);
-            }}
+            onPress={() => handleLRButton(currentItemViewed.id + 1)}
             show={dailyData.find(i => i.id === currentItemViewed.id + 1)}
             iconName={
               dailyData.find(i => i.id === currentItemViewed.id + 1)?.pomoType

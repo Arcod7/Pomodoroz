@@ -69,6 +69,10 @@ export default function AppTask({
       <TouchableNativeFeedback
         onPress={() => setModifyVisible(true)}
         disabled={visible}
+        background={TouchableNativeFeedback.Ripple(
+          theme == "dark" ? color + "30" : colors().black + "20",
+          false
+        )}
       >
         <View
           style={{
