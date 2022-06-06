@@ -7,9 +7,10 @@ import { date, today } from "../config/date";
 import AppButton from "../components/AppButton";
 import { ThemeContext } from "../../context-store/context";
 import { FAB } from "react-native-paper";
+import { screenWidth } from "../config/utils";
 
 const listItemSeparatorHeight = 10;
-const pomoWidth = 105;
+const pomoWidth = screenWidth / 3 - 10; //105
 const pomoHeight = pomoWidth;
 
 function ListItemSeparator() {
