@@ -133,6 +133,38 @@ export default function ShowDay({
         >
           {version}
         </AppText>
+        <FAB
+          visible={inSelection}
+          small
+          style={{
+            position: "absolute",
+            right: 8,
+            backgroundColor:
+              theme == "light"
+                ? colors(theme).secondaryLight
+                : colors(theme).secondary,
+          }}
+          icon="arrow-left"
+          color={colors(theme).onSecondary}
+          onPress={() => {
+            setInSelection(false);
+            setSelectedPomosId([]);
+          }}
+        />
+        <FAB
+          visible={inSelection}
+          disabled={noItemsSelected}
+          style={{
+            position: "absolute",
+            left: -1,
+            backgroundColor: noItemsSelected
+              ? colors(theme).onSurfaceDisabled
+              : colors(theme).primary,
+          }}
+          icon="pencil"
+          color={colors(theme).onPrimary}
+          onPress={onSubmit}
+        />
       </View>
       <View style={{ flex: 1, paddingHorizontal: 10 }}>
         <FlatList
@@ -196,40 +228,6 @@ export default function ShowDay({
           ItemSeparatorComponent={ListItemSeparator}
           showsVerticalScrollIndicator={false}
           columnWrapperStyle={{ justifyContent: "center" }}
-        />
-        <FAB
-          visible={inSelection}
-          disabled={noItemsSelected}
-          style={{
-            position: "absolute",
-            bottom: 10,
-            right: 10,
-            backgroundColor: noItemsSelected
-              ? colors(theme).onSurfaceDisabled
-              : colors(theme).primary,
-          }}
-          icon="pencil"
-          color={colors(theme).onPrimary}
-          onPress={onSubmit}
-        />
-        <FAB
-          visible={inSelection}
-          small
-          style={{
-            position: "absolute",
-            bottom: 10,
-            left: 10,
-            backgroundColor:
-              theme == "light"
-                ? colors(theme).secondaryLight
-                : colors(theme).secondary,
-          }}
-          icon="arrow-left"
-          color={colors(theme).onSecondary}
-          onPress={() => {
-            setInSelection(false);
-            setSelectedPomosId([]);
-          }}
         />
       </View>
     </View>
