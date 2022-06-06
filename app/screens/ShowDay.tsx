@@ -140,8 +140,8 @@ export default function ShowDay({
           keyExtractor={item => item.id.toString()}
           numColumns={2}
           contentContainerStyle={{
-            // paddingRight: 10,
-            paddingVertical: 10,
+            paddingTop: 10,
+            paddingBottom: 20,
           }}
           ref={drawerFlatListRef}
           getItemLayout={(data, index) => ({
