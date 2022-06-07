@@ -136,11 +136,6 @@ export default function Home({
     }
   }, [isMultipleSelection]);
 
-  const handleLRButton = (index: number) => {
-    scrollTo(index);
-    setTimeout(() => setCurrentItemViewed(dailyData[index]), 1);
-  };
-
   return (
     <Provider>
       <SelectPomo
@@ -325,7 +320,7 @@ export default function Home({
           ]}
         >
           <LeftPomoButton
-            onPress={() => handleLRButton(currentItemViewed.id - 1)}
+            onPress={() => scrollTo(currentItemViewed.id - 1)}
             show={dailyData.find(i => i.id === currentItemViewed.id - 1)}
             iconName={
               dailyData.find(i => i.id === currentItemViewed.id - 1)?.pomoType
@@ -347,7 +342,7 @@ export default function Home({
             color={colors(theme).secondary}
           />
           <RightPomoButton
-            onPress={() => handleLRButton(currentItemViewed.id + 1)}
+            onPress={() => scrollTo(currentItemViewed.id + 1)}
             show={dailyData.find(i => i.id === currentItemViewed.id + 1)}
             iconName={
               dailyData.find(i => i.id === currentItemViewed.id + 1)?.pomoType
