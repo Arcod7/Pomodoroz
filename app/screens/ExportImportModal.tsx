@@ -255,13 +255,12 @@ export default function ExportImportModal({
             renderItem={({ item }) => (
               <PomodoroImport
                 item={item}
-                onPress={
-                  selectedItems.includes(item.id)
-                    ? () =>
-                        setSelectedItems(items =>
-                          items.filter(i => i != item.id)
-                        )
-                    : () => setSelectedItems(items => [...items, item.id])
+                onPress={() =>
+                  setSelectedItems(items =>
+                    items.includes(item.id)
+                      ? items.filter(i => i != item.id)
+                      : [...items, item.id]
+                  )
                 }
                 selected={selectedItems.includes(item.id)}
               />

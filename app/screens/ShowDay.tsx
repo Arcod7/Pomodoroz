@@ -47,9 +47,9 @@ export default function ShowDay({
     }
   }, [drawerFlatListRef.current, currentItemId]);
   const selectItem = id =>
-    selectedPomosId.includes(id)
-      ? setSelectedPomosId(items => items.filter(i => i != id))
-      : setSelectedPomosId(items => [...items, id]);
+    setSelectedPomosId(items =>
+      items.includes(id) ? items.filter(i => i != id) : [...items, id]
+    );
   const onItemPress = (id: number) => {
     if (inSelection) {
       selectItem(id);
@@ -152,8 +152,7 @@ export default function ShowDay({
           }}
         />
         <FAB
-          visible={inSelection}
-          disabled={noItemsSelected}
+          visible={inSelection && !noItemsSelected}
           style={{
             position: "absolute",
             left: -1,
