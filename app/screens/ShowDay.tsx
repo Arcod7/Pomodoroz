@@ -225,7 +225,6 @@ export default function ShowDay({
             </>
           )}
           ItemSeparatorComponent={ListItemSeparator}
-          showsVerticalScrollIndicator={false}
           columnWrapperStyle={{ justifyContent: "center" }}
         />
       </View>
