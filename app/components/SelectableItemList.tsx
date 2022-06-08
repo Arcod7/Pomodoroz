@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   StyleSheet,
   View,
@@ -9,6 +9,7 @@ import {
 import { TextInput } from "react-native-paper";
 import { ThemeContext } from "../../context-store/context";
 import colors from "../config/colors";
+import { screenWidth } from "../config/utils";
 import Icon from "./Icon";
 
 export default function SelectableItemList({
@@ -51,9 +52,12 @@ export default function SelectableItemList({
   }
   const handleSearch = text => {
     const formattedQuery = text.toLowerCase();
-    const filteredData = data.filter(item =>
-      item.content.includes(formattedQuery)
-    );
+    const filteredData = data
+      .filter(item => item.content.includes(formattedQuery))
+      .map(item =>
+        item.id == selectedItem.id ? { ...item, selected: true } : item
+      );
+
     setDataToRender(filteredData);
     setQuery(text);
   };
@@ -71,6 +75,9 @@ export default function SelectableItemList({
     }
   }, [data]);
 
+  const flatListRef = useRef(null);
+  const scrollTo = (index: number) =>
+    flatListRef.current.scrollToIndex({ index });
   return (
     <View style={styles.container}>
       {iconSelection && (
@@ -80,7 +87,7 @@ export default function SelectableItemList({
           placeholder={
             language == "french" ? "Nom de l'icône..." : "Icon name..."
           }
-          value={query}
+          defaultValue={query}
           onChangeText={text => handleSearch(text)}
           selectionColor={colors(theme).secondaryLight}
           outlineColor={colors().transp}
@@ -92,7 +99,7 @@ export default function SelectableItemList({
               marginBottom: 5,
               paddingLeft: 15,
               fontSize: 20,
-              backgroundColor: colors(theme).surface(4),
+              backgroundColor: colors(theme).surface(2),
             },
           ]}
           theme={{
@@ -107,7 +114,7 @@ export default function SelectableItemList({
                 <Icon
                   name="image-search-outline"
                   size={50}
-                  color={colors(theme).onSurfaceMediumEmphasis}
+                  color={colors(theme).onSurfaceHighEmphasis}
                 />
               )}
               style={{
@@ -115,6 +122,42 @@ export default function SelectableItemList({
                 height: 60,
                 width: 60,
                 borderRadius: 20,
+              }}
+            />
+          }
+          right={
+            <TextInput.Icon
+              name={() => (
+                <Icon
+                  name={selectedItem?.content}
+                  size={50}
+                  color={
+                    theme == "light"
+                      ? colors(theme).onSurfaceHighEmphasis
+                      : selectedColor
+                  }
+                  backgroundColor={
+                    theme == "light" ? selectedColor : colors(theme).surface(6)
+                  }
+                  style={[
+                    { borderRadius: 15 },
+                    theme == "dark" && {
+                      borderWidth: 2,
+                      borderColor: selectedColor,
+                      backgroundColor: colors(theme).surface(6),
+                    },
+                  ]}
+                />
+              )}
+              style={{
+                marginRight: 15,
+                height: 60,
+                width: 60,
+              }}
+              onPress={() => {
+                if (!!!query) {
+                  scrollTo(Math.floor(selectedItem.id / 5));
+                }
               }}
             />
           }
@@ -207,6 +250,12 @@ export default function SelectableItemList({
         }
         horizontal={isColors}
         showsHorizontalScrollIndicator={!isColors}
+        ref={flatListRef}
+        getItemLayout={(data, index) => ({
+          length: screenWidth * 0.18,
+          offset: (screenWidth * 0.18 + 3) * index - 100,
+          index,
+        })}
         onEndReached={() => {
           if (iconSelection && !!!query) {
             setRenderingNewData(true);
@@ -215,6 +264,7 @@ export default function SelectableItemList({
               data.slice(0, dataToRender.length + newItemsNumber)
             );
             setTimeout(() => setRenderingNewData(false), 10);
+            selectItem(selectedItem);
           }
         }}
         onEndReachedThreshold={0.5}
