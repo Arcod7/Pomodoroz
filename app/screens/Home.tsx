@@ -39,6 +39,9 @@ export default function Home({
 }) {
   const { theme } = useContext(ThemeContext);
 
+  const leftPomoId = currentItemViewed.id - 1;
+  const rightPomoId = currentItemViewed.id + 1;
+
   const [selectedPomo, setSelectedPomo] = useState(dailyData[0]);
   // Task Variables
   const [taskVisible, setTaskVisible] = useState(false);
@@ -320,39 +323,35 @@ export default function Home({
           ]}
         >
           <LeftPomoButton
-            onPress={() => scrollTo(currentItemViewed.id - 1)}
-            show={dailyData.find(i => i.id === currentItemViewed.id - 1)}
+            onPress={() => scrollTo(leftPomoId)}
+            show={dailyData.find(i => i.id === leftPomoId)}
             iconName={
-              dailyData.find(i => i.id === currentItemViewed.id - 1)?.pomoType
-                .iconName
+              dailyData.find(i => i.id === leftPomoId)?.pomoType.iconName
             }
             color={
               theme == "light"
                 ? colors().darkGrey
-                : dailyData.find(i => i.id === currentItemViewed.id - 1)
-                    ?.pomoType.backgroundColor + "B0"
+                : dailyData.find(i => i.id === leftPomoId)?.pomoType
+                    .backgroundColor + "B0"
             }
           />
           <FAB
             style={styles.addTaskButton}
-            onPress={() => {
-              setTaskVisible(true);
-            }}
+            onPress={() => setTaskVisible(true)}
             icon="plus"
             color={colors(theme).secondary}
           />
           <RightPomoButton
-            onPress={() => scrollTo(currentItemViewed.id + 1)}
-            show={dailyData.find(i => i.id === currentItemViewed.id + 1)}
+            onPress={() => scrollTo(rightPomoId)}
+            show={dailyData.find(i => i.id === rightPomoId)}
             iconName={
-              dailyData.find(i => i.id === currentItemViewed.id + 1)?.pomoType
-                .iconName
+              dailyData.find(i => i.id === rightPomoId)?.pomoType.iconName
             }
             color={
               theme == "light"
                 ? colors().darkGrey
-                : dailyData.find(i => i.id === currentItemViewed.id + 1)
-                    ?.pomoType.backgroundColor + "B0"
+                : dailyData.find(i => i.id === rightPomoId)?.pomoType
+                    .backgroundColor + "B0"
             }
           />
         </View>
