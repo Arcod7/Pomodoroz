@@ -56,7 +56,7 @@ export default function AddIcon({
               width: "18%",
               aspectRatio: 1 / 1,
             }}
-            initialSelectedItem={selectedIconInSelection}
+            selectedItem={selectedIconInSelection}
           />
         </View>
       </ModalContainer>

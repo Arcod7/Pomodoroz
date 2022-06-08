@@ -21,8 +21,8 @@ export default function SelectableItemList({
   handleDelete = () => null,
   deletableItems = false,
   setState = () => null,
+  selectedItem = { id: 0, content: "dumbell", selected: false },
   selectedColor = colors().secondaryLight,
-  initialSelectedItem = { id: 0, content: "dumbell", selected: false },
 }) {
   const { theme, language } = useContext(ThemeContext);
   let initialTotalItems = 300;
@@ -58,7 +58,7 @@ export default function SelectableItemList({
     setQuery(text);
   };
   useEffect(() => {
-    setTimeout(() => selectItem(initialSelectedItem), 10);
+    setTimeout(() => selectItem(selectedItem), 10);
     if (iconSelection) {
       setRenderingNewData(true);
       setTimeout(() => setRenderingNewData(false), 2000);

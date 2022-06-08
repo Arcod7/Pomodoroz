@@ -216,7 +216,7 @@ export default function CreateOrEditPomo({
                 width: 30,
                 height: 30,
               }}
-              initialSelectedItem={selectedColor}
+              selectedItem={selectedColor}
             />
           </View>
 
@@ -253,7 +253,7 @@ export default function CreateOrEditPomo({
                 width: "18%",
                 aspectRatio: 1 / 1,
               }}
-              initialSelectedItem={selectedIcon}
+              selectedItem={selectedIcon}
               deletableItems
               handleDelete={(id, selected) => handleDeleteIcon(id, selected)}
             />
