@@ -5,13 +5,13 @@
     },
     "name": "Pomodoroz",
     "slug": "Pomodoroz",
-    "version": "4.4.0",
+    "version": "4.5.0",
     "orientation": "portrait",
     "icon": "./app/assets/icon.png",
     "splash": {
       "image": "./app/assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F0BF52"
+      "backgroundColor": "#FFB555"
     },
     "updates": {
       "fallbackToCacheTimeout": 0
