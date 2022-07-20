@@ -27,7 +27,7 @@ import DayProgressionBar from "../components/DayProgressionBar";
 import ExportImportModal from "./ExportImportModal";
 import Screen from "../components/Screen";
 import { ThemeContext } from "../../context-store/context";
-// import { Restart } from "fiction-expo-restart";
+import { Restart } from "fiction-expo-restart";
 import Hour from "../components/Hour";
 
 //? https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/MaterialCommunityIcons.json
@@ -108,31 +108,32 @@ export default function Navigator({
       appState.current.match(/inactive|background/) &&
       nextAppState === "active"
     ) {
-      readStorage(SK.dailyPomos).then(dataStored => {
-        // setDailyData(dataStored);
-        // setTimeout(() => setDailyData(dataStored), 5000);
-        dataStored.forEach((element, index) => {
-          if (!deepEqual(element, dailyData[index])) {
-            console.log("AAAAAAAAAAAAAAAAAAAA");
-            console.log(
-              element.hour,
-              element.pomoTypeId,
-              element.pomoType.iconName
-            );
-            console.log(
-              "dailyData :",
-              dailyData[index].hour,
-              dailyData[index].pomoTypeId,
-              dailyData[index].pomoType.iconName
-            );
+      Restart();
+      // readStorage(SK.dailyPomos).then(dataStored => {
+      //   // setDailyData(dataStored);
+      //   // setTimeout(() => setDailyData(dataStored), 5000);
+      //   dataStored.forEach((element, index) => {
+      //     if (!deepEqual(element, dailyData[index])) {
+      //       console.log("AAAAAAAAAAAAAAAAAAAA");
+      //       console.log(
+      //         element.hour,
+      //         element.pomoTypeId,
+      //         element.pomoType.iconName
+      //       );
+      //       console.log(
+      //         "dailyData :",
+      //         dailyData[index].hour,
+      //         dailyData[index].pomoTypeId,
+      //         dailyData[index].pomoType.iconName
+      //       );
 
-            // setTimeout(() => Restart(), 1000);
-          }
-        });
-      });
+      //       setTimeout(() => Restart(), 1000);
+      //     }
+      //   });
+      // });
       whatIsTheCurrentPomo();
       setForeground(true);
-      // console.log("App has come to the foreground!");
+      console.log("App has come to the foreground!");
     }
     if (
       // appState.current.match(/inactive|background/) &&
