@@ -27,7 +27,7 @@ import DayProgressionBar from "../components/DayProgressionBar";
 import ExportImportModal from "./ExportImportModal";
 import Screen from "../components/Screen";
 import { ThemeContext } from "../../context-store/context";
-import { Restart } from "fiction-expo-restart";
+// import { Restart } from "fiction-expo-restart";
 import Hour from "../components/Hour";
 
 //? https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/MaterialCommunityIcons.json
@@ -108,7 +108,7 @@ export default function Navigator({
       appState.current.match(/inactive|background/) &&
       nextAppState === "active"
     ) {
-      Restart();
+      // Restart();
       // readStorage(SK.dailyPomos).then(dataStored => {
       //   // setDailyData(dataStored);
       //   // setTimeout(() => setDailyData(dataStored), 5000);
