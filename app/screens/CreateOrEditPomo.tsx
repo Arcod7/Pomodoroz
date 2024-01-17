@@ -3,7 +3,6 @@ import { View, StyleSheet, Keyboard } from "react-native";
 import Modal from "react-native-modal";
 import { FAB, TextInput } from "react-native-paper";
 import AppText from "../components/AppText";
-import Icon from "../components/Icon";
 import ModalContainer from "../components/ModalContainer";
 import SelectableItemList from "../components/SelectableItemList";
 import colors from "../config/colors";
@@ -77,7 +76,6 @@ export default function CreateOrEditPomo({
       style={{ margin: 0 }}
       animationIn="slideInRight"
       animationOut="slideOutRight"
-      onRequestClose={closeModal}
     >
       <AddIcon
         isVisible={addIconVisible}
@@ -106,6 +104,8 @@ export default function CreateOrEditPomo({
             : "Create"
         }
         onDonePress={onCreateOrEdit}
+        doneButtonSecondary={false}
+        doneButtonDisabled={false}
       >
         <View style={styles.containerCreatePomo}>
           <TextInput
@@ -115,7 +115,7 @@ export default function CreateOrEditPomo({
             }
             mode="outlined"
             defaultValue={pomoName}
-            onChangeText={text => setPomoName(text)}
+            onChangeText={(text) => setPomoName(text)}
             selectionColor={
               theme == "light"
                 ? colors(theme).secondaryLight
@@ -127,7 +127,7 @@ export default function CreateOrEditPomo({
                 ? colors(theme).onSurfaceMediumEmphasis
                 : selectedColor.content
             }
-            autoComplete={false}
+            // autoComplete={false}
             style={[
               styles.containerSelect,
               {
@@ -136,8 +136,8 @@ export default function CreateOrEditPomo({
                 fontWeight: "bold",
                 backgroundColor:
                   theme == "light"
-                    ? pSBC(0.4, selectedColor.content)
-                    : colors(theme).surface(1),
+                    ? pSBC(0.4, selectedColor.content)!
+                    : colors(theme).surface(1)!,
               },
             ]}
             theme={{
@@ -151,26 +151,17 @@ export default function CreateOrEditPomo({
             }}
             left={
               <TextInput.Icon
-                name={() => (
-                  <Icon
-                    name={selectedIcon.content}
-                    size={60}
-                    style={[
-                      theme == "light" && {
-                        backgroundColor: selectedColor.content,
-                        borderRadius: 3,
-                      },
-                    ]}
-                    color={
-                      theme == "light"
-                        ? colors().onSurfaceHighEmphasis
-                        : selectedColor.content
-                    }
-                  />
-                )}
+                icon={selectedIcon.content}
+                size={40}
+                color={
+                  theme == "light"
+                    ? colors().onSurfaceHighEmphasis
+                    : selectedColor.content
+                }
                 style={[
                   {
-                    marginRight: 90,
+                    marginLeft: 25,
+                    marginTop: 25,
                     height: 60,
                     width: 60,
                     borderRadius: 15,
@@ -178,7 +169,7 @@ export default function CreateOrEditPomo({
                   theme == "dark" && {
                     borderWidth: 2.5,
                     borderColor: selectedColor.content,
-                    backgroundColor: colors(theme).surface(6),
+                    backgroundColor: colors(theme).surface(6)!,
                   },
                 ]}
               />
@@ -192,7 +183,7 @@ export default function CreateOrEditPomo({
               {
                 borderColor:
                   theme == "light" ? colors().softGrey : colors().transp,
-                backgroundColor: colors(theme).surface(1),
+                backgroundColor: colors(theme).surface(1)!,
               },
             ]}
           >
@@ -227,7 +218,7 @@ export default function CreateOrEditPomo({
               {
                 borderColor:
                   theme == "light" ? colors().softGrey : colors().transp,
-                backgroundColor: colors(theme).surface(1),
+                backgroundColor: colors(theme).surface(1)!,
               },
             ]}
           >
@@ -274,7 +265,6 @@ export default function CreateOrEditPomo({
                   setTimeout(() => setElevationFAB(6), 200);
                 }}
                 icon={"plus"}
-                small
               />
             )}
           </View>

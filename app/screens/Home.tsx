@@ -11,7 +11,12 @@ import AppPicker from "../components/AppPicker";
 import { LeftPomoButton, RightPomoButton } from "../components/LRPomoButton";
 import { FAB, Portal, Provider, List, Divider } from "react-native-paper";
 import { readStorage, setStorage } from "../config/storageAPI";
-import { getActiveItem, getSyncDailyData } from "../config/data/data";
+import {
+  getActiveItem,
+  getSyncDailyData,
+  pomoType,
+  singlePomoData,
+} from "../config/data/data";
 import SK from "../config/data/storageKeys";
 import SelectPomo from "./SelectPomo";
 import { ThemeContext } from "../../context-store/context";
@@ -71,19 +76,19 @@ export default function Home({
   const scrollTo = (index: number) =>
     flatListRef.current.scrollToIndex({ index });
 
-  function modifyAPomoStorage(newPomo) {
-    readStorage(SK.pomoTypes).then(dataStored => {
-      var newPomoTypes = dataStored.map(item =>
+  function modifyAPomoStorage(newPomo: singlePomoData) {
+    readStorage(SK.pomoTypes).then((dataStored) => {
+      var newPomoTypes = dataStored.map((item: singlePomoData) =>
         item.id == newPomo.id ? newPomo : item
       );
       setStorage(SK.pomoTypes, newPomoTypes).then(() => TasksRefresh());
     });
   }
 
-  const handleAddTask = text => {
-    readStorage(SK.pomoTypes).then(pomoStored => {
+  const handleAddTask = (text: string) => {
+    readStorage(SK.pomoTypes).then((pomoStored) => {
       var newPomo = pomoStored.find(
-        item => item.id == currentItemViewed.pomoType.id
+        (item: singlePomoData) => item.id == currentItemViewed.pomoType.id
       );
       var newTask = {
         done: false,
@@ -108,8 +113,8 @@ export default function Home({
   }, [drawerScroll]);
 
   function resyncDailyData() {
-    readStorage(SK.dailyPomos).then(dailyDataStored => {
-      readStorage(SK.pomoTypes).then(pomoTypesDataStored => {
+    readStorage(SK.dailyPomos).then((dailyDataStored) => {
+      readStorage(SK.pomoTypes).then((pomoTypesDataStored) => {
         var newDailyData = getSyncDailyData(
           dailyDataStored,
           pomoTypesDataStored
@@ -150,10 +155,10 @@ export default function Home({
         storedPomoTypes={storedPomoTypes}
         storedIcons={storedIcons}
         resyncDailyData={resyncDailyData}
-        onSelectedPomo={newPomoType => {
+        onSelectedPomo={(newPomoType: pomoType) => {
           if (isMultipleSelection) {
-            readStorage(SK.dailyPomos).then(dailyDataStored => {
-              dailyDataStored = dailyDataStored.map(item =>
+            readStorage(SK.dailyPomos).then((dailyDataStored) => {
+              dailyDataStored = dailyDataStored.map((item: singlePomoData) =>
                 selectedPomosId.includes(item.id)
                   ? {
                       ...item,
@@ -172,7 +177,7 @@ export default function Home({
             newPomo.pomoType = newPomoType;
             newPomo.pomoTypeId = newPomoType.id;
             setCurrentItemViewed(newPomo);
-            readStorage(SK.dailyPomos).then(dailyDataStored => {
+            readStorage(SK.dailyPomos).then((dailyDataStored) => {
               dailyDataStored[newPomo.id] = newPomo;
               setStorage(SK.dailyPomos, dailyDataStored).then(() =>
                 resyncDailyData()
@@ -186,7 +191,7 @@ export default function Home({
       />
       <FlatList
         data={dailyData}
-        keyExtractor={item => item.id}
+        keyExtractor={(item) => item.id}
         horizontal
         snapToInterval={itemWidth} //? (2 * itemWidth) / 3 normalement "itemwidth" suffit mais là yavait un bug
         decelerationRate="normal"
@@ -203,7 +208,7 @@ export default function Home({
         renderItem={({ item }) => {
           const bigItem = item;
           item.pomoType.doneTaskNumber = item.pomoType.tasks.filter(
-            item => item.done
+            (item) => item.done
           ).length;
           return (
             <View
@@ -216,7 +221,7 @@ export default function Home({
               {/*//* Pomo header */}
               <View style={{ padding: 10 }}>
                 <AppPicker
-                  onPress={pomo => {
+                  onPress={(pomo: singlePomoData) => {
                     setSelectPomoVisible(true), setSelectedPomo(pomo);
                   }}
                   pomo={item}
@@ -240,10 +245,10 @@ export default function Home({
                 <TaskList
                   data={item.pomoType.tasks}
                   pomoType={bigItem.pomoType}
-                  modifyAPomoStorage={pomo => {
+                  modifyAPomoStorage={(pomo: singlePomoData) => {
                     modifyAPomoStorage(pomo);
                   }}
-                  onChangeText={text => {
+                  onChangeText={(text) => {
                     item.text = text;
                     TasksRefresh();
                     setStorage(SK.dailyPomos, dailyData);
@@ -257,7 +262,7 @@ export default function Home({
                       backgroundColor:
                         theme == "light"
                           ? bigItem.pomoType.backgroundColor + "90"
-                          : colors(theme).surface(3),
+                          : colors(theme).surface(3)!,
                     }}
                     titleStyle={{
                       color:
@@ -272,7 +277,7 @@ export default function Home({
                       doneList
                       data={item.pomoType.tasks}
                       pomoType={bigItem.pomoType}
-                      modifyAPomoStorage={pomo => {
+                      modifyAPomoStorage={(pomo: singlePomoData) => {
                         modifyAPomoStorage(pomo);
                       }}
                       onChangeText={() => {
@@ -317,22 +322,23 @@ export default function Home({
               backgroundColor:
                 theme == "light"
                   ? colors(theme).primary
-                  : colors(theme).surface(8),
+                  : colors(theme).surface(8)!,
               elevation: 8,
             },
           ]}
         >
           <LeftPomoButton
             onPress={() => scrollTo(leftPomoId)}
-            show={dailyData.find(i => i.id === leftPomoId)}
+            show={dailyData.find((i: singlePomoData) => i.id === leftPomoId)}
             iconName={
-              dailyData.find(i => i.id === leftPomoId)?.pomoType.iconName
+              dailyData.find((i: singlePomoData) => i.id === leftPomoId)
+                ?.pomoType.iconName
             }
             color={
               theme == "light"
                 ? colors().darkGrey
-                : dailyData.find(i => i.id === leftPomoId)?.pomoType
-                    .backgroundColor + "B0"
+                : dailyData.find((i: singlePomoData) => i.id === leftPomoId)
+                    ?.pomoType.backgroundColor + "B0"
             }
           />
           <FAB
@@ -343,15 +349,16 @@ export default function Home({
           />
           <RightPomoButton
             onPress={() => scrollTo(rightPomoId)}
-            show={dailyData.find(i => i.id === rightPomoId)}
+            show={dailyData.find((i: singlePomoData) => i.id === rightPomoId)}
             iconName={
-              dailyData.find(i => i.id === rightPomoId)?.pomoType.iconName
+              dailyData.find((i: singlePomoData) => i.id === rightPomoId)
+                ?.pomoType.iconName
             }
             color={
               theme == "light"
                 ? colors().darkGrey
-                : dailyData.find(i => i.id === rightPomoId)?.pomoType
-                    .backgroundColor + "B0"
+                : dailyData.find((i: singlePomoData) => i.id === rightPomoId)
+                    ?.pomoType.backgroundColor + "B0"
             }
           />
         </View>
@@ -361,6 +368,7 @@ export default function Home({
           visible={taskVisible}
           close={() => setTaskVisible(false)}
           handleAction={handleAddTask}
+          editedText=""
         />
       </Portal>
     </Provider>

@@ -1,6 +1,7 @@
 import React from "react";
 import { FlatList, View } from "react-native";
 import AppTask from "./AppTask";
+import { pomoType } from "../config/data/data";
 
 function TaskList({
   data,
@@ -9,6 +10,13 @@ function TaskList({
   tasksRefreshing,
   modifyAPomoStorage,
   onChangeText,
+} : {
+  data: any;
+  pomoType: pomoType;
+  doneList?: boolean;
+  tasksRefreshing: boolean;
+  modifyAPomoStorage: (pomoType: any) => void;
+  onChangeText: () => void;
 }) {
   return (
     <FlatList

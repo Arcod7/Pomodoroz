@@ -21,7 +21,7 @@ import Home from "./Home";
 import AppButton from "../components/AppButton";
 import Drawer from "react-native-drawer";
 import GestureRecognizer from "react-native-swipe-gestures";
-import { deepEqual, deeplyClone } from "../config/utils";
+import { deeplyClone } from "../config/utils";
 import PomoHour from "../components/PomoHour";
 import DayProgressionBar from "../components/DayProgressionBar";
 import ExportImportModal from "./ExportImportModal";
@@ -69,8 +69,8 @@ export default function Navigator({
   const [compteur, setCompteur] = useState(5);
 
   function whatIsTheCurrentPomo() {
-    readStorage(SK.dailyPomos).then(dataStored => {
-      let newData = dataStored.map(item =>
+    readStorage(SK.dailyPomos).then((dataStored) => {
+      let newData = dataStored.map((item) =>
         isItTheCurrentPomo(item.hour)
           ? { ...item, active: true }
           : { ...item, active: false }
@@ -103,40 +103,16 @@ export default function Navigator({
 
   const [foreground, setForeground] = useState(false);
   const appState = useRef(AppState.currentState);
-  const _handleAppStateChange = nextAppState => {
+  const _handleAppStateChange = (nextAppState) => {
     if (
       appState.current.match(/inactive|background/) &&
       nextAppState === "active"
     ) {
-      // Restart();
-      // readStorage(SK.dailyPomos).then(dataStored => {
-      //   // setDailyData(dataStored);
-      //   // setTimeout(() => setDailyData(dataStored), 5000);
-      //   dataStored.forEach((element, index) => {
-      //     if (!deepEqual(element, dailyData[index])) {
-      //       console.log("AAAAAAAAAAAAAAAAAAAA");
-      //       console.log(
-      //         element.hour,
-      //         element.pomoTypeId,
-      //         element.pomoType.iconName
-      //       );
-      //       console.log(
-      //         "dailyData :",
-      //         dailyData[index].hour,
-      //         dailyData[index].pomoTypeId,
-      //         dailyData[index].pomoType.iconName
-      //       );
-
-      //       setTimeout(() => Restart(), 1000);
-      //     }
-      //   });
-      // });
       whatIsTheCurrentPomo();
       setForeground(true);
       console.log("App has come to the foreground!");
     }
     if (
-      // appState.current.match(/inactive|background/) &&
       nextAppState === "background"
     ) {
       setForeground(false);
@@ -144,10 +120,8 @@ export default function Navigator({
     appState.current = nextAppState;
   };
   useEffect(() => {
-    AppState.addEventListener("change", _handleAppStateChange);
-    return () => {
-      AppState.removeEventListener("change", _handleAppStateChange);
-    };
+    const subs = AppState.addEventListener("change", _handleAppStateChange);
+    return subs.remove();
   }, []);
 
   useEffect(() => {
@@ -156,7 +130,7 @@ export default function Navigator({
 
   useEffect(() => {
     const backAction = () => {
-      if (drawerRef.current._open) {
+      if (drawerRef.current?._open) {
         drawerRef.current.close();
       } else {
         BackHandler.exitApp();
@@ -174,7 +148,7 @@ export default function Navigator({
 
   const [preciseScroll, setPreciseScroll] = useState(false);
   useEffect(() => {
-    readStorage(SK.preciseScroll).then(dataStored => {
+    readStorage(SK.preciseScroll).then((dataStored) => {
       if (dataStored) {
         setPreciseScroll(dataStored);
       }
@@ -183,7 +157,7 @@ export default function Navigator({
 
   const [dayProgressionVisible, setDayProgressionVisible] = useState(true);
   useEffect(() => {
-    readStorage(SK.dayProgressionVisible).then(dataStored => {
+    readStorage(SK.dayProgressionVisible).then((dataStored) => {
       if (!dataStored) {
         setDayProgressionVisible(dataStored);
       }
@@ -204,7 +178,7 @@ export default function Navigator({
 
   useEffect(() => {
     const interval = setInterval(() => {
-      readStorage(SK.dailyPomos).then(dataStored => {
+      readStorage(SK.dailyPomos).then((dataStored) => {
         const newBarWidth = getWidthFromHours(
           renderLeftHour(getActiveItem(dataStored).hour)
         );
@@ -221,7 +195,7 @@ export default function Navigator({
     console.log(compteur);
     const money = compteur == Infinity ? 69 : compteur;
     const url = paypalUrl + money.toString();
-    Linking.canOpenURL(url).then(supported => {
+    Linking.canOpenURL(url).then((supported) => {
       if (supported) {
         Linking.openURL(url);
       } else {
@@ -245,7 +219,7 @@ export default function Navigator({
             <ShowDay
               version={version}
               dailyData={dailyData}
-              onPomoDrawerPress={id => {
+              onPomoDrawerPress={(id) => {
                 setScrollId(id);
                 setDrawerScroll(true);
                 setTimeout(() => setDrawerScroll(false), 20);
@@ -282,7 +256,7 @@ export default function Navigator({
             },
           }}
           tweenDuration={220}
-          tweenHandler={percent => ({
+          tweenHandler={(percent) => ({
             mainOverlay: { opacity: percent * 0.6 },
           })}
           tweenEasing="easeOutQuad"
@@ -296,7 +270,7 @@ export default function Navigator({
                 alignItems: "center",
                 paddingHorizontal: 5,
                 height: 60,
-                backgroundColor: colors(theme).surface(4),
+                backgroundColor: colors(theme).surface(4)!,
                 elevation: 4,
               }}
             >
@@ -332,7 +306,7 @@ export default function Navigator({
                 }
               >
                 <Menu.Item
-                  icon={
+                  leadingIcon={
                     theme === "light"
                       ? require("../assets/Icons/lightTheme.png")
                       : require("../assets/Icons/darkTheme.png")
@@ -350,7 +324,7 @@ export default function Navigator({
                 />
 
                 <Menu.Item
-                  icon="restart"
+                  leadingIcon="restart"
                   title={
                     language == "french" ? "Vider la journée" : "Clear Day"
                   }
@@ -381,19 +355,21 @@ export default function Navigator({
                   }}
                 />
                 <Menu.Item
-                  icon="export"
+                  leadingIcon="export"
                   onPress={() => setExportImportVisible(true)}
                   title={
                     language == "french" ? "Exporter/Importer" : "Export/Import"
                   }
                 />
                 <Menu.Item
-                  icon="account-voice"
+                  leadingIcon="account-voice"
                   onPress={handleLanguageChange}
                   title={language == "french" ? "Français" : "English"}
                 />
                 <Menu.Item
-                  icon={preciseScroll ? "speedometer-slow" : "speedometer"}
+                  leadingIcon={
+                    preciseScroll ? "speedometer-slow" : "speedometer"
+                  }
                   onPress={() => {
                     setStorage(SK.preciseScroll, !preciseScroll).then(() =>
                       setPreciseScroll(!preciseScroll)
@@ -404,7 +380,7 @@ export default function Navigator({
                   }
                 />
                 <Menu.Item
-                  icon={
+                  leadingIcon={
                     dayProgressionVisible ? "progress-check" : "progress-close"
                   }
                   onPress={() => {
@@ -422,7 +398,7 @@ export default function Navigator({
                   }
                 />
                 <Menu.Item
-                  icon="delete"
+                  leadingIcon="delete"
                   title={
                     language == "french" ? "Effacer les Pomos" : "Reset Pomos"
                   }
@@ -461,7 +437,7 @@ export default function Navigator({
                 />
                 <Divider />
                 <Menu.Item
-                  icon="piggy-bank"
+                  leadingIcon="piggy-bank"
                   onPress={() => {
                     setCompteur(compteur ** 2);
                     Alert.alert("Tu me dois " + compteur + "€.", "", [
@@ -481,7 +457,9 @@ export default function Navigator({
           <Home
             preciseScroll={preciseScroll}
             data={{ dailyData, setDailyData }}
-            initialItemIndex={dailyData.findIndex(i => i.id == initialItem.id)}
+            initialItemIndex={dailyData.findIndex(
+              (i) => i.id == initialItem.id
+            )}
             currentItemState={{ currentItemViewed, setCurrentItemViewed }}
             drawerScrollId={scrollId}
             drawerScroll={drawerScroll}
@@ -491,13 +469,17 @@ export default function Navigator({
             resetDay={resetDay}
             foreground={foreground}
             isSelectPomoVisible={isSelectPomoVisible}
-            setSelectPomoVisible={isVisible => setSelectPomoVisible(isVisible)}
+            setSelectPomoVisible={(isVisible) => {
+              setSelectPomoVisible(isVisible);
+              return null;
+            }}
             isMultipleSelection={isMultipleSelection}
             endMultipleSelection={() => {
               setSelectPomoVisible(false);
               setInSelection(false);
               setMultipleSelection(false);
               setSelectedPomosId([]);
+              return null;
             }}
             selectedPomosId={selectedPomosId}
           />

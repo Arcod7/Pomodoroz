@@ -7,7 +7,7 @@ import { ThemeContext } from "../../context-store/context";
 import ModalContainer from "../components/ModalContainer";
 import { PomodoroModal } from "../components/PomodoroItem";
 import colors from "../config/colors";
-import { createPomoDataColors } from "../config/data/data";
+import { createPomoDataColors, pomoType } from "../config/data/data";
 import SK from "../config/data/storageKeys";
 import { readStorage, setStorage } from "../config/storageAPI";
 import { getNewId, getRandomInt, screenWidth } from "../config/utils";
@@ -29,7 +29,7 @@ export default function SelectPomo({
   storedPomoTypes: [];
   storedIcons: [];
   resyncDailyData: () => void;
-  onSelectedPomo: (newPomoType: object) => void;
+  onSelectedPomo: (newPomoType: pomoType) => void;
   headerHeight: number;
 }) {
   const { theme, language } = useContext(ThemeContext);
@@ -148,7 +148,6 @@ export default function SelectPomo({
       isVisible={isVisible}
       animationOutTiming={500}
       backdropOpacity={0.6}
-      onRequestClose={closeSelectPomo}
       style={{ margin: 0 }}
       useNativeDriverForBackdrop
       onSwipeComplete={closeSelectPomo}
@@ -243,6 +242,7 @@ export default function SelectPomo({
             }
           }}
           doneButtonSecondary
+          doneButtonDisabled={false}
         >
           <View style={{ flex: 1, paddingHorizontal: 5 }}>
             <AutoDragSortableView

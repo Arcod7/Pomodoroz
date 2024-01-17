@@ -51,11 +51,11 @@ export default function ModalContainer({
 }) {
   const { theme } = useContext(ThemeContext);
   return (
-    <Screen onLayout={() => null}>
+    <Screen onLayout={() => null} inPause={false} >
       <View
         style={{
           flex: 1,
-          backgroundColor: colors(theme).surface(10),
+          backgroundColor: colors(theme).surface(10)!,
           elevation: 10,
         }}
       >

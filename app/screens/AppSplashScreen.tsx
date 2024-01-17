@@ -12,6 +12,7 @@ import { readStorage, setStorage } from "../config/storageAPI";
 import SK from "../config/data/storageKeys";
 import { deeplyClone } from "../config/utils";
 import {
+  dayDataPomos,
   getSyncDailyData,
   resetDayDataPomos,
   resetIconsData,

@@ -13,14 +13,16 @@ type pomoType = {
   doneTaskNumber: number;
 };
 type resetPomoTypes = [pomoType];
+type singlePomoData = {
+  id: number;
+  hour: string;
+  active: boolean;
+  pomoType: pomoType;
+  pomoTypeId: number;
+};
+
 type dayDataPomos = [
-  {
-    id: number;
-    hour: string;
-    active: boolean;
-    pomoType: pomoType;
-    pomoTypeId: number;
-  }
+  singlePomoData
 ];
 type resetDataPomos = [
   {
@@ -70,7 +72,7 @@ const defaultIconNames = [
   "cube-outline",
   "desktop-mac-dashboard",
   "microsoft-xbox-controller",
-  "laptop-chromebook",
+  "laptop",
   "notebook-outline",
   "book-open-variant",
   "nature-people",
@@ -163,4 +165,5 @@ export {
   getActiveItem,
   getSyncDailyData,
   NothingToDoPomo,
+  singlePomoData,
 };

@@ -7,8 +7,17 @@ import pSBC from "shade-blend-color";
 import { Checkbox, FAB } from "react-native-paper";
 import { ThemeContext } from "../../context-store/context";
 import { screenWidth } from "../config/utils";
+import { pomoType, singlePomoData } from "../config/data/data";
 
-function PomoIcon({ name, size, color = colors().darkGrey }) {
+function PomoIcon({
+  name,
+  size,
+  color = colors().darkGrey,
+}: {
+  name: string;
+  size: number;
+  color?: string;
+}) {
   return <Icon name={name} size={size} color={color} />;
 }
 
@@ -22,7 +31,7 @@ function PomodoroDrawer({
   inSelection = false,
   isSelected = false,
 }: {
-  item: object;
+  item: singlePomoData;
   onPress: () => void;
   onLongPress: () => void;
   width: number;
@@ -46,11 +55,11 @@ function PomodoroDrawer({
           backgroundColor: pSBC(
             theme == "light" ? 0.4 : -0.15,
             item.pomoType.backgroundColor
-          ),
+          )!,
           elevation: 1,
         },
         theme == "dark" && {
-          backgroundColor: colors(theme).surface(4),
+          backgroundColor: colors(theme).surface(4)!,
           borderWidth: 2,
           borderColor: item.pomoType.backgroundColor,
           padding: 0,
@@ -141,7 +150,7 @@ function PomodoroHome({
           elevation: 4,
         },
         theme == "dark" && {
-          backgroundColor: colors(theme).surface(4),
+          backgroundColor: colors(theme).surface(4)!,
           borderWidth: 3,
           borderColor: color,
           padding: 2,
@@ -171,6 +180,20 @@ function PomodoroModal({
   itemHeight = 100,
   iconSize = 70,
   textSize = 15,
+}: {
+  item: pomoType;
+  onPress?: () => void;
+  deleteMode?: boolean;
+  handleDelete?: () => void;
+  handleCancelDelete?: () => void;
+  handleEdit?: () => void;
+  onLongPress?: () => void;
+  shouldBeDeleted?: boolean;
+  childrenWidth?: number;
+  itemWidth?: number;
+  itemHeight?: number;
+  iconSize?: number;
+  textSize?: number;
 }) {
   const { theme } = useContext(ThemeContext);
   const [elevation, setElevation] = useState(6);
@@ -190,9 +213,9 @@ function PomodoroModal({
             backgroundColor:
               theme == "light"
                 ? shouldBeDeleted
-                  ? pSBC(0.7, pSBC(-0.2, item.backgroundColor))
+                  ? pSBC(0.7, pSBC(-0.2, item.backgroundColor)!)!
                   : item.backgroundColor
-                : colors(theme).surface(2),
+                : colors(theme).surface(2)!,
             width: itemWidth,
             height: itemHeight,
             elevation: 1,
@@ -284,7 +307,6 @@ function PomodoroModal({
                 },
               ]}
               icon={!shouldBeDeleted ? "close" : "keyboard-backspace"}
-              small
               color={
                 theme == "light"
                   ? colors(theme).onError
@@ -313,6 +335,10 @@ function PomodoroImport({
   item,
   onPress = () => console.log("handle onPress"),
   selected = false,
+} : {
+  item: pomoType;
+  onPress?: () => void;
+  selected?: boolean;
 }) {
   const { theme } = useContext(ThemeContext);
   const width = screenWidth / 4.5;
@@ -331,9 +357,9 @@ function PomodoroImport({
           backgroundColor:
             theme == "light"
               ? !selected
-                ? pSBC(0.7, pSBC(-0.2, item.backgroundColor))
+                ? pSBC(0.7, pSBC(-0.2, item.backgroundColor)!)!
                 : item.backgroundColor
-              : colors(theme).surface(2),
+              : colors(theme).surface(2)!,
           width, //"23%",
           height,
           flex: 0,
@@ -343,7 +369,7 @@ function PomodoroImport({
           borderWidth: 3,
           borderColor: selected
             ? item.backgroundColor
-            : pSBC(-0.6, item.backgroundColor),
+            : pSBC(-0.6, item.backgroundColor)!,
         },
       ]}
       onPress={onPress}
@@ -354,11 +380,11 @@ function PomodoroImport({
         color={
           theme == "light"
             ? selected
-              ? colors(theme).onSurfaceHighEmphasis
-              : colors(theme).onSurfaceDisabled
+              ? colors(theme).onSurfaceHighEmphasis!
+              : colors(theme).onSurfaceDisabled!
             : selected
             ? item.backgroundColor
-            : pSBC(-0.6, item.backgroundColor)
+            : pSBC(-0.6, item.backgroundColor)!
         }
       />
       <View
@@ -407,9 +433,6 @@ const styles = StyleSheet.create({
   },
   modalTouchableContainer: {
     flex: 1,
-    // padding: 10,
-
-    // alignItems: "center",
     borderRadius: 15,
     zIndex: 1,
   },

@@ -65,7 +65,7 @@ export default function ShowDay({
         flex: 1,
         paddingHorizontal: 5,
         paddingTop: 3,
-        backgroundColor: colors(theme).surface(16),
+        backgroundColor: colors(theme).surface(16)!,
         elevation: 16,
         borderTopRightRadius: 20,
         borderBottomRightRadius: 20,

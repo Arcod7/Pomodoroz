@@ -24,7 +24,7 @@ function TaskDialog({
     <Dialog
       visible={visible}
       onDismiss={close}
-      style={{ backgroundColor: colors(theme).surface(8), top: -130 }}
+      style={{ backgroundColor: colors(theme).surface(8)!, top: -130 }}
     >
       {editMode && (
         <Dialog.Title style={{ color: colors(theme).onSurfaceMediumEmphasis }}>
@@ -47,24 +47,21 @@ function TaskDialog({
           onChangeText={text => setTextInput(text)}
           // keyboardType="visible-password" //! IT FIXES A REALLY STRANGE BUG OF DUPLICATION LOL
           onSubmitEditing={() => handleAction(textInput)}
+          textColor={colors(theme).onSurface}
+          placeholderTextColor={colors(theme).onSurfaceDisabled}
           style={{ backgroundColor: colors().transp }}
-          theme={{
-            colors: {
-              text: colors(theme).onSurface,
-              placeholder: colors(theme).onSurfaceDisabled,
-            },
-          }}
           underlineColor={colors().transp}
+          underlineColorAndroid={colors().transp}
           activeUnderlineColor={colors().transp}
           selectionColor={colors(theme).secondaryLight}
         />
       </Dialog.Content>
       <Dialog.Actions>
-        <Button color={colors(theme).secondary} onPress={close}>
+        <Button textColor={colors(theme).secondary} onPress={close}>
           {language == "french" ? "Annuler" : "Cancel"}
         </Button>
         <Button
-          color={colors(theme).secondary}
+          buttonColor={colors(theme).secondary}
           disabled={!!!textInput || textInput == editedText}
           onPress={() => handleAction(textInput)}
           mode="contained"

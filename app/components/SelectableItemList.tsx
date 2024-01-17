@@ -41,7 +41,7 @@ export default function SelectableItemList({
   }
 
   function selectItem(selectedItem) {
-    var newData = dataToRender.map(item =>
+    var newData = dataToRender.map((item) =>
       item.id === selectedItem.id
         ? { id: selectedItem.id, content: selectedItem.content, selected: true }
         : { id: item.id, content: item.content, selected: false }
@@ -50,11 +50,11 @@ export default function SelectableItemList({
     setDataToRender(newData);
     refreshList();
   }
-  const handleSearch = text => {
+  const handleSearch = (text) => {
     const formattedQuery = text.toLowerCase();
     const filteredData = data
-      .filter(item => item.content.includes(formattedQuery))
-      .map(item =>
+      .filter((item) => item.content.includes(formattedQuery))
+      .map((item) =>
         item.id == selectedItem.id ? { ...item, selected: true } : item
       );
 
@@ -75,9 +75,9 @@ export default function SelectableItemList({
     }
   }, [data]);
 
-  const flatListRef = useRef(null);
+  const flatListRef = useRef<FlatList<never>>(null);
   const scrollTo = (index: number) =>
-    flatListRef.current.scrollToIndex({ index });
+    flatListRef.current?.scrollToIndex({ index });
   return (
     <View style={styles.container}>
       {iconSelection && (
@@ -88,7 +88,7 @@ export default function SelectableItemList({
             language == "french" ? "Nom de l'icône..." : "Icon name..."
           }
           defaultValue={query}
-          onChangeText={text => handleSearch(text)}
+          onChangeText={(text) => handleSearch(text)}
           selectionColor={colors(theme).secondaryLight}
           outlineColor={colors().transp}
           activeOutlineColor={colors(theme).onSurfaceMediumEmphasis}
@@ -99,7 +99,7 @@ export default function SelectableItemList({
               marginBottom: 5,
               paddingLeft: 15,
               fontSize: 20,
-              backgroundColor: colors(theme).surface(2),
+              backgroundColor: colors(theme).surface(2)!,
             },
           ]}
           theme={{
@@ -110,15 +110,11 @@ export default function SelectableItemList({
           }}
           left={
             <TextInput.Icon
-              name={() => (
-                <Icon
-                  name="image-search-outline"
-                  size={50}
-                  color={colors(theme).onSurfaceHighEmphasis}
-                />
-              )}
+              icon="image-search-outline"
+              color={colors(theme).onSurfaceHighEmphasis}
+              size={30}
               style={{
-                marginRight: 20,
+                marginRight: 10,
                 height: 60,
                 width: 60,
                 borderRadius: 20,
@@ -127,33 +123,28 @@ export default function SelectableItemList({
           }
           right={
             <TextInput.Icon
-              name={() => (
-                <Icon
-                  name={selectedItem?.content}
-                  size={50}
-                  color={
-                    theme == "light"
-                      ? colors(theme).onSurfaceHighEmphasis
-                      : selectedColor
-                  }
-                  backgroundColor={
-                    theme == "light" ? selectedColor : colors(theme).surface(6)
-                  }
-                  style={[
-                    { borderRadius: 15 },
-                    theme == "dark" && {
-                      borderWidth: 2,
-                      borderColor: selectedColor,
-                      backgroundColor: colors(theme).surface(6),
-                    },
-                  ]}
-                />
-              )}
-              style={{
-                marginRight: 15,
-                height: 60,
-                width: 60,
-              }}
+              icon={selectedItem?.content}
+              size={30}
+              color={
+                theme == "light"
+                  ? colors(theme).onSurfaceHighEmphasis
+                  : selectedColor
+              }
+              style={[
+                {
+                  borderRadius: 10,
+                  marginRight: 15,
+                  height: 50,
+                  width: 50,
+                },
+                theme == "dark" ? {
+                  borderWidth: 2,
+                  borderColor: selectedColor,
+                  backgroundColor: colors(theme).surface(6)!,
+                } : {
+                  backgroundColor: selectedColor,
+                },
+              ]}
               onPress={() => {
                 if (!!!query) {
                   scrollTo(Math.floor(selectedItem.id / 5));
@@ -239,7 +230,7 @@ export default function SelectableItemList({
             {isColors && item.selected && <Icon name="check-bold" size={25} />}
           </TouchableOpacity>
         )}
-        keyExtractor={item => item.id.toString()}
+        keyExtractor={(item) => item.id.toString()}
         numColumns={numColumns}
         columnWrapperStyle={
           isIcons

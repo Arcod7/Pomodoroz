@@ -41,8 +41,8 @@ export default function AppPicker({
               padding: 8,
               backgroundColor:
                 theme == "light"
-                  ? pSBC(0.65, pomo.pomoType.backgroundColor)
-                  : colors(theme).surface(8), // pSBC(-0.2, pomo.pomoType.backgroundColor),
+                  ? pSBC(0.65, pomo.pomoType.backgroundColor)!
+                  : colors(theme).surface(8)!, // pSBC(-0.2, pomo.pomoType.backgroundColor),
               elevation: 8,
               borderWidth: active ? 3 : 0,
               borderColor: colors(theme).primary,

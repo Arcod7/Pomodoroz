@@ -61,7 +61,6 @@ export default function AppTask({
           theme == "light" ? colors(theme).onSurfaceMediumEmphasis : color
         }
         disableText
-        iconStyle={{ borderRadius: 3, borderWidth: 2 }}
         onPress={(isChecked: boolean) => (visible ? {} : handleButton())}
         isChecked={done}
         bounceFriction={4}
@@ -128,12 +127,11 @@ export default function AppTask({
             deleting.current = false;
           },
         }}
+        elevation={5}
         style={{
           right: -8,
-          bottom: -8,
-          backgroundColor: colors(theme).surface(6),
-          elevation: 6,
-          height: 45,
+          bottom: -15,
+          backgroundColor: colors(theme).surface(6)!,
         }}
         theme={{ colors: { accent: colors(theme).secondary } }}
       >

@@ -27,7 +27,6 @@ export default function AddIcon({
       isVisible={isVisible}
       animationIn="slideInRight"
       animationOut="slideOutRight"
-      onRequestClose={closeModal}
       style={{ margin: 0 }}
     >
       <ModalContainer
@@ -39,6 +38,8 @@ export default function AddIcon({
         onDonePress={() => {
           handleNewIcon(selectedIconInSelection.content), closeModal();
         }}
+        doneButtonDisabled={false}
+        doneButtonSecondary={false}
       >
         <View style={{ flex: 1, padding: 8 }}>
           <SelectableItemList

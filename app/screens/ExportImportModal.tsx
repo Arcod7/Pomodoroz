@@ -38,7 +38,7 @@ export default function ExportImportModal({
     }
   }, [selectedItems]);
 
-  const getPomos = async userName => {
+  const getPomos = async (userName: string) => {
     setLoading(true);
     try {
       const response = await fetch(
@@ -56,7 +56,7 @@ export default function ExportImportModal({
       setLoading(false);
     }
   };
-  const createUser = async userName => {
+  const createUser = async (userName: string) => {
     try {
       await fetch(url + "createUser.php", {
         method: "POST",
@@ -70,7 +70,7 @@ export default function ExportImportModal({
     }
   };
 
-  const isUserInDatabase = async userName => {
+  const isUserInDatabase = async (userName: string) => {
     try {
       const response = await fetch(
         url + "isUserInDatabase.php?userName=" + userName
@@ -82,7 +82,17 @@ export default function ExportImportModal({
     }
   };
 
-  const createPomo = async ({ userName, title, iconName, backgroundColor }) => {
+  const createPomo = async ({
+    userName,
+    title,
+    iconName,
+    backgroundColor,
+  }: {
+    userName: string;
+    title: string;
+    iconName: string;
+    backgroundColor: string;
+  }) => {
     try {
       const response = await fetch(url + "insertPomo.php", {
         method: "POST",
@@ -106,7 +116,15 @@ export default function ExportImportModal({
     }
   };
 
-  const createTask = async ({ pomoId, text, done }) => {
+  const createTask = async ({
+    pomoId,
+    text,
+    done,
+  }: {
+    pomoId: string;
+    text: string;
+    done: boolean;
+  }) => {
     try {
       const response = await fetch(url + "insertTask.php", {
         method: "POST",
@@ -120,7 +138,13 @@ export default function ExportImportModal({
     }
   };
 
-  const deletePomo = async ({ id, userName }) => {
+  const deletePomo = async ({
+    id,
+    userName,
+  }: {
+    id: string;
+    userName: string;
+  }) => {
     try {
       const response = await fetch(url + "deletePomo.php", {
         method: "POST",
@@ -137,7 +161,7 @@ export default function ExportImportModal({
   const noItemsSelected = selectedItems.length < 1;
 
   useEffect(() => {
-    readStorage(SK.userName).then(dataStored => {
+    readStorage(SK.userName).then((dataStored) => {
       if (dataStored.length > 0) {
         setUserName(dataStored);
         getPomos(dataStored);
@@ -158,7 +182,7 @@ export default function ExportImportModal({
   }, [userName]);
   useEffect(() => {
     if (modalVisible) {
-      readStorage(SK.pomoTypes).then(dataStored => {
+      readStorage(SK.pomoTypes).then((dataStored) => {
         setExportDisabled(dataStored.length <= 1);
       });
     }
@@ -171,7 +195,6 @@ export default function ExportImportModal({
       animationOut="slideOutRight"
       animationInTiming={100}
       style={{ margin: 0 }}
-      onRequestClose={closeModal}
     >
       <ModalContainer
         title={language == "french" ? "Importer" : "Import"}
@@ -192,17 +215,17 @@ export default function ExportImportModal({
               {
                 text: language == "french" ? "Exporter" : "Export",
                 onPress: () => {
-                  isUserInDatabase(userName).then(exist => {
+                  isUserInDatabase(userName).then((exist) => {
                     if (!exist) {
                       createUser(userName);
                     }
-                    readStorage(SK.pomoTypes).then(dataStored => {
+                    readStorage(SK.pomoTypes).then((dataStored) => {
                       dataStored.shift(); // Deletes the "Nothing do do" first pomo
                       var itemsProcessed = 0;
                       dataStored.forEach((item, index, array) => {
                         item.userName = userName;
-                        createPomo(item).then(pomoId => {
-                          item.tasks.forEach(task => {
+                        createPomo(item).then((pomoId) => {
+                          item.tasks.forEach((task) => {
                             createTask({ ...task, pomoId });
                           });
                           itemsProcessed++;
@@ -226,7 +249,7 @@ export default function ExportImportModal({
           label={language == "french" ? "Nom d'utilisateur" : "Username"}
           defaultValue={userName}
           mode="outlined"
-          onChangeText={text => {
+          onChangeText={(text) => {
             setUserName(text);
             setStorage(SK.userName, text);
             setLoading(true);
@@ -234,7 +257,7 @@ export default function ExportImportModal({
           style={{
             width: "80%",
             alignSelf: "center",
-            backgroundColor: colors(theme).surface(2),
+            backgroundColor: colors(theme).surface(2)!,
             elevation: 2,
           }}
           outlineColor={colors(theme).onSurfaceMediumEmphasis}
@@ -256,16 +279,16 @@ export default function ExportImportModal({
               <PomodoroImport
                 item={item}
                 onPress={() =>
-                  setSelectedItems(items =>
+                  setSelectedItems((items) =>
                     items.includes(item.id)
-                      ? items.filter(i => i != item.id)
+                      ? items.filter((i) => i != item.id)
                       : [...items, item.id]
                   )
                 }
                 selected={selectedItems.includes(item.id)}
               />
             )}
-            keyExtractor={item => item.id}
+            keyExtractor={(item) => item.id}
             numColumns={4}
             ListHeaderComponent={() => (
               <View
@@ -305,7 +328,7 @@ export default function ExportImportModal({
                     if (allSelected) {
                       setSelectedItems([]);
                     } else {
-                      setSelectedItems(data.map(item => item.id));
+                      setSelectedItems(data.map((item) => item.id));
                     }
                   }}
                   iconName={
@@ -391,11 +414,11 @@ export default function ExportImportModal({
           }}
           disabled={noItemsSelected}
           onPress={() => {
-            readStorage(SK.pomoTypes).then(dataStored => {
+            readStorage(SK.pomoTypes).then((dataStored) => {
               let newData = dataStored;
               data
-                .filter(i => selectedItems.includes(i.id))
-                .forEach(obj => {
+                .filter((i) => selectedItems.includes(i.id))
+                .forEach((obj) => {
                   newData = [...newData, { ...obj, id: getNewId(newData) }];
                 });
 

@@ -16,7 +16,7 @@ import {
   Zocial,
 } from "@expo/vector-icons";
 
-const getIcon = type => {
+const getIcon = (type: string) => {
   switch (type) {
     case "AntDesign":
       return AntDesign;

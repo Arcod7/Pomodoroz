@@ -10,26 +10,22 @@ const ThemeContext = createContext();
 const ThemeProvider = ({ children }) => {
   // Manage theme state
   const [theme, setTheme] = useState(useColorScheme());
-  useEffect(
-    () =>
-      readStorage(SK.theme).then(theme => {
-        if (theme.length > 0) {
-          setTheme(theme);
-        }
-      }),
-    []
-  );
+  useEffect(() => {
+    readStorage(SK.theme).then((theme) => {
+      if (theme.length > 0) {
+        setTheme(theme);
+      }
+    });
+  }, []);
   // Manage language state
   const [language, setLanguage] = useState("english");
-  useEffect(
-    () =>
-      readStorage(SK.language).then(language => {
-        if (language.length > 0) {
-          setLanguage(language);
-        }
-      }),
-    []
-  );
+  useEffect(() => {
+    readStorage(SK.language).then((language) => {
+      if (language.length > 0) {
+        setLanguage(language);
+      }
+    });
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, language, setLanguage }}>
