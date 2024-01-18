@@ -1,6 +1,6 @@
 {
   "name": "pomodoroz",
-  "version": "4.7.0",
+  "version": "5.0.0",
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
     "start": "expo start",
@@ -32,7 +32,6 @@
   "devDependencies": {
     "@babel/core": "^7.23.7",
     "@types/react": "~18.2.48",
-    "@types/react-native": "~0.72.8",
     "@types/react-native-drawer": "^2.5.9",
     "@types/shade-blend-color": "^1.0.3",
     "typescript": "~5.3.3"

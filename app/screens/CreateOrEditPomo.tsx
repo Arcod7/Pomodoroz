@@ -109,7 +109,6 @@ export default function CreateOrEditPomo({
       >
         <View style={styles.containerCreatePomo}>
           <TextInput
-            label={language == "french" ? "Nom" : "Name"}
             placeholder={
               language == "french" ? "Entrer un nom..." : "Enter a name..."
             }
@@ -127,11 +126,10 @@ export default function CreateOrEditPomo({
                 ? colors(theme).onSurfaceMediumEmphasis
                 : selectedColor.content
             }
-            // autoComplete={false}
             style={[
               styles.containerSelect,
               {
-                paddingLeft: 55,
+                paddingLeft: 30,
                 fontSize: 20,
                 fontWeight: "bold",
                 backgroundColor:
@@ -160,16 +158,18 @@ export default function CreateOrEditPomo({
                 }
                 style={[
                   {
-                    marginLeft: 25,
-                    marginTop: 25,
+                    marginLeft: 23,
+                    marginTop: 26,
                     height: 60,
                     width: 60,
                     borderRadius: 15,
                   },
-                  theme == "dark" && {
+                  theme == "dark" ? {
                     borderWidth: 2.5,
                     borderColor: selectedColor.content,
                     backgroundColor: colors(theme).surface(6)!,
+                  } : {
+                    backgroundColor: selectedColor.content,
                   },
                 ]}
               />
