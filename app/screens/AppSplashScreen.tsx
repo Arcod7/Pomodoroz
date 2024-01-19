@@ -19,6 +19,7 @@ import {
   resetPomoTypes,
 } from "../config/data/data";
 import { ThemeContext } from "../../context-store/context";
+import Test from "../test/Test";
 
 LogBox.ignoreLogs([
   "Non-serializable values were found in the navigation state",

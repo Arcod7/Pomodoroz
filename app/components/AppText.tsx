@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text } from "react-native";
+import { Platform, StyleSheet, Text } from "react-native";
 
 export default function AppText({
   children,
@@ -20,7 +20,7 @@ export default function AppText({
 
 const styles = StyleSheet.create({
   normal: {
-    fontFamily: "Roboto",
+    fontFamily: Platform.OS === "android" ? "Roboto" : "Avenir",
     fontSize: 18,
     color: "#000000",
   },

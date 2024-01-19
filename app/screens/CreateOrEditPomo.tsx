@@ -115,6 +115,7 @@ export default function CreateOrEditPomo({
             mode="outlined"
             defaultValue={pomoName}
             onChangeText={(text) => setPomoName(text)}
+            textColor={colors(theme).onSurfaceHighEmphasis}
             selectionColor={
               theme == "light"
                 ? colors(theme).secondaryLight

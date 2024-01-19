@@ -112,9 +112,7 @@ export default function Navigator({
       setForeground(true);
       console.log("App has come to the foreground!");
     }
-    if (
-      nextAppState === "background"
-    ) {
+    if (nextAppState === "background") {
       setForeground(false);
     }
     appState.current = nextAppState;
@@ -149,8 +147,10 @@ export default function Navigator({
   const [preciseScroll, setPreciseScroll] = useState(false);
   useEffect(() => {
     readStorage(SK.preciseScroll).then((dataStored) => {
-      if (dataStored) {
-        setPreciseScroll(dataStored);
+      if (dataStored == true) {
+        setPreciseScroll(true);
+      } else if (dataStored == false) {
+        setPreciseScroll(false);
       }
     });
   }, []);
@@ -261,7 +261,7 @@ export default function Navigator({
           })}
           tweenEasing="easeOutQuad"
         >
-          {/*//* HEADER  */}
+          {/* // HEADER */}
           <View>
             <View
               style={{
@@ -354,13 +354,13 @@ export default function Navigator({
                     );
                   }}
                 />
-                <Menu.Item
+                {/* <Menu.Item
                   leadingIcon="export"
                   onPress={() => setExportImportVisible(true)}
                   title={
                     language == "french" ? "Exporter/Importer" : "Export/Import"
                   }
-                />
+                /> */}
                 <Menu.Item
                   leadingIcon="account-voice"
                   onPress={handleLanguageChange}
@@ -484,11 +484,11 @@ export default function Navigator({
             selectedPomosId={selectedPomosId}
           />
         </Drawer>
-        <ExportImportModal
+        {/* <ExportImportModal
           modalVisible={exportImportVisible}
           closeModal={() => setExportImportVisible(false)}
           closeSettings={() => setSettingsMenuVisible(false)}
-        />
+        /> */}
       </Provider>
     </Screen>
   );

@@ -4,7 +4,7 @@ import AppSplashScreen from "./app/screens/AppSplashScreen";
 import Test from "./app/test/Test";
 import { ThemeProvider } from "./context-store/context";
 
-const version = "5.0.0";
+const version = "6.0.0";
 
 // Enclose all of the other components with Provider providing the store
 export default function App() {

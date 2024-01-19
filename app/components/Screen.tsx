@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { Fragment, useContext } from "react";
 import { SafeAreaView, StatusBar } from "react-native";
 import { ThemeContext } from "../../context-store/context";
 import colors from "../config/colors";
@@ -14,26 +14,29 @@ export default function Screen({
 }) {
   const { theme } = useContext(ThemeContext);
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: colors(theme).background }}
-      onLayout={onLayout}
-    >
-      <StatusBar
-        barStyle={
-          theme === "light"
-            ? inPause
-              ? "light-content"
-              : "dark-content"
-            : inPause
-            ? "dark-content"
-            : "light-content"
-        }
-        backgroundColor={
-          inPause ? colors(theme).secondary : colors(theme).background
-        }
-      />
-      {children}
-      {/* <StatusBar style="auto" /> */}
-    </SafeAreaView>
+    <Fragment>
+      <SafeAreaView style={{ flex: 0, backgroundColor: colors(theme).background }} />
+      <SafeAreaView
+        style={{ flex: 1, backgroundColor: colors(theme).black }}
+        onLayout={onLayout}
+      >
+        <StatusBar
+          barStyle={
+            theme === "light"
+              ? inPause
+                ? "light-content"
+                : "dark-content"
+              : inPause
+              ? "dark-content"
+              : "light-content"
+          }
+          backgroundColor={
+            inPause ? colors(theme).secondary : colors(theme).background
+          }
+        />
+        {children}
+        {/* <StatusBar style="auto" /> */}
+      </SafeAreaView>
+    </Fragment>
   );
 }
