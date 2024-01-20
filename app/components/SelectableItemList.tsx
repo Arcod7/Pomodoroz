@@ -102,12 +102,8 @@ export default function SelectableItemList({
               backgroundColor: colors(theme).surface(2)!,
             },
           ]}
-          theme={{
-            colors: {
-              text: colors(theme).onSurfaceHighEmphasis,
-              placeholder: colors(theme).onSurfaceDisabled,
-            },
-          }}
+          textColor={colors(theme).onSurfaceHighEmphasis}
+          placeholderTextColor={colors(theme).onSurfaceDisabled}
           left={
             <TextInput.Icon
               icon="image-search-outline"
@@ -124,7 +120,7 @@ export default function SelectableItemList({
           right={
             <TextInput.Icon
               icon={selectedItem?.content}
-              size={30}
+              size={25}
               color={
                 theme == "light"
                   ? colors(theme).onSurfaceHighEmphasis
@@ -133,17 +129,19 @@ export default function SelectableItemList({
               style={[
                 {
                   borderRadius: 10,
-                  marginRight: 15,
-                  height: 50,
-                  width: 50,
+                  marginRight: 1,
+                  height: 42,
+                  width: 42,
                 },
-                theme == "dark" ? {
-                  borderWidth: 2,
-                  borderColor: selectedColor,
-                  backgroundColor: colors(theme).surface(6)!,
-                } : {
-                  backgroundColor: selectedColor,
-                },
+                theme == "dark"
+                  ? {
+                      borderWidth: 2,
+                      borderColor: selectedColor,
+                      backgroundColor: colors(theme).surface(6)!,
+                    }
+                  : {
+                      backgroundColor: selectedColor,
+                    },
               ]}
               onPress={() => {
                 if (!!!query) {
@@ -251,11 +249,20 @@ export default function SelectableItemList({
           if (iconSelection && !!!query) {
             setRenderingNewData(true);
             let newItemsNumber = 100;
-            setDataToRender(
-              data.slice(0, dataToRender.length + newItemsNumber)
-            );
+            console.log(dataToRender.length, newItemsNumber);
+            let newData = data
+              .slice(0, dataToRender.length + newItemsNumber)
+              .map((item) =>
+                item.id === selectedItem.id
+                  ? {
+                      id: selectedItem.id,
+                      content: selectedItem.content,
+                      selected: true,
+                    }
+                  : { id: item.id, content: item.content, selected: false }
+              );
+            setDataToRender(newData);
             setTimeout(() => setRenderingNewData(false), 10);
-            selectItem(selectedItem);
           }
         }}
         onEndReachedThreshold={0.5}

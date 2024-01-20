@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 import { FlatList, TouchableOpacity, View } from "react-native";
 import { PomodoroDrawer } from "../components/PomodoroItem";
 import colors from "../config/colors";
@@ -135,7 +135,7 @@ export default function ShowDay({
         </AppText>
         <FAB
           visible={inSelection}
-          small
+          size="small"
           style={{
             position: "absolute",
             right: 8,
@@ -155,7 +155,7 @@ export default function ShowDay({
           visible={inSelection && !noItemsSelected}
           style={{
             position: "absolute",
-            left: -1,
+            left: 8,
             backgroundColor: noItemsSelected
               ? colors(theme).onSurfaceDisabled
               : colors(theme).primary,
@@ -163,6 +163,7 @@ export default function ShowDay({
           icon="pencil"
           color={colors(theme).onPrimary}
           onPress={onSubmit}
+          size="small"
         />
       </View>
       <View style={{ flex: 1, paddingHorizontal: 10 }}>

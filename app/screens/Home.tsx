@@ -12,6 +12,7 @@ import { LeftPomoButton, RightPomoButton } from "../components/LRPomoButton";
 import { FAB, Portal, Provider, List, Divider } from "react-native-paper";
 import { readStorage, setStorage } from "../config/storageAPI";
 import {
+  dayDataPomos,
   getActiveItem,
   getSyncDailyData,
   pomoType,
@@ -22,6 +23,7 @@ import SelectPomo from "./SelectPomo";
 import { ThemeContext } from "../../context-store/context";
 import TaskDialog from "../components/TaskDialog";
 import TaskList from "../components/TaskList";
+import AppHeader from "../components/AppHeader";
 
 const separatorWidth = 0;
 const itemWidth = screenWidth + separatorWidth;
@@ -32,6 +34,7 @@ export default function Home({
   currentItemState: { currentItemViewed, setCurrentItemViewed },
   drawerScrollId = 0,
   drawerScroll = false,
+  drawerRef,
   storedPomoTypes,
   storedIcons,
   resetDay = false,
@@ -41,6 +44,11 @@ export default function Home({
   isMultipleSelection = false,
   selectedPomosId = [],
   endMultipleSelection = () => null,
+  inPause = false,
+  setInPause,
+  whatIsTheCurrentPomo,
+  setResetDay,
+  setPreciseScroll,
 }) {
   const { theme } = useContext(ThemeContext);
 
@@ -146,6 +154,22 @@ export default function Home({
 
   return (
     <Provider>
+      <AppHeader
+        currentItemViewed={currentItemViewed}
+        drawerRef={drawerRef}
+        preciseScroll={preciseScroll}
+        setPreciseScroll={(preciseScroll: boolean) =>
+          setPreciseScroll(preciseScroll)
+        }
+        inPause={inPause}
+        setInPause={(inPause: boolean) => setInPause(inPause)}
+        setDailyData={(newDailyData: dayDataPomos) =>
+          setDailyData(newDailyData)
+        }
+        whatIsTheCurrentPomo={whatIsTheCurrentPomo}
+        setResetDay={(newResetDay: boolean) => setResetDay(newResetDay)}
+        scrollToActivePomo={() => scrollTo(getActiveItem(dailyData).id)}
+      />
       <SelectPomo
         isVisible={isSelectPomoVisible}
         closeSelectPomo={() => {

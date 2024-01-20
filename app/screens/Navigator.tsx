@@ -1,38 +1,25 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { Alert, AppState, BackHandler, Linking, View } from "react-native";
+import { AppState, BackHandler } from "react-native";
 import {
   dayDataPomos,
   getActiveItem,
-  resetDayDataPomos,
-  resetPomoTypes,
 } from "../config/data/data";
 import { readStorage, setStorage } from "../config/storageAPI";
 import SK from "../config/data/storageKeys";
 import {
   currentCompareHour,
-  currentHour,
   isItTheCurrentPomo,
-  renderLeftHour,
 } from "../config/date";
-import { Divider, Menu, Provider } from "react-native-paper";
+import { Provider } from "react-native-paper";
 import ShowDay from "./ShowDay";
 import colors from "../config/colors";
 import Home from "./Home";
-import AppButton from "../components/AppButton";
 import Drawer from "react-native-drawer";
-import GestureRecognizer from "react-native-swipe-gestures";
-import { deeplyClone } from "../config/utils";
-import PomoHour from "../components/PomoHour";
-import DayProgressionBar from "../components/DayProgressionBar";
-import ExportImportModal from "./ExportImportModal";
 import Screen from "../components/Screen";
 import { ThemeContext } from "../../context-store/context";
 // import { Restart } from "fiction-expo-restart";
-import Hour from "../components/Hour";
 
 //? https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/MaterialCommunityIcons.json
-
-const paypalUrl = "https://www.paypal.me/antoineESMAN/";
 
 console.log("\nRefresh");
 
@@ -49,24 +36,9 @@ export default function Navigator({
   storedIcons: [];
   onLayout: () => void;
 }) {
-  const { theme, setTheme, language, setLanguage } = useContext(ThemeContext);
-  const handleThemeChange = () => {
-    setStorage(SK.theme, theme === "light" ? "dark" : "light").then(() =>
-      setTheme(theme === "light" ? "dark" : "light")
-    );
-  };
-  const handleLanguageChange = () => {
-    let newLanguage = language === "english" ? "french" : "english";
-    setStorage(SK.language, newLanguage);
-    setLanguage(newLanguage);
-  };
+  const { theme } = useContext(ThemeContext);
 
   const [dailyData, setDailyData] = useState(storedDailyData);
-
-  const [settingsMenuVisible, setSettingsMenuVisible] = useState(false);
-  const [exportImportVisible, setExportImportVisible] = useState(false);
-
-  const [compteur, setCompteur] = useState(5);
 
   function whatIsTheCurrentPomo() {
     readStorage(SK.dailyPomos).then((dataStored) => {
@@ -155,54 +127,7 @@ export default function Navigator({
     });
   }, []);
 
-  const [dayProgressionVisible, setDayProgressionVisible] = useState(true);
-  useEffect(() => {
-    readStorage(SK.dayProgressionVisible).then((dataStored) => {
-      if (!dataStored) {
-        setDayProgressionVisible(dataStored);
-      }
-    });
-  }, []);
-
-  const [barWidth, setBarWidth] = useState(0.5);
   const [inPause, setInPause] = useState(false);
-
-  const getWidthFromHours = (pomoHour: string) => {
-    let minutes = parseInt(currentHour().slice(-2));
-    if (parseInt(pomoHour.slice(-2)) != 0) {
-      minutes -= 30;
-    }
-    const width = minutes / 25;
-    return width > 1 ? 1 : width;
-  };
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      readStorage(SK.dailyPomos).then((dataStored) => {
-        const newBarWidth = getWidthFromHours(
-          renderLeftHour(getActiveItem(dataStored).hour)
-        );
-        setBarWidth(newBarWidth);
-        setInPause(newBarWidth >= 1 || newBarWidth < 0);
-      });
-    }, 2000);
-    return () => {
-      clearInterval(interval);
-    };
-  }, []);
-
-  const handleDonate = () => {
-    console.log(compteur);
-    const money = compteur == Infinity ? 69 : compteur;
-    const url = paypalUrl + money.toString();
-    Linking.canOpenURL(url).then((supported) => {
-      if (supported) {
-        Linking.openURL(url);
-      } else {
-        console.log("Don't know how to open URI: " + url);
-      }
-    });
-  };
 
   const [isMultipleSelection, setMultipleSelection] = useState(false);
   const [selectedPomosId, setSelectedPomosId] = useState([]);
@@ -261,199 +186,6 @@ export default function Navigator({
           })}
           tweenEasing="easeOutQuad"
         >
-          {/* // HEADER */}
-          <View>
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-                paddingHorizontal: 5,
-                height: 60,
-                backgroundColor: colors(theme).surface(4)!,
-                elevation: 4,
-              }}
-            >
-              <DayProgressionBar
-                hour={currentItemViewed.hour}
-                color={colors(theme).primary}
-                visible={dayProgressionVisible}
-              />
-              <GestureRecognizer
-                onSwipeRight={() => drawerRef.current.open()}
-                config={{
-                  velocityThreshold: 0.05,
-                  directionalOffsetThreshold: 300,
-                  gestureIsClickThreshold: 5,
-                }}
-              >
-                <AppButton
-                  iconName="menu"
-                  onPress={() => drawerRef.current.open()}
-                  iconColor={colors(theme).onSurface}
-                />
-              </GestureRecognizer>
-              <Hour color={colors(theme).onSurface} />
-              <Menu
-                visible={settingsMenuVisible}
-                onDismiss={() => setSettingsMenuVisible(false)}
-                anchor={
-                  <AppButton
-                    iconName="dots-vertical"
-                    onPress={() => setSettingsMenuVisible(true)}
-                    iconColor={colors(theme).onSurface}
-                  />
-                }
-              >
-                <Menu.Item
-                  leadingIcon={
-                    theme === "light"
-                      ? require("../assets/Icons/lightTheme.png")
-                      : require("../assets/Icons/darkTheme.png")
-                  }
-                  onPress={handleThemeChange}
-                  title={
-                    theme === "light"
-                      ? language == "french"
-                        ? "Thème Clair"
-                        : "Light theme"
-                      : language == "french"
-                      ? "Thème Sombre"
-                      : "Dark Theme"
-                  }
-                />
-
-                <Menu.Item
-                  leadingIcon="restart"
-                  title={
-                    language == "french" ? "Vider la journée" : "Clear Day"
-                  }
-                  onPress={() => {
-                    Alert.alert(
-                      "Attention !",
-                      language == "french"
-                        ? "Vous êtes sur le point de vider votre journée. Pas de retour en arrière !"
-                        : "This will clear the day. No turning back !",
-                      [
-                        { text: language == "french" ? "Annuler" : "Cancel" },
-                        {
-                          text:
-                            language == "french" ? "Réinitialiser" : "Reset",
-                          onPress: () => {
-                            setDailyData(deeplyClone(resetDayDataPomos));
-                            setStorage(SK.dailyPomos, resetDayDataPomos);
-                            setTimeout(() => whatIsTheCurrentPomo(), 1000);
-                            setSettingsMenuVisible(false);
-                            setResetDay(true);
-                            setTimeout(() => setResetDay(false), 20);
-                          },
-                          style: "destructive",
-                        },
-                      ],
-                      { cancelable: true }
-                    );
-                  }}
-                />
-                {/* <Menu.Item
-                  leadingIcon="export"
-                  onPress={() => setExportImportVisible(true)}
-                  title={
-                    language == "french" ? "Exporter/Importer" : "Export/Import"
-                  }
-                /> */}
-                <Menu.Item
-                  leadingIcon="account-voice"
-                  onPress={handleLanguageChange}
-                  title={language == "french" ? "Français" : "English"}
-                />
-                <Menu.Item
-                  leadingIcon={
-                    preciseScroll ? "speedometer-slow" : "speedometer"
-                  }
-                  onPress={() => {
-                    setStorage(SK.preciseScroll, !preciseScroll).then(() =>
-                      setPreciseScroll(!preciseScroll)
-                    );
-                  }}
-                  title={
-                    language == "french" ? "Scroll précis" : "Precise Scroll"
-                  }
-                />
-                <Menu.Item
-                  leadingIcon={
-                    dayProgressionVisible ? "progress-check" : "progress-close"
-                  }
-                  onPress={() => {
-                    setStorage(
-                      SK.dayProgressionVisible,
-                      !dayProgressionVisible
-                    ).then(() =>
-                      setDayProgressionVisible(!dayProgressionVisible)
-                    );
-                  }}
-                  title={
-                    language == "french"
-                      ? "Suivi de la journée"
-                      : "Day Progression"
-                  }
-                />
-                <Menu.Item
-                  leadingIcon="delete"
-                  title={
-                    language == "french" ? "Effacer les Pomos" : "Reset Pomos"
-                  }
-                  onPress={() => {
-                    Alert.alert(
-                      "Attention !",
-                      language == "french"
-                        ? "Vous êtes sur le point de supprimez tous vos Pomos. Pas de retour en arrière !"
-                        : "You're about to delete all your Pomos. No turning back !",
-                      [
-                        { text: language == "french" ? "Annuler" : "Cancel" },
-                        {
-                          text: language == "french" ? "Supprimer" : "Delete",
-                          onPress: () => {
-                            Alert.alert(
-                              language == "french" ? "Vraiment ?" : "Really ?",
-                              "",
-                              [
-                                { text: "No" },
-                                {
-                                  text: "Yes",
-                                  onPress: () => {
-                                    setStorage(SK.pomoTypes, resetPomoTypes);
-                                    setSettingsMenuVisible(false);
-                                  },
-                                },
-                              ]
-                            );
-                          },
-                          style: "destructive",
-                        },
-                      ],
-                      { cancelable: true }
-                    );
-                  }}
-                />
-                <Divider />
-                <Menu.Item
-                  leadingIcon="piggy-bank"
-                  onPress={() => {
-                    setCompteur(compteur ** 2);
-                    Alert.alert("Tu me dois " + compteur + "€.", "", [
-                      { text: "Ok", onPress: handleDonate },
-                    ]);
-                  }}
-                  title={language == "french" ? "Fais un don !" : "Donate !"}
-                />
-              </Menu>
-            </View>
-            <PomoHour
-              hour={currentItemViewed.hour}
-              inPause={inPause}
-              barWidth={barWidth}
-            />
-          </View>
           <Home
             preciseScroll={preciseScroll}
             data={{ dailyData, setDailyData }}
@@ -463,6 +195,7 @@ export default function Navigator({
             currentItemState={{ currentItemViewed, setCurrentItemViewed }}
             drawerScrollId={scrollId}
             drawerScroll={drawerScroll}
+            drawerRef={drawerRef}
             // refreshing={refreshing}
             storedPomoTypes={storedPomoTypes}
             storedIcons={storedIcons}
@@ -482,6 +215,11 @@ export default function Navigator({
               return null;
             }}
             selectedPomosId={selectedPomosId}
+            inPause={inPause}
+            setInPause={setInPause}
+            whatIsTheCurrentPomo={whatIsTheCurrentPomo}
+            setResetDay={setResetDay}
+            setPreciseScroll={setPreciseScroll}
           />
         </Drawer>
         {/* <ExportImportModal

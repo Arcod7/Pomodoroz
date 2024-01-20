@@ -314,6 +314,7 @@ function PomodoroModal({
                   ? colors(theme).onError
                   : colors(theme).error
               }
+              size="small"
             />
             {!shouldBeDeleted && (
               <TouchableOpacity onPress={handleEdit} style={styles.editButton}>

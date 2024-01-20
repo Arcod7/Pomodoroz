@@ -115,7 +115,12 @@ export default function CreateOrEditPomo({
             mode="outlined"
             defaultValue={pomoName}
             onChangeText={(text) => setPomoName(text)}
-            textColor={colors(theme).onSurfaceHighEmphasis}
+            textColor={
+              theme == "light"
+                ? colors(theme).onSurfaceHighEmphasis
+                : selectedColor.content
+            }
+            placeholderTextColor={colors(theme).onSurfaceDisabled}
             selectionColor={
               theme == "light"
                 ? colors(theme).secondaryLight
@@ -139,15 +144,6 @@ export default function CreateOrEditPomo({
                     : colors(theme).surface(1)!,
               },
             ]}
-            theme={{
-              colors: {
-                text:
-                  theme == "light"
-                    ? colors(theme).onSurfaceHighEmphasis
-                    : selectedColor.content,
-                placeholder: colors(theme).onSurfaceDisabled,
-              },
-            }}
             left={
               <TextInput.Icon
                 icon={selectedIcon.content}
@@ -165,13 +161,15 @@ export default function CreateOrEditPomo({
                     width: 60,
                     borderRadius: 15,
                   },
-                  theme == "dark" ? {
-                    borderWidth: 2.5,
-                    borderColor: selectedColor.content,
-                    backgroundColor: colors(theme).surface(6)!,
-                  } : {
-                    backgroundColor: selectedColor.content,
-                  },
+                  theme == "dark"
+                    ? {
+                        borderWidth: 2.5,
+                        borderColor: selectedColor.content,
+                        backgroundColor: colors(theme).surface(6)!,
+                      }
+                    : {
+                        backgroundColor: selectedColor.content,
+                      },
                 ]}
               />
             }

@@ -21,9 +21,7 @@ type singlePomoData = {
   pomoTypeId: number;
 };
 
-type dayDataPomos = [
-  singlePomoData
-];
+type dayDataPomos = [singlePomoData];
 type resetDataPomos = [
   {
     dayTimeStamp: string;
@@ -144,15 +142,17 @@ AvailableColors.forEach((content, id) =>
   })
 );
 
-const getActiveItem = data => data.filter(item => item.active)[0];
+const getActiveItem = (data) => data.filter((item) => item.active)[0];
 
 const getSyncDailyData = (dailyData, pomoTypes) =>
-  dailyData.map(item => ({
+  dailyData.map((item) => ({
     ...item,
-    pomoType: pomoTypes.find(i => i.id == item.pomoTypeId)
-      ? pomoTypes.find(i => i.id == item.pomoTypeId)
+    pomoType: pomoTypes.find((i) => i.id == item.pomoTypeId)
+      ? pomoTypes.find((i) => i.id == item.pomoTypeId)
       : NothingToDoPomo,
   }));
+
+const paypalUrl = "https://www.paypal.me/antoineESMAN/";
 
 export {
   // exempleDataPomoTypes,
@@ -166,4 +166,5 @@ export {
   getSyncDailyData,
   NothingToDoPomo,
   singlePomoData,
+  paypalUrl,
 };
