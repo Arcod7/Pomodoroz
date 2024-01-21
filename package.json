@@ -4,8 +4,8 @@
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "eject": "expo eject"
   },
@@ -27,7 +27,8 @@
     "react-native-safe-area-context": "4.6.3",
     "react-native-svg": "13.9.0",
     "react-native-swipe-gestures": "^1.0.5",
-    "shade-blend-color": "^1.0.0"
+    "shade-blend-color": "^1.0.0",
+    "expo-status-bar": "~1.6.0"
   },
   "devDependencies": {
     "@babel/core": "^7.23.7",
