@@ -8,7 +8,7 @@
     },
     "name": "Pomodoroz",
     "slug": "Pomodoroz",
-    "version": "6.0.6",
+    "version": "6.0.8",
     "orientation": "portrait",
     "icon": "./app/assets/icon.png",
     "splash": {
@@ -19,9 +19,7 @@
     "updates": {
       "fallbackToCacheTimeout": 0
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.arcod.pomodoroz"
@@ -32,7 +30,7 @@
         "backgroundColor": "#FFB555"
       },
       "package": "com.arcod.Pomodoroz",
-      "versionCode": 12,
+      "versionCode": 14,
       "softwareKeyboardLayoutMode": "pan"
     },
     "web": {
@@ -41,6 +39,7 @@
     "androidNavigationBar": {
       "barStyle": "light-content",
       "backgroundColor": "#000000"
-    }
+    },
+    "plugins": ["expo-font"]
   }
 }
