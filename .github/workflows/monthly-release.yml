@@ -37,8 +37,12 @@ jobs:
 
       - name: Upgrade Expo SDK and aligned dependencies
         run: |
-          npm install expo@latest
-          npx expo install --fix
+          if ! (npx expo install expo@latest -- --legacy-peer-deps && npx expo install --fix -- --legacy-peer-deps); then
+            echo "::warning::Expo SDK upgrade failed, staying on the current SDK"
+            git checkout package.json package-lock.json
+            npm ci
+            npx expo install --fix -- --legacy-peer-deps
+          fi
 
       - name: Bump version (patch +1, versionCode +1)
         run: |
