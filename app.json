@@ -11,15 +11,12 @@
     "version": "6.1.0",
     "orientation": "portrait",
     "icon": "./app/assets/icon.png",
-    "splash": {
-      "image": "./app/assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FFB555"
-    },
     "updates": {
       "fallbackToCacheTimeout": 0
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.arcod.pomodoroz"
@@ -36,10 +33,17 @@
     "web": {
       "favicon": "./app/assets/favicon.png"
     },
-    "androidNavigationBar": {
-      "barStyle": "light-content",
-      "backgroundColor": "#000000"
-    },
-    "plugins": ["expo-font"]
+    "plugins": [
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./app/assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#FFB555",
+          "imageWidth": 200
+        }
+      ]
+    ]
   }
 }

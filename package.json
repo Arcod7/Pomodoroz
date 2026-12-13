@@ -29,7 +29,8 @@
     "react-native-safe-area-context": "5.4.0",
     "react-native-svg": "15.11.2",
     "react-native-swipe-gestures": "^1.0.5",
-    "shade-blend-color": "^1.0.0"
+    "shade-blend-color": "^1.0.0",
+    "@expo/vector-icons": "^14.1.0"
   },
   "devDependencies": {
     "@babel/core": "^7.23.7",
