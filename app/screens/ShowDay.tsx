@@ -33,8 +33,8 @@ export default function ShowDay({
   selectedPomosId,
   setSelectedPomosId,
   onSubmit,
-  inSelection = false,
   setInSelection,
+  inSelection = false,
 }) {
   const { theme } = useContext(ThemeContext);
   const itemHeight = listItemSeparatorHeight + pomoHeight;

@@ -1,0 +1,81 @@
+# Monthly: upgrade Expo SDK + dependencies, build locally on the runner, ship to Play internal track, push the bump.
+# Nothing is uploaded or pushed if any step fails.
+name: Monthly Android release
+
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: android-release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      - name: Upgrade Expo SDK and aligned dependencies
+        run: |
+          npm install expo@latest
+          npx expo install --fix
+
+      - name: Bump version (patch +1, versionCode +1)
+        run: |
+          VERSION=$(npm version patch --no-git-tag-version | tr -d v)
+          node -e '
+            const fs = require("fs"), v = process.argv[1];
+            const a = JSON.parse(fs.readFileSync("app.json"));
+            const old = a.expo.version;
+            a.expo.version = v;
+            a.expo.android.versionCode += 1;
+            fs.writeFileSync("app.json", JSON.stringify(a, null, 2) + "\n");
+            fs.writeFileSync("App.tsx", fs.readFileSync("App.tsx", "utf8").replace(`"${old}"`, `"${v}"`));
+          ' "$VERSION"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Expo doctor (informational)
+        run: npx expo-doctor || true
+
+      - name: Build release bundle
+        env:
+          EAS_NO_VCS: "1" # build the working tree, including the bump above
+        run: eas build --platform android --profile production --local --non-interactive --output app.aab
+
+      - name: Upload to Play internal track
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.arcod.Pomodoroz
+          releaseFiles: app.aab
+          track: internal
+          status: completed
+
+      - name: Push version bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json app.json App.tsx
+          git commit -m "chore(release): $VERSION, monthly dependency update"
+          git tag "v$VERSION"
+          git push origin HEAD --tags
