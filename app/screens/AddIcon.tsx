@@ -1,6 +1,5 @@
 import React, { useContext, useState } from "react";
-import { View } from "react-native";
-import Modal from "react-native-modal";
+import { View, Modal } from "react-native";
 import { ThemeContext } from "../../context-store/context";
 import ModalContainer from "../components/ModalContainer";
 import SelectableItemList from "../components/SelectableItemList";
@@ -24,10 +23,12 @@ export default function AddIcon({
   );
   return (
     <Modal
-      isVisible={isVisible}
-      animationIn="slideInRight"
-      animationOut="slideOutRight"
-      style={{ margin: 0 }}
+      visible={isVisible}
+      animationType="slide"
+      transparent
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={closeModal}
     >
       <ModalContainer
         title={

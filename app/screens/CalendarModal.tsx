@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { Alert, ScrollView, TouchableOpacity, View } from "react-native";
-import Modal from "react-native-modal";
+import { Alert, ScrollView, TouchableOpacity, View, Modal } from "react-native";
 import { Button } from "react-native-paper";
 import pSBC from "shade-blend-color";
 import ModalContainer from "../components/ModalContainer";
@@ -105,11 +104,12 @@ export default function CalendarModal({
 
   return (
     <Modal
-      isVisible={isVisible}
-      backdropOpacity={0.6}
-      style={{ margin: 0 }}
-      useNativeDriverForBackdrop
-      onBackButtonPress={onClose}
+      visible={isVisible}
+      animationType="slide"
+      transparent
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
     >
       <ModalContainer
         title={lang == "french" ? "Calendrier" : "Calendar"}

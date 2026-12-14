@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View, Modal } from "react-native";
 import { AutoDragSortableView } from "react-native-drag-sort";
-import Modal from "react-native-modal";
 import { FAB } from "react-native-paper";
 import { ThemeContext } from "../../context-store/context";
 import ModalContainer from "../components/ModalContainer";
@@ -145,14 +144,12 @@ export default function SelectPomo({
 
   return (
     <Modal
-      isVisible={isVisible}
-      animationOutTiming={500}
-      backdropOpacity={0.6}
-      style={{ margin: 0 }}
-      useNativeDriverForBackdrop
-      onSwipeComplete={closeSelectPomo}
-      // swipeDirection={["down"]}
-      propagateSwipe
+      visible={isVisible}
+      animationType="slide"
+      transparent
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={closeSelectPomo}
     >
       <CreateOrEditPomo
         isVisible={createOrEditPomoVisible}
@@ -218,7 +215,7 @@ export default function SelectPomo({
       />
       <View style={{ flex: 1 }}>
         <TouchableOpacity
-          style={{ height: headerHeight, backgroundColor: colors().transp }}
+          style={{ height: headerHeight, backgroundColor: "#00000099" }}
           activeOpacity={1}
           onPressOut={closeSelectPomo}
         />

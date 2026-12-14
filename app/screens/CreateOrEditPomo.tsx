@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useContext } from "react";
-import { View, StyleSheet, Keyboard } from "react-native";
-import Modal from "react-native-modal";
+import { View, StyleSheet, Keyboard, Modal } from "react-native";
 import { FAB, TextInput } from "react-native-paper";
 import AppText from "../components/AppText";
 import ModalContainer from "../components/ModalContainer";
@@ -72,10 +71,12 @@ export default function CreateOrEditPomo({
   }, []);
   return (
     <Modal
-      isVisible={isVisible}
-      style={{ margin: 0 }}
-      animationIn="slideInRight"
-      animationOut="slideOutRight"
+      visible={isVisible}
+      animationType="slide"
+      transparent
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={closeModal}
     >
       <AddIcon
         isVisible={addIconVisible}
