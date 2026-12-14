@@ -8,7 +8,7 @@
     },
     "name": "Pomodoroz",
     "slug": "Pomodoroz",
-    "version": "6.1.2",
+    "version": "6.1.3",
     "orientation": "portrait",
     "icon": "./app/assets/icon.png",
     "updates": {
@@ -27,7 +27,7 @@
         "backgroundColor": "#FFB555"
       },
       "package": "com.arcod.Pomodoroz",
-      "versionCode": 17,
+      "versionCode": 18,
       "softwareKeyboardLayoutMode": "pan"
     },
     "web": {

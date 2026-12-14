@@ -4,7 +4,7 @@ import { ThemeProvider } from "./context-store/context";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-const version = "6.1.2";
+const version = "6.1.3";
 
 export default function App() {
   return (
