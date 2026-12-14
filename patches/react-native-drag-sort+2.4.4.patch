@@ -1,0 +1,13 @@
+diff --git a/node_modules/react-native-drag-sort/AnySizeDragSortableView.js b/node_modules/react-native-drag-sort/AnySizeDragSortableView.js
+index 9450cbc..70bfac4 100644
+--- a/node_modules/react-native-drag-sort/AnySizeDragSortableView.js
++++ b/node_modules/react-native-drag-sort/AnySizeDragSortableView.js
+@@ -13,7 +13,7 @@ const ANIM_DURATION = 300
+ const { UIManager } = NativeModules;
+ 
+ if (Platform.OS === 'android') {
+-  if (UIManager.setLayoutAnimationEnabledExperimental) {
++  if (UIManager?.setLayoutAnimationEnabledExperimental) {
+     UIManager.setLayoutAnimationEnabledExperimental(true);
+   }
+ }
