@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
-import { TouchableOpacity, View, Modal } from "react-native";
-import { AutoDragSortableView } from "react-native-drag-sort";
+import { ScrollView, TouchableOpacity, View, Modal } from "react-native";
+import Sortable from "react-native-sortables";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { FAB } from "react-native-paper";
 import { ThemeContext } from "../../context-store/context";
 import ModalContainer from "../components/ModalContainer";
@@ -151,6 +152,7 @@ export default function SelectPomo({
       navigationBarTranslucent
       onRequestClose={closeSelectPomo}
     >
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <CreateOrEditPomo
         isVisible={createOrEditPomoVisible}
         closeModal={() => setCreateOrEditPomoVisible(false)}
@@ -242,23 +244,20 @@ export default function SelectPomo({
           doneButtonDisabled={false}
         >
           <View style={{ flex: 1, paddingHorizontal: 5 }}>
-            <AutoDragSortableView
-              dataSource={stateDataPomoTypes}
-              parentWidth={parentWidth}
-              childrenWidth={childrenWidth}
-              childrenHeight={childrenHeight}
-              sortable={deletePomoMode}
-              fixedItems={[0]}
+            <ScrollView contentContainerStyle={{ paddingTop: 18, paddingBottom: 100 }}>
+            <Sortable.Grid
+              data={stateDataPomoTypes}
+              columns={Math.max(1, Math.round(parentWidth / childrenWidth))}
+              sortEnabled={deletePomoMode}
               keyExtractor={item => item.id.toString()}
-              renderHeaderView={<View style={{ height: 18 }} />}
-              renderBottomView={<View style={{ height: 100 }} />}
-              delayLongPress={150}
-              onDataChange={newData => {
-                setStateDataPomoTypes(newData);
-                setStorage(SK.pomoTypes, newData);
+              dragActivationDelay={150}
+              customHandle
+              onDragEnd={({ data }) => {
+                setStateDataPomoTypes(data);
+                setStorage(SK.pomoTypes, data);
               }}
-              minOpacity={1}
-              renderItem={item => (
+              renderItem={({ item }) => (
+                <Sortable.Handle mode={item.id == 0 ? "fixed-order" : "draggable"}>
                 <PomodoroModal
                   deleteMode={deletePomoMode}
                   handleDelete={() => {
@@ -312,8 +311,10 @@ export default function SelectPomo({
                   iconSize={iconsSize}
                   textSize={textSize}
                 />
+                </Sortable.Handle>
               )}
             />
+            </ScrollView>
           </View>
           <FAB
             style={{
@@ -350,6 +351,7 @@ export default function SelectPomo({
           />
         </ModalContainer>
       </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

@@ -3,10 +3,14 @@ import DayProgressionBar from "./DayProgressionBar";
 import { Alert, BackHandler, Linking, TouchableOpacity, View } from "react-native";
 import colors from "../config/colors";
 import { ThemeContext } from "../../context-store/context";
-import GestureRecognizer from "react-native-swipe-gestures";
 import AppButton from "./AppButton";
 import Hour from "./Hour";
 import { Divider, Menu } from "react-native-paper";
+import {
+  Directions,
+  GestureDetector,
+  useFlingGesture,
+} from "react-native-gesture-handler";
 import { readStorage, setStorage } from "../config/storageAPI";
 import SK from "../config/data/storageKeys";
 import {
@@ -44,6 +48,11 @@ export default function AppHeader({
   };
 
   const [settingsMenuVisible, setSettingsMenuVisible] = useState(false);
+  const swipeOpensDrawer = useFlingGesture({
+    direction: Directions.RIGHT,
+    runOnJS: true,
+    onActivate: () => drawerRef.current.openDrawer(),
+  });
   useEffect(() => {
     if (!settingsMenuVisible) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -114,20 +123,15 @@ export default function AppHeader({
           color={colors(theme).primary}
           visible={dayProgressionVisible}
         />
-        <GestureRecognizer
-          onSwipeRight={() => drawerRef.current.open()}
-          config={{
-            velocityThreshold: 0.05,
-            directionalOffsetThreshold: 300,
-            gestureIsClickThreshold: 5,
-          }}
-        >
-          <AppButton
-            iconName="menu"
-            onPress={() => drawerRef.current.open()}
-            iconColor={colors(theme).onSurface}
-          />
-        </GestureRecognizer>
+        <GestureDetector gesture={swipeOpensDrawer}>
+          <View>
+            <AppButton
+              iconName="menu"
+              onPress={() => drawerRef.current.openDrawer()}
+              iconColor={colors(theme).onSurface}
+            />
+          </View>
+        </GestureDetector>
         <TouchableOpacity onPress={scrollToActivePomo}>
           <Hour color={colors(theme).onSurface} />
         </TouchableOpacity>

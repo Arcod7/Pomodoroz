@@ -17,7 +17,10 @@ import CalendarModal from "./CalendarModal";
 import { saveDayToHistory } from "../config/history";
 import colors from "../config/colors";
 import Home from "./Home";
-import Drawer from "react-native-drawer";
+import ReanimatedDrawerLayout, {
+  DrawerType,
+} from "react-native-gesture-handler/ReanimatedDrawerLayout";
+import { screenWidth } from "../config/utils";
 import Screen from "../components/Screen";
 import { ThemeContext } from "../../context-store/context";
 // import { Restart } from "fiction-expo-restart";
@@ -82,6 +85,7 @@ export default function Navigator({
   }, []);
 
   const drawerRef = useRef(null);
+  const drawerOpen = useRef(false);
   const firstItemIndex = getActiveItem(dailyData).id;
   const initialItem = dailyData[firstItemIndex];
   const [currentItemViewed, setCurrentItemViewed] = useState(initialItem);
@@ -118,8 +122,8 @@ export default function Navigator({
 
   useEffect(() => {
     const backAction = () => {
-      if (drawerRef.current?._open) {
-        drawerRef.current.close();
+      if (drawerOpen.current) {
+        drawerRef.current.closeDrawer();
       } else {
         BackHandler.exitApp();
       }
@@ -155,58 +159,42 @@ export default function Navigator({
   return (
     <Screen onLayout={onLayout} inPause={inPause}>
       <Provider>
-        <Drawer
+        <ReanimatedDrawerLayout
           ref={drawerRef}
-          type="overlay"
-          content={
-            <ShowDay
-              version={version}
-              dailyData={dailyData}
-              onCalendarPress={() => {
-                drawerRef.current.close();
-                setCalendarVisible(true);
-              }}
-              onPomoDrawerPress={(id) => {
-                setScrollId(id);
-                setDrawerScroll(true);
-                setTimeout(() => setDrawerScroll(false), 20);
-                setTimeout(() => {
-                  drawerRef.current.close();
-                }, 50);
-              }}
-              currentItemId={currentItemViewed.id}
-              selectedPomosId={selectedPomosId}
-              setSelectedPomosId={(selectedPomosId: Array<number>) =>
-                setSelectedPomosId(selectedPomosId)
-              }
-              onSubmit={() => setMultipleSelection(true)}
-              inSelection={inSelection}
-              setInSelection={(inSelection: boolean) =>
-                setInSelection(inSelection)
-              }
-            />
-          }
-          tapToClose
-          negotiatePan
-          openDrawerOffset={0.12}
-          panCloseMask={0.15}
-          styles={{
-            mainOverlay: {
-              backgroundColor: colors(theme).black,
-              opacity: 0,
-              elevation: 4,
-            },
-            drawer: {
-              width: "88%",
-              position: "absolute",
-              elevation: 16,
-            },
-          }}
-          tweenDuration={220}
-          tweenHandler={(percent) => ({
-            mainOverlay: { opacity: percent * 0.6 },
-          })}
-          tweenEasing="easeOutQuad"
+          drawerType={DrawerType.FRONT}
+          drawerWidth={screenWidth * 0.88}
+          edgeWidth={40}
+          overlayColor="rgba(0, 0, 0, 0.6)"
+          onDrawerOpen={() => (drawerOpen.current = true)}
+          onDrawerClose={() => (drawerOpen.current = false)}
+          renderNavigationView={() => (
+              <ShowDay
+                version={version}
+                dailyData={dailyData}
+                onCalendarPress={() => {
+                  drawerRef.current.closeDrawer();
+                  setCalendarVisible(true);
+                }}
+                onPomoDrawerPress={(id) => {
+                  setScrollId(id);
+                  setDrawerScroll(true);
+                  setTimeout(() => setDrawerScroll(false), 20);
+                  setTimeout(() => {
+                    drawerRef.current.closeDrawer();
+                  }, 50);
+                }}
+                currentItemId={currentItemViewed.id}
+                selectedPomosId={selectedPomosId}
+                setSelectedPomosId={(selectedPomosId: Array<number>) =>
+                  setSelectedPomosId(selectedPomosId)
+                }
+                onSubmit={() => setMultipleSelection(true)}
+                inSelection={inSelection}
+                setInSelection={(inSelection: boolean) =>
+                  setInSelection(inSelection)
+                }
+              />
+          )}
         >
           <Home
             preciseScroll={preciseScroll}
@@ -243,7 +231,7 @@ export default function Navigator({
             setResetDay={setResetDay}
             setPreciseScroll={setPreciseScroll}
           />
-        </Drawer>
+        </ReanimatedDrawerLayout>
         <CalendarModal
           isVisible={calendarVisible}
           onClose={() => setCalendarVisible(false)}

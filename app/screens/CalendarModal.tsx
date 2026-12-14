@@ -70,8 +70,12 @@ export default function CalendarModal({
   const tint = (color: string) =>
     theme == "light" ? pSBC(0.4, color)! : c.surface(4)!;
 
-  const shiftMonth = (n: number) =>
-    setMonth((m) => new Date(m.getFullYear(), m.getMonth() + n, 1));
+  const shiftMonth = (n: number) => {
+    const next = new Date(month.getFullYear(), month.getMonth() + n, 1);
+    const prefix = dayKey(next).slice(0, 8);
+    setMonth(next);
+    setSelected(Object.keys(history).filter((k) => k.startsWith(prefix)).sort().pop() ?? null);
+  };
 
   const formatSelected = (key: string) => {
     const [y, m, d] = key.split("-").map(Number);
@@ -126,7 +130,7 @@ export default function CalendarModal({
                 {recordedThisMonth}{" "}
                 {lang == "french"
                   ? recordedThisMonth > 1 ? "jours enregistrés" : "jour enregistré"
-                  : recordedThisMonth > 1 ? "days recorded" : "day recorded"}
+                  : recordedThisMonth == 1 ? "day recorded" : "days recorded"}
               </AppText>
             </View>
             <AppButton iconName="chevron-right" iconSize={40} iconColor={c.onSurface} onPress={() => shiftMonth(1)} />
@@ -198,21 +202,21 @@ export default function CalendarModal({
                 <View key={i} style={{ flexDirection: "row", alignItems: "center", marginBottom: 8 }}>
                   <Icon
                     name={b.pomoType.iconName}
-                    size={40}
+                    size={44}
                     backgroundColor={tint(b.pomoType.backgroundColor)}
                     borderWidth={theme == "dark" ? 2 : 0}
                     borderColor={b.pomoType.backgroundColor}
                     color={theme == "light" ? c.black : c.white}
+                    style={{ borderRadius: 12 }}
                   />
-                  <AppText style={{ color: c.onSurfaceMediumEmphasis, width: 105, marginLeft: 10 }}>
-                    {b.from} – {b.to}
-                  </AppText>
-                  <AppText style={{ color: c.onSurface, flex: 1 }} numberOfLines={1}>
-                    {b.pomoType.title}
-                    {b.pomoType.tasks?.length
-                      ? `  ·  ${b.pomoType.tasks.filter((t) => t.done).length}/${b.pomoType.tasks.length}`
-                      : ""}
-                  </AppText>
+                  <View style={{ flex: 1, marginLeft: 12 }}>
+                    <AppText style={{ color: c.onSurface, fontSize: 16, fontWeight: "bold" }}>
+                      {b.pomoType.title}
+                    </AppText>
+                    <AppText style={{ color: c.onSurfaceMediumEmphasis, fontSize: 13 }}>
+                      {b.from} → {b.to}
+                    </AppText>
+                  </View>
                 </View>
               ))}
               {selected != today && (
@@ -228,7 +232,7 @@ export default function CalendarModal({
                 </Button>
               )}
             </View>
-          ) : (
+          ) : Object.keys(history).length == 0 && (
             <AppText numberOfLines={3} style={{ color: c.onSurfaceMediumEmphasis, textAlign: "center", marginTop: 24, paddingHorizontal: 20 }}>
               {lang == "french"
                 ? "Tes journées apparaîtront ici dès que tu modifies tes pomos."
