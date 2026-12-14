@@ -50,7 +50,10 @@ export default function Navigator({
   const reuseDay = (day) =>
     readStorage(SK.pomoTypes).then((pomoTypes) => {
       const newData = getSyncDailyData(
-        dailyData.map((item, i) => ({ ...item, pomoTypeId: day[i]?.pomoTypeId ?? 0 })),
+        dailyData.map((item) => ({
+          ...item,
+          pomoTypeId: day.find((s) => s.id == item.id)?.pomoType.id ?? 0,
+        })),
         pomoTypes
       );
       setStorage(SK.dailyPomos, newData).then(() => setDailyData(newData));
