@@ -3,7 +3,7 @@ import AppSplashScreen from "./app/screens/AppSplashScreen";
 import { ThemeProvider } from "./context-store/context";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-const version = "6.1.1";
+const version = "6.1.2";
 
 export default function App() {
   return (
