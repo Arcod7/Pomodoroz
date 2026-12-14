@@ -288,7 +288,6 @@ export default function SelectPomo({
                         handleNewIcon(item.iconName).then(icon =>
                           setSelectedIcon(icon)
                         );
-                        console.log("icon not found");
                       }
                     });
                     setSelectedColor(

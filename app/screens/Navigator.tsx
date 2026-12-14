@@ -24,7 +24,6 @@ import { ThemeContext } from "../../context-store/context";
 
 //? https://raw.githubusercontent.com/oblador/react-native-vector-icons/master/glyphmaps/MaterialCommunityIcons.json
 
-console.log("\nRefresh");
 
 export default function Navigator({
   version = "0.0.0",
@@ -101,7 +100,6 @@ export default function Navigator({
     ) {
       whatIsTheCurrentPomo();
       setForeground(true);
-      console.log("App has come to the foreground!");
     }
     if (nextAppState === "background") {
       setForeground(false);
@@ -251,11 +249,6 @@ export default function Navigator({
           onClose={() => setCalendarVisible(false)}
           onReuseDay={reuseDay}
         />
-        {/* <ExportImportModal
-          modalVisible={exportImportVisible}
-          closeModal={() => setExportImportVisible(false)}
-          closeSettings={() => setSettingsMenuVisible(false)}
-        /> */}
       </Provider>
     </Screen>
   );

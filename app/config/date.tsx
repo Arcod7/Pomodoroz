@@ -1,4 +1,3 @@
-import moment from "moment";
 
 const weekday_en = [
   "Sunday",
@@ -62,7 +61,7 @@ const currentHour = () =>
     ? "0" + now().getMinutes()
     : now().getMinutes());
 
-const compareDate = () => moment(now()).add(5, "m").toDate();
+const compareDate = () => addMinutes(now(), 5);
 const currentCompareHour = () =>
   compareDate().getHours() + "h" + roundTo30(compareDate().getMinutes());
 const renderLeftHour = hour =>

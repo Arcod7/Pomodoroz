@@ -6,7 +6,7 @@ import Icon from "./Icon";
 
 export default function AppTextButton({
   children,
-  onPress = () => console.log("new button pressed"),
+  onPress = () => {},
   color = colors().secondary,
   style = {},
   textStyle = {},

@@ -126,7 +126,6 @@ const colors = (theme = "light") => {
   } else if (theme == "dark") {
     return darkTheme;
   } else {
-    console.log("unknown theme");
     return lightTheme;
   }
 };

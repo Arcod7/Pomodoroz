@@ -6,7 +6,7 @@ import Icon from "./Icon";
 
 export default function AppButton({
   children = [],
-  onPress = () => console.log("new button pressed"),
+  onPress = () => {},
   style = {},
   iconName = "alert-box",
   iconColor = colors().black,

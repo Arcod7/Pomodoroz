@@ -168,12 +168,12 @@ function PomodoroHome({
 
 function PomodoroModal({
   item,
-  onPress = () => console.log("handle onPress"),
+  onPress = () => {},
   deleteMode = false,
-  handleDelete = () => console.log("handle delete"),
-  handleCancelDelete = () => console.log("handle CancelDelete"),
-  handleEdit = () => console.log("edit this"),
-  onLongPress = () => console.log("handle onLongPress"),
+  handleDelete = () => {},
+  handleCancelDelete = () => {},
+  handleEdit = () => {},
+  onLongPress = () => {},
   shouldBeDeleted = false,
   childrenWidth = 100,
   itemWidth = 80,
@@ -334,7 +334,7 @@ function PomodoroModal({
 
 function PomodoroImport({
   item,
-  onPress = () => console.log("handle onPress"),
+  onPress = () => {},
   selected = false,
 } : {
   item: pomoType;

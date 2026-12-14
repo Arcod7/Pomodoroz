@@ -6,7 +6,7 @@ import AppText from "./AppText";
 
 export default function DoneButton({
   title = "",
-  onPress = () => console.log("new button pressed"),
+  onPress = () => {},
   color = colors().primary,
   textColor = colors().onPrimary,
   disabled = false,

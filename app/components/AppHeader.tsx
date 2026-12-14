@@ -52,7 +52,6 @@ export default function AppHeader({
     });
     return () => sub.remove();
   }, [settingsMenuVisible]);
-  const [exportImportVisible, setExportImportVisible] = useState(false);
 
   const [dayProgressionVisible, setDayProgressionVisible] = useState(true);
   useEffect(() => {
@@ -92,16 +91,9 @@ export default function AppHeader({
   }, []);
 
   const handleDonate = () => {
-    console.log(compteur);
     const money = compteur == Infinity ? 69 : compteur;
     const url = paypalUrl + money.toString();
-    Linking.canOpenURL(url).then((supported) => {
-      if (supported) {
-        Linking.openURL(url);
-      } else {
-        console.log("Don't know how to open URI: " + url);
-      }
-    });
+    Linking.openURL(url).catch(() => {});
   };
 
   return (
@@ -198,13 +190,6 @@ export default function AppHeader({
               );
             }}
           />
-          {/* <Menu.Item
-                  leadingIcon="export"
-                  onPress={() => setExportImportVisible(true)}
-                  title={
-                    language == "french" ? "Exporter/Importer" : "Export/Import"
-                  }
-                /> */}
           <Menu.Item
             leadingIcon="account-voice"
             onPress={handleLanguageChange}

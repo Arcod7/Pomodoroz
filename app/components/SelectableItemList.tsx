@@ -249,7 +249,6 @@ export default function SelectableItemList({
           if (iconSelection && !!!query) {
             setRenderingNewData(true);
             let newItemsNumber = 100;
-            console.log(dataToRender.length, newItemsNumber);
             let newData = data
               .slice(0, dataToRender.length + newItemsNumber)
               .map((item) =>
