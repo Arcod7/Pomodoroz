@@ -8,5 +8,6 @@ const SK = {
   theme: "@theme",
   dayProgressionVisible: "@dayProgressionVisible",
   language: "@language",
+  history: "@history",
 };
 export default SK;

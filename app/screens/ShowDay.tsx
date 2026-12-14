@@ -29,6 +29,7 @@ export default function ShowDay({
   version = "0.0.0",
   dailyData,
   onPomoDrawerPress,
+  onCalendarPress = () => null,
   currentItemId,
   selectedPomosId,
   setSelectedPomosId,
@@ -86,28 +87,23 @@ export default function ShowDay({
       >
         <AppButton
           iconName="calendar-multiselect"
-          iconColor={colors(theme).onSurfaceDisabled}
+          iconColor={colors(theme).onSurfaceMediumEmphasis}
           iconSize={45}
-          onPress={() =>
-            console.log("calendar icon pressed :", today, typeof today)
-          }
+          onPress={onCalendarPress}
           nativeFeedback
           style={{
             position: "absolute",
             opacity: 0.8,
             left: 5,
+            zIndex: 1,
           }}
-          disabled
         />
         <TouchableOpacity
           style={{
             padding: 5,
             paddingHorizontal: 10,
           }}
-          onPress={() => {
-            console.log("date pressed :", today);
-          }}
-          disabled //! change this when save day function added
+          onPress={onCalendarPress}
         >
           <AppText
             style={{

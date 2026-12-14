@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import DayProgressionBar from "./DayProgressionBar";
-import { Alert, Linking, TouchableOpacity, View } from "react-native";
+import { Alert, BackHandler, Linking, TouchableOpacity, View } from "react-native";
 import colors from "../config/colors";
 import { ThemeContext } from "../../context-store/context";
 import GestureRecognizer from "react-native-swipe-gestures";
@@ -44,6 +44,14 @@ export default function AppHeader({
   };
 
   const [settingsMenuVisible, setSettingsMenuVisible] = useState(false);
+  useEffect(() => {
+    if (!settingsMenuVisible) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setSettingsMenuVisible(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [settingsMenuVisible]);
   const [exportImportVisible, setExportImportVisible] = useState(false);
 
   const [dayProgressionVisible, setDayProgressionVisible] = useState(true);
@@ -165,6 +173,7 @@ export default function AppHeader({
             leadingIcon="restart"
             title={language == "french" ? "Vider la journée" : "Clear Day"}
             onPress={() => {
+              setSettingsMenuVisible(false);
               Alert.alert(
                 "Attention !",
                 language == "french"
@@ -227,6 +236,7 @@ export default function AppHeader({
             leadingIcon="delete"
             title={language == "french" ? "Effacer les Pomos" : "Reset Pomos"}
             onPress={() => {
+              setSettingsMenuVisible(false);
               Alert.alert(
                 "Attention !",
                 language == "french"
@@ -263,6 +273,7 @@ export default function AppHeader({
           <Menu.Item
             leadingIcon="piggy-bank"
             onPress={() => {
+              setSettingsMenuVisible(false);
               setCompteur(compteur ** 2);
               Alert.alert("Tu me dois " + compteur + "€.", "", [
                 { text: "Ok", onPress: handleDonate },

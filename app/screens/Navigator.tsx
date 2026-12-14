@@ -3,6 +3,7 @@ import { AppState, BackHandler } from "react-native";
 import {
   dayDataPomos,
   getActiveItem,
+  getSyncDailyData,
 } from "../config/data/data";
 import { readStorage, setStorage } from "../config/storageAPI";
 import SK from "../config/data/storageKeys";
@@ -12,6 +13,8 @@ import {
 } from "../config/date";
 import { Provider } from "react-native-paper";
 import ShowDay from "./ShowDay";
+import CalendarModal from "./CalendarModal";
+import { saveDayToHistory } from "../config/history";
 import colors from "../config/colors";
 import Home from "./Home";
 import Drawer from "react-native-drawer";
@@ -39,6 +42,19 @@ export default function Navigator({
   const { theme } = useContext(ThemeContext);
 
   const [dailyData, setDailyData] = useState(storedDailyData);
+  const [calendarVisible, setCalendarVisible] = useState(false);
+  useEffect(() => {
+    saveDayToHistory(dailyData);
+  }, [dailyData]);
+
+  const reuseDay = (day) =>
+    readStorage(SK.pomoTypes).then((pomoTypes) => {
+      const newData = getSyncDailyData(
+        dailyData.map((item, i) => ({ ...item, pomoTypeId: day[i]?.pomoTypeId ?? 0 })),
+        pomoTypes
+      );
+      setStorage(SK.dailyPomos, newData).then(() => setDailyData(newData));
+    });
 
   function whatIsTheCurrentPomo() {
     readStorage(SK.dailyPomos).then((dataStored) => {
@@ -86,12 +102,13 @@ export default function Navigator({
     }
     if (nextAppState === "background") {
       setForeground(false);
+      readStorage(SK.dailyPomos).then(saveDayToHistory);
     }
     appState.current = nextAppState;
   };
   useEffect(() => {
     const subs = AppState.addEventListener("change", _handleAppStateChange);
-    return subs.remove();
+    return () => subs.remove();
   }, []);
 
   useEffect(() => {
@@ -144,6 +161,10 @@ export default function Navigator({
             <ShowDay
               version={version}
               dailyData={dailyData}
+              onCalendarPress={() => {
+                drawerRef.current.close();
+                setCalendarVisible(true);
+              }}
               onPomoDrawerPress={(id) => {
                 setScrollId(id);
                 setDrawerScroll(true);
@@ -222,6 +243,11 @@ export default function Navigator({
             setPreciseScroll={setPreciseScroll}
           />
         </Drawer>
+        <CalendarModal
+          isVisible={calendarVisible}
+          onClose={() => setCalendarVisible(false)}
+          onReuseDay={reuseDay}
+        />
         {/* <ExportImportModal
           modalVisible={exportImportVisible}
           closeModal={() => setExportImportVisible(false)}
