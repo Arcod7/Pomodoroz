@@ -8,7 +8,7 @@
     },
     "name": "Pomodoroz",
     "slug": "Pomodoroz",
-    "version": "6.1.0",
+    "version": "6.1.1",
     "orientation": "portrait",
     "icon": "./app/assets/icon.png",
     "updates": {
@@ -27,7 +27,7 @@
         "backgroundColor": "#FFB555"
       },
       "package": "com.arcod.Pomodoroz",
-      "versionCode": 15,
+      "versionCode": 16,
       "softwareKeyboardLayoutMode": "pan"
     },
     "web": {
@@ -43,7 +43,9 @@
           "backgroundColor": "#FFB555",
           "imageWidth": 200
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-status-bar"
     ]
   }
 }
